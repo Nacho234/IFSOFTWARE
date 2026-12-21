@@ -23,7 +23,7 @@
     const update = () => {
       cancelAnimationFrame(frame);
       if (reduce.matches) clear();
-      else if (active && !document.hidden) frame=requestAnimationFrame(loop);
+      else if (active && !document.hidden && !document.documentElement.classList.contains('if-loading')) frame=requestAnimationFrame(loop);
     };
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(entries=>{
@@ -33,6 +33,7 @@
     } else active=true;
     reduce.addEventListener('change',update);
     document.addEventListener('visibilitychange',update);
+    window.addEventListener('if:reveal',update,{once:true});
     update();
   }
 
@@ -118,20 +119,39 @@
     const r=word.getBoundingClientRect();hover=(e.clientX-r.left)/r.width*letters.length-.5;
   });
   word.addEventListener('pointerleave',()=>hover=follow<4?-4:12);
+  const handheld=matchMedia('(max-width:760px)');
+  let arrival=0,prevWord=0;
+  function resetLetters(){
+    hover=follow=-4;
+    arrival=prevWord=0;
+    letters.forEach(el=>el.removeAttribute('style'));
+  }
+  handheld.addEventListener('change',resetLetters);
   motionWhenVisible($('#contacto'),ms=>{
-    const b=word.getBoundingClientRect();follow+=(hover-follow)*.115;
+    const phone=handheld.matches;
+    const dt=prevWord?Math.min((ms-prevWord)/1000,.05):1/60;
+    prevWord=ms;
+    const b=word.getBoundingClientRect();
     const a=clamp(0,1,(innerHeight-b.top)/(b.height*1.75));
     const progress=clamp(0,1,(b.bottom-innerHeight+100)/(b.height+120));
-    letters.forEach((el,i)=>{
-      const q=1-clamp(0,1,(a-.032*i)*1.36);
+    follow+=(hover-follow)*(1-Math.exp(-dt*7.4));
+    arrival+=(a-arrival)*(1-Math.exp(-dt*13.5));
+    const value=phone?arrival:a;
+    const time=ms*(phone?.00135:.0018);
+    for(let i=0;i<letters.length;i++){
+      const el=letters[i],q=1-clamp(0,1,(value-.032*i)*1.36);
       const curve=Math.exp(-Math.pow((i-follow)*.9,2));
-      const dy=q*q*(i%2===0?.51:-.47)-curve*.13+Math.sin(ms*.0018-i*.71)*.011;
-      el.style.transform='translate3d(0,'+dy+'em,0)';
-      el.style.opacity=String(1-q*.65);
-      const offset=.044+curve*.022+progress*.02;
-      el.style.textShadow=[.29,.18,.1].map((o,j)=>'0 '+(j+1)*offset+'em rgba(255,255,255,'+o+')').join(',');
-    });
-  },()=>letters.forEach(el=>el.removeAttribute('style')));
+      const dy=q*q*(i%2===0?.51:-.47)-curve*.13+Math.sin(time-i*.71)*(phone?.016:.011);
+      el.style.transform='translate3d(0,'+dy.toFixed(5)+'em,0)';
+      el.style.opacity=q>.001?(1-q*.65).toFixed(3):'1';
+      // En móvil la estela ya forma parte de la capa de la letra.
+      if(!phone){
+        const offset=.044+curve*.022+progress*.02;
+        el.style.textShadow=[.29,.18,.1].map((o,j)=>'0 '+(j+1)*offset+'em rgba(255,255,255,'+o+')').join(',');
+      }
+    }
+  },resetLetters);
+
 
   const menu=$('#menu'),brief=$('#brief');
   $('#start').onclick=()=>brief.showModal();

@@ -7,14 +7,69 @@
   <title>IFSOFTWARE — Noir · Prueba de secciones</title>
   <meta name="description" content="Somos dos socios. Diseñamos y desarrollamos sistemas a medida, sitios web y tiendas online. Conocé el estudio y explorá los relojes en 3D.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2056%2042%22%3E%3Crect%20width%3D%2256%22%20height%3D%2242%22%20fill%3D%22black%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M12%203h10L12%2039H2ZM27%203h29l-2.6%209H34.4l-1.6%205.8h15l-2.4%208.6h-15L27%2039H17Z%22%2F%3E%3C%2Fsvg%3E">
+  <script>
+  (()=>{
+    const html=document.documentElement;
+    if((location.hash&&location.hash!=='#inicio')||html.classList.contains('proof')||performance.getEntriesByType?.('navigation')[0]?.type==='back_forward')return;
+    const jobs=new Map();
+    const intro=window.ifIntro={
+      started:performance.now(),jobs,
+      prepare(name,init){jobs.set(name,init)},
+      release(){
+        clearTimeout(timer);
+        if(!html.classList.contains('if-loading'))return;
+        html.classList.remove('if-loading');
+        document.querySelectorAll('[data-if-locked]').forEach(el=>{el.inert=false;el.removeAttribute('data-if-locked')});
+        window.dispatchEvent(new Event('if:reveal'));
+      },
+      finish(){
+        intro.release();
+        html.classList.remove('if-leaving');
+        document.getElementById('if-intro')?.remove();
+        jobs.clear();
+        window.ifIntro=null;
+      }
+    };
+    const timer=setTimeout(intro.finish,6500);
+    html.classList.add('if-loading');
+    window.addEventListener('pagehide',intro.finish,{once:true});
+  })();
+  </script>
+  <link rel="preload" href="assets/socios.png" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/BBC.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/Book.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="collection.js" as="script">
+  <script defer src="entrada.js"></script>
+
   <link rel="stylesheet" href="noir.css">
+  <link rel="stylesheet" href="entrada.css">
   <link rel="stylesheet" href="materia.css">
 </head>
 <body>
+<div id="if-intro" hidden>
+  <div class="if-shade" aria-hidden="true"></div>
+  <div class="if-pulse" aria-hidden="true"><div></div><div></div></div>
+  <div class="if-signet" aria-hidden="true">
+    <svg viewBox="0 0 56 42" fill="none">
+      <defs>
+        <linearGradient id="if-white" x1=".8" y1=".09" x2=".9" y2="1">
+          <stop stop-color="#fff"/><stop offset=".42" stop-color="#d9d9d7"/><stop offset=".57" stop-color="#fff"/><stop offset="1" stop-color="#c4c4c2"/>
+        </linearGradient>
+      </defs>
+      <path class="if-i" fill="url(#if-white)" d="M12 3h10L12 39H2Z"/>
+      <path class="if-f" fill="url(#if-white)" d="M27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z"/>
+    </svg>
+  </div>
+  <div class="if-studio" aria-hidden="true">IFSOFTWARE</div>
+  <div class="if-meter">
+    <div class="if-readout"><span role="status"><i></i>Cargando</span><span aria-hidden="true"><b>000</b> %</span></div>
+    <div class="if-track" aria-hidden="true"><div></div></div>
+  </div>
+</div>
+
 <svg width="0" height="0" aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
  <symbol viewBox="0 0 56 42" id="monograma"><path fill="currentColor" d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z"/></symbol>
  <symbol id="cruz" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></symbol>
- <symbol id="reload" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M3 5v6h6"/></symbol>
  <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
 </svg>
 <a href="#estudio" class="skip">Saltar a servicios</a>
@@ -89,16 +144,11 @@
        <h3><span>Rolex</span> <em id="watchName">Submariner Date</em></h3>
        <p class="facts">41 mm &nbsp; · &nbsp; Oyster &nbsp; · &nbsp; Bisel verde</p>
       </div>
-      <div class="watchTools">
-       <button class="pill" id="closeup" aria-pressed="false">Ver esfera</button>
-       <button type="button" id="pieces" class="pill" aria-pressed="false">Ver piezas</button>
-       <button id="homeWatch" class="tool" aria-label="Centrar reloj" title="Centrar reloj"><svg aria-hidden="true"><use href="#reload"/></svg></button>
-      </div>
      </div>
      <div class="showcase">
       <div id="ticks" aria-hidden="true"></div>
       <canvas id="watchStage" tabindex="0" role="img" aria-label="Rolex Submariner Date en 3D" aria-describedby="dragHint watchKeys"></canvas>
-      <span class="sr" id="watchKeys">Usá las flechas para girar, las teclas más y menos para acercar o alejar e Inicio para restablecer.</span>
+      <span class="sr" id="watchKeys">También podés girar el reloj con las flechas del teclado.</span>
       <p id="dragHint" class="dim">Arrastrá para girar el reloj</p>
      </div>
      <div class="deck">
@@ -107,12 +157,8 @@
        <button data-model="1" aria-pressed="false"><i></i><span>Daytona</span></button>
        <button data-model="2" aria-pressed="false"><i></i><span>Datejust</span></button>
       </div>
-      <button id="cycling" aria-pressed="true" title="Pausar carrusel" aria-label="Pausar carrusel" class="tool">
-       <svg viewBox="0 0 24 24" class="pause" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="2.5"/></svg>
-       <svg viewBox="0 0 24 24" class="play" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor" stroke="none"/></svg>
-      </button>
      </div>
-     <p class="unofficial dim">Recreación 3D ilustrativa de los relojes y sus mecanismos. Sin afiliación con Rolex.</p>
+     <p class="unofficial dim">Recreación 3D ilustrativa de los relojes. Sin afiliación con Rolex.</p>
     </div>
   </article>
 
@@ -309,9 +355,9 @@
   <textarea aria-label="Tu mensaje para copiar" id="manual" readonly hidden></textarea>
  </form>
 </dialog>
-<script src="collection.js"></script>
-<script src="noir.js"></script>
-<script src="pantallas.js"></script>
+<script defer src="collection.js"></script>
+<script defer src="noir.js"></script>
+<script defer src="pantallas.js"></script>
 <script>
 (()=>{
   const flor=document.getElementById("mf-reference");
@@ -321,10 +367,10 @@
   }else flor.src=flor.dataset.source;
 })();
 </script>
-<script src="flor.js"></script>
-<script src="materia.js"></script>
-<script src="pagos.js"></script>
-<script src="preguntas.js"></script>
-<script src="prueba.js"></script>
+<script defer src="flor.js"></script>
+<script defer src="materia.js"></script>
+<script defer src="pagos.js"></script>
+<script defer src="preguntas.js"></script>
+<script defer src="prueba.js"></script>
 </body>
 </html>

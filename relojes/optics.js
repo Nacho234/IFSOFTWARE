@@ -34,7 +34,7 @@ const finalPass=`
   uniform vec2 pupil;
   uniform vec2 tilt;
   uniform vec2 anchor;
-  uniform vec4 action;
+  uniform vec2 action;
   uniform vec4 path;
   uniform vec2 size;
   uniform float printGrain;
@@ -134,7 +134,7 @@ const finalPass=`
     return mix(mainSample,softened,smoothstep(.16,.97,radius));
   }
   void main(){
-    float Tm=action.x, motion=action.y,macro=action.z,open=action.w;
+    float Tm=action.x, motion=action.y;
     float phase=path.x;
     float px=2./min(size.x,size.y);
     vec2 uv=(st-.5)*size*px;
@@ -144,10 +144,14 @@ const finalPass=`
     vec3 ice=mix(spectral,pearl,.51);
     vec3 metal=mix(spectral,pearl,.79);
     float power=path.y;
-    float edge=1.-smoothstep(.887,1.,max(abs(st.x-.5),abs(st.y-.5))*2.);
+    // Roll off the entire halo radially, then feather each edge independently.
+    // Straight viewport edges must never become part of a reflection.
+    vec2 inset=min(st,1.-st);
+    float edge=(1.-smoothstep(.79,1.13,length(uv)))
+      *smoothstep(.005,.15,inset.x)*smoothstep(.005,.105,inset.y);
     float spin=path.z;
     float spread=path.w;
-    vec2 center=(anchor*.19+pupil*.092)*(1.-open);
+    vec2 center=(anchor*.19+pupil*.092);
     vec2 v=uv-center;
     // The scales behind the dial and the inner caustics have separate axes.
     vec2 dial=rot(-.27-.13*tilt.y)*v;
@@ -158,13 +162,12 @@ const finalPass=`
     plate.y*=1.13-.114*tilt.y+.043*sin(Tm*.59);
     plate.x*=.983+.061*tilt.x;
     float angular=phase+.57;
-    float scalePower=(1.-.88*macro)*(1.-.83*open);
     vec3 orbit=caustic(plate,angular,1.,Tm,px,ice,spread);
     vec2 rear=rot(-.61-.28*tilt.y)*(v+.043*pupil);
     rear.x*=1.14+.064*cos(Tm*.55);rear.y*=.901+.056*tilt.x;
     orbit+=.52*caustic(rear,1.68-.68*spin,-1.,Tm+.96,px,metal,spread*.41);
     orbit+=milledScale(dial,.033*Tm+.135*tilt.x+.26*spread,phase,px,metal,spread);
-    vec3 back=orbit*scalePower*(1.14+.46*power+.51*spread);
+    vec3 back=orbit*(1.14+.46*power+.51*spread);
     // A tightly spaced reflection opens and contracts as the case rolls.
     // It is intentionally limited to two grazing arcs rather than a disc.
     float rr=length(plate);
@@ -175,10 +178,9 @@ const finalPass=`
     float whiteHot=radial(rr-reed,.019)*spec(sweepDot,22.);
     float groove=.5+.5*cos((rr-reed)*min(506.,3.1/px)+3.1*dot(n,axis)-phase*4.);
     float foil=(.031+.095*groove)*sheen+.16*whiteHot;
-    back+=mix(spectral,ice,.246)*foil*scalePower*(1.+motion*.92);
+    back+=mix(spectral,ice,.246)*foil*(1.+motion*.92);
 
-    // Mip levels come from the actual watch silhouette, so each link and
-    // detached layer casts a separate, directional pool of reflected light.
+    // Derive reflections from the silhouette of the active watch.
     float base=max(0.,log2(min(size.x,size.y)/520.));
     vec2 offset=axis*(.013+.011*power)*min(size.x,size.y)*pitch;
     vec4 lo=textureLod(levels,st,base+.65);
@@ -186,14 +188,14 @@ const finalPass=`
     vec4 wide=textureLod(levels,st-offset,base+3.1);
     vec4 raw=sharpSample(st);
     float radialDepth=length(uv-anchor);
-    float blur=smoothstep(.55,.995,radialDepth)*(1.-macro)*(1.-open)*min(1.53,.00165*min(size.x,size.y));
+    float blur=smoothstep(.55,.995,radialDepth)*min(1.53,.00165*min(size.x,size.y));
     vec4 body=focus(raw,blur);
     float rim=(.38+spec(energy,3.)+.49*spec(-energy,5.))*(.73+.57*power);
     float spill=(.45*lo.r+.309*mid.r+.173*wide.r)*rim;
-    back+=(spectral*.88+metal*.12)*spill*(1.-.59*macro)*(1.-.47*open);
+    back+=(spectral*.88+metal*.12)*spill;
     back+=ice*lo.g*.129+metal*mid.g*.081;
     float spot=radial(length(uv-.49*axis-center),.41)+.44*radial(length(uv+.51*axis),.36);
-    back+=spectral*(.042+.031*power)*spot*(1.-.8*macro);
+    back+=spectral*(.042+.031*power)*spot;
     back+=metal*.019*radial(length(uv-center),.78);
     back*=edge;
 
@@ -206,10 +208,8 @@ const finalPass=`
     rgb=mix(rgb,rgb*vec3(.983,.993,1.019),.62);
     rgb+=body.a*response*rimDist*ice*(1.-.68*grey);
     rgb+=metal*body.a*max(0.,lo.g-.76*mid.g)*.091;
-    float mask=1.-smoothstep(.853,.999,abs(2.*st.y-1.));
-    float vignette=mix(1.,mask,macro);
-    float opacity=clamp(body.a*vignette,0.,1.);
-    vec3 surface=rgb*vignette;
+    float opacity=clamp(body.a,0.,1.);
+    vec3 surface=rgb;
     if(opacity>.001){
       vec3 c=clamp(surface/opacity,vec3(0.),vec3(1.));
       float l=sat(dot(c,vec3(.2126,.7152,.0722)));
@@ -234,7 +234,7 @@ export function opticalStage(renderer){
     product:{value:null},levels:{value:null},pitch:{value:new T.Vector2()},
     spectral:{value:new T.Vector3()},pupil:{value:new T.Vector2()},
     tilt:{value:new T.Vector2()},anchor:{value:new T.Vector2()},
-    action:{value:new T.Vector4()},path:{value:new T.Vector4()},
+    action:{value:new T.Vector2()},path:{value:new T.Vector4()},
     size:{value:new T.Vector2()},sensorPitch:{value:new T.Vector2(1,1)},printGrain:{value:.055}
   };
   const geometry=new T.BufferGeometry();
@@ -254,7 +254,7 @@ export function opticalStage(renderer){
     u.product.value=surface;u.levels.value=mip.texture;
     u.size.value.set(w,h);u.pitch.value.set(1/w,1/h);
   }
-  function render(piece,cam,t,phase,spin,glow,zoom,spread,change,color,mx,my,rx,ry,velocity){
+  function render(piece,cam,t,phase,spin,glow,change,color,mx,my,rx,ry,velocity){
     const w=renderer.domElement.width,h=renderer.domElement.height;
     resize(w,h);
     u.sensorPitch.value.set(renderer.domElement.clientWidth/w,renderer.domElement.clientHeight/h);
@@ -262,7 +262,7 @@ export function opticalStage(renderer){
     center.set(0,0,.19).applyMatrix4(piece.body.matrixWorld).project(cam);
     const ratio=Math.min(w,h);
     u.anchor.value.set(center.x*w/ratio,center.y*h/ratio).clampScalar(-.71,.71);
-    u.action.value.set(t,velocity,zoom,spread);
+    u.action.value.set(t,velocity);
     u.pupil.value.set(mx,my);
     u.tilt.value.set(Math.sin(ry),Math.sin(rx));
     u.path.value.set(phase,glow,spin,change);

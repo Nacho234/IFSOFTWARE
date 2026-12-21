@@ -20,7 +20,13 @@ La dirección del mouse se calcula desde cada flor hasta el puntero en cualquier
 
 Si reemplazás assets/flor.png, ejecutá node textura-local.cjs desde la raíz para regenerar la copia que permite abrir index.html desde el disco. En la web se carga directamente el archivo PNG.
 
+## Entrada y rendimiento
+
+Al abrir la portada, entrada.css y entrada.js animan la marca mientras se preparan la foto, las fuentes, las partículas y el primer reloj. El contenido se libera también con Escape o si la carga demora demasiado. Los enlaces a secciones internas van directo a su destino.
+
 ## Relojes
+
+Se muestra un modelo por vez. Cambia cada 8,5 segundos mientras la sección está a la vista. Al elegir un modelo o girarlo se conserva la selección. El reloj sigue flotando al girarlo y, al soltarlo, retoma el balanceo desde el nuevo ángulo. También podés girarlo con las flechas del teclado. El modo de movimiento reducido desactiva los cambios automáticos.
 
 El acabado fotográfico se aplica a la silueta de cada pieza en relojes/optics.js y relojes/software.js. La versión compilada es collection.js. Para editar los modelos, el motor 3D o las partículas de servicios, trabajá en la carpeta relojes. Para recompilar esos cambios, ejecutá npm install y luego npm run build dentro de la carpeta relojes. La web ya incluye el archivo compilado.
 

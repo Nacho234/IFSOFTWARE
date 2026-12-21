@@ -9,7 +9,8 @@ const clamp=(x,a=0,b=1)=>max(a,min(b,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 let active=0,shown=false,raf=0,last=0,time=1.25,arrival=0,delay=2;
 let mx=0,my=0,ax=0,ay=0,scroll=0,near=0,field=0;
-let renderer=null,ctx;
+let renderer=null,ctx,painted=false;
+const loading=()=>!proof&&document.documentElement.classList.contains('if-loading');
 const main=128*96,rim=480,second=320,dust=1140,total=main+rim+second+dust;
 const floats=n=>new Float32Array(n);
 const globe=floats(total*6),bag=floats(total*6),stack=floats(total*6),wind=floats(total*5);
@@ -258,14 +259,17 @@ function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w||!h||(!ctx&&!renderer))return;
   const q=min(2,1460/max(w,h),proof?2:max(1.35,devicePixelRatio));
-  if(renderer)renderer.setSize(Math.round(w*q),Math.round(h*q),false);
-  else{canvas.width=w*q;canvas.height=h*q}
+  const width=Math.round(w*q),height=Math.round(h*q);
+  if(canvas.width!==width||canvas.height!==height){
+    if(renderer)renderer.setSize(width,height,false);
+    else{canvas.width=width;canvas.height=height}
+  }
   material.uniforms.scale.value.set(2*stageScale*h/w,2*stageScale);
   material.uniforms.diameter.value=canvas.height*.00457;
   queue();
 }
 function queue(){
-  if(!raf&&shown&&!document.hidden)raf=requestAnimationFrame(draw);
+  if(!raf&&shown&&!document.hidden&&!loading())raf=requestAnimationFrame(draw);
 }
 function draw(now){
   raf=0;if(!shown||document.hidden)return;
@@ -279,13 +283,17 @@ function draw(now){
     scroll+=(clamp((innerHeight*.5-box.y-box.height*.5)/innerHeight,-.7,.7)-scroll)*z;
   }else{arrival=2;ax=ay=scroll=field=0}
   waves(dt,still);arrange(shutter);
+  paint();
+  if(!still)queue();
+}
+function paint(){
   if(renderer){
     geometry.attributes.position.needsUpdate=true;
     geometry.attributes.tone.needsUpdate=true;
     geometry.attributes.trace.needsUpdate=true;
     renderer.render(scene,camera);
   }else fallback();
-  if(!still)queue();
+  painted=true;
 }
 function select(index){
   if(active===index)return;
@@ -322,9 +330,21 @@ holder.onpointerup=e=>{
   if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy))select((active+(dx<0?1:2))%3);
   else if(Math.hypot(dx,dy)<10)select((active+1)%3);
 };
-function observe(value){shown=value;last=0;if(shown){init();queue()}}
+function observe(value){
+  shown=value;last=0;
+  if(shown&&!loading()){init();queue()}
+}
 if(proof)observe(true);else new IntersectionObserver(es=>observe(es.at(-1).isIntersecting),{rootMargin:'95px'}).observe(section);
 new ResizeObserver(resize).observe(holder);
 minimal.addEventListener('change',queue);
 document.addEventListener('visibilitychange',()=>{last=0;queue()});
+window.addEventListener('if:reveal',()=>observe(shown),{once:true});
+window.ifIntro?.prepare('services',async()=>{
+  if(painted||proof)return;
+  init();
+  await new Promise(resolve=>setTimeout(resolve,0));
+  if(painted||!canvas.width||!canvas.height)return;
+  // Preparar buffers y el shader sin consumir tiempo de entrada ni abrir un RAF fuera de vista.
+  waves(0,false);arrange();paint();
+});
 

@@ -157,6 +157,7 @@ dialog .tool:hover:not(:disabled){background:var(--ink);color:var(--paper)}
 }
 
 footer svg{height:auto;aspect-ratio:56/42}
+@media(max-width:360px){footer.micro{font-size:.69rem;letter-spacing:.045em}}
 
 /* Identidad */
 h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
@@ -184,18 +185,12 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 .watchDesc h3 span{font:400 9.1vw/.88 BBC,sans-serif;letter-spacing:-.022em;text-transform:uppercase;display:block}
 #watchName{font:400 5.4vw/1.13 Paperi,Georgia,serif;display:block;letter-spacing:-.035em;white-space:nowrap}
 .facts{color:#e1e1d9;font-size:max(1.05rem,1.45vw);letter-spacing:-.022em;white-space:pre}
-.watchTools{display:flex;gap:1em;align-items:center;margin-top:3.3vw;pointer-events:auto;width:fit-content}
-#homeWatch,#cycling{border:1px solid #ffffff70}
-#closeup,#pieces{min-width:8.6em;padding-inline:1.48em}
-.watchTools{gap:.72em}
-#closeup[aria-pressed="true"],#pieces[aria-pressed="true"]{background:#f2f2ed;color:#080808}
-#pieces{border-color:#fffa}
-#watchStage{will-change:filter;isolation:isolate}
+#watchStage{isolation:isolate;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent)}
 .showcase{height:min(47vw,74svh);min-height:435px;isolation:isolate;position:relative}
 #watchStage{display:block;cursor:grab;touch-action:none;outline-offset:-4px;user-select:none;position:absolute;left:-6%;top:0;width:112%;height:calc(100% - 36px)}
 #watchStage.grab{cursor:grabbing}
 #watchStage.pointerTurn:focus{outline:none}
-.lit #watchStage{will-change:auto}
+.showcase:not(.lit) #watchStage{will-change:filter}
 .lit #ticks{display:none}
 .glint{display:block;pointer-events:none;position:absolute;left:0;top:0;opacity:0;width:clamp(70px,9.6vw,158px);aspect-ratio:1;mix-blend-mode:screen;will-change:transform,opacity;background:radial-gradient(ellipse 4% 4%,white,transparent 99%),radial-gradient(ellipse 49% 1.15%,#fff,#cdf7 32%,transparent),radial-gradient(ellipse 1.2% 17%,#fff,#cdf5 36%,transparent),radial-gradient(closest-side,#d9efff8f,transparent 60%)}
 #ticks{pointer-events:none;position:absolute;z-index:-1;top:47%;left:50%;height:88%;aspect-ratio:1;opacity:.28;transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(#fff9 0 .18deg,transparent .21deg 6deg);mask-image:radial-gradient(closest-side,transparent 95.6%,black 96%,black 99.8%,transparent)}
@@ -212,7 +207,6 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 .collection button:is(:hover,[aria-pressed="true"]){color:white}
 .collection button:is(:hover,[aria-pressed="true"]) i{transform:rotate(100deg);outline-color:white}
 .collection button:hover span{transform:translateX(.32em)}
-#cycling[aria-pressed="true"] .play,#cycling[aria-pressed="false"] .pause,#giro[aria-pressed="true"] .play,#giro[aria-pressed="false"] .pause{display:none}
 .unofficial{grid-column:1/3;padding-bottom:1.9vw;font-size:max(.8125rem,.99vw);color:#aaa}
 @media(min-width:761px) and (max-width:1100px){
  .watchContent{padding-block:2vw}
@@ -230,42 +224,20 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
  .watchDesc h3 span{font-size:12vw}
  #watchName{font-size:7.15vw}
  .facts{font-size:max(.94rem,3.66vw)}
- .watchTools{position:absolute;bottom:calc(19vw + 23px);left:0;z-index:2;gap:.6em;margin:0;width:100%;justify-content:center}
- .watchTools button{min-height:44px}
  .showcase{height:clamp(340px,109vw,540px);min-height:0;margin-top:3vw}
  #watchStage{left:0;width:100%}
  #ticks{height:auto;width:91%;top:46%}
  #dragHint{bottom:5px}
- .deck{margin:calc(18vw + 10px) 0 1vw;gap:1.6vw}
+ .deck{margin:6vw 0 1vw;gap:1.6vw}
  .collection{gap:1vw}
  .collection button{font-family:Book,sans-serif;font-size:clamp(.86rem,3.82vw,1.32rem);flex-direction:column;gap:12px;padding:.95em 0;text-align:center}
  .collection button i{height:1.24em}
  .collection button:hover span{transform:none}
- #cycling{height:42px;width:42px;flex:none}
  .unofficial{font-size:.75rem;text-align:center;min-height:2.7em;padding:0}
-}
-@media(max-width:760px){
- .watchTools{top:auto;bottom:auto;position:static;order:3;justify-self:center;margin:5vw auto 0}
- .watchDesc{display:contents}
- .watchDesc h3{flex-wrap:nowrap}
- .showcase{order:2}
- .deck{order:4;margin-top:7vw}
- .unofficial{order:5}
- .watchContent{align-items:stretch}
- #watchCopy,.watchDesc .edition{pointer-events:none}
 }
 @media(max-width:385px){
  .collection{grid-template-columns:1.22fr .95fr .94fr}
  .collection button{font-size:.81rem}
- #cycling{width:39px;height:39px}
-}
-@media(max-width:990px){
- .watchTools{font-size:clamp(.87rem,1.58vw,1rem);gap:.56em}
- #closeup,#pieces{min-width:8.2em;padding-inline:1em}
-}
-@media(max-width:380px){
- #closeup,#pieces{min-width:7.2em;padding-inline:.75em}
- .watchTools .tool{width:42px}
 }
 /* Propuesta de portada y servicios */
 :root{--ignite:#ff5525;--easeOut:cubic-bezier(.21,.78,.23,1);--milk:#efefeb}
@@ -332,9 +304,8 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
  .projectHead{display:block;padding-block:12vw 8vw}.projectHead h2{font-size:10.56vw}.projectHead p{text-align:left;margin-top:3vw}
  #menu nav a{font-size:9vw;min-height:10vh}
  #contacto{padding:14vw 0}
- #saludo{margin:12vw 0}
-}
-@media(max-width:385px){
+ #saludo{margin:12vw auto;width:100%;padding-right:.021em;transform-origin:50% 50%;font-kerning:none}
+ #saludo span{flex:0 0 auto;backface-visibility:hidden;text-shadow:0 .052em #ffffff49,0 .104em #ffffff2e,0 .156em #ffffff18}
 }
 
 .svcRow>button{word-spacing:.09em}.kinetic .ground{opacity:.48}.svcText p{min-height:4.2em}.labHead p{width:37%}@media(max-width:760px){.labHead p{width:100%}.svcText p{min-height:5.6em}}

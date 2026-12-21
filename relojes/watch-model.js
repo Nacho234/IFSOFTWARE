@@ -16,8 +16,8 @@ const materials={
 };
 const {steel,polish,dark,brush}=materials;
 const black=metal(0x17181a,.27,.62), ivory=ink(0xf3f2df);
-function mapMat(sz,draw){
-  const cvs=document.createElement('canvas');cvs.width=cvs.height=sz;
+function mapMat(sz,draw,height=sz){
+  const cvs=document.createElement('canvas');cvs.width=sz;cvs.height=height;
   draw(cvs.getContext('2d'),sz);
   const tex=new T.CanvasTexture(cvs);
   tex.colorSpace=T.SRGBColorSpace;
@@ -76,7 +76,7 @@ function join(group){
   for(const child of [...group.children]){
     if(!child.isMesh || child.material.transparent||child.material.map)continue;
     child.updateMatrix();
-    let g=child.geometry.index?child.geometry.toNonIndexed():child.geometry;
+    const g=child.geometry;
     g.deleteAttribute('uv');
     g.applyMatrix4(child.matrix);
     if(!batches.has(child.material))batches.set(child.material,[]);
@@ -84,6 +84,15 @@ function join(group){
     group.remove(child);
   }
   for(const [mat,list] of batches){
+    // Retain shared vertices on the turned surfaces. Only flat-shaded
+    // pieces in a mixed batch need a sequential index to join the rest.
+    if(list.some(g=>g.index))for(const g of list){
+      if(g.index)continue;
+      const count=g.attributes.position.count;
+      const indices=count<65536?new Uint16Array(count):new Uint32Array(count);
+      for(let i=0;i<count;i++)indices[i]=i;
+      g.setIndex(new T.BufferAttribute(indices,1));
+    }
     const geo=mergeGeometries(list);
     group.add(new T.Mesh(geo,mat));
     for(const g of list)g.dispose();
@@ -236,6 +245,8 @@ function cutFlutes(stations,teeth,profile,rolled=false){
   return g;
 }
 export function timepiece(model){
+  const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)').matches;
+  const printSize=compact?1024:1536;
   const group=new T.Group(),body=new T.Group(),rim=new T.Group(),dial=new T.Group(),needles=new T.Group();
   const back=new T.Group(),band=bracelet(model,materials);
   group.add(body,rim,dial,needles,back,band);
@@ -313,7 +324,7 @@ export function timepiece(model){
     torus(.822,.0065,.235,polish);
     torus(.815,.0025,.239,dark);
   }else{
-    const material=enamel(mapMat(1536,(ctx,s)=>bezel(ctx,model,s)),model,true);
+    const material=enamel(mapMat(printSize,(ctx,s)=>bezel(ctx,model,s)),model,true);
     const geom=new T.RingGeometry(face+.018,.97,160,5);
     const pos=geom.attributes.position;
     for(let k=0;k<pos.count;k++){
@@ -331,23 +342,26 @@ export function timepiece(model){
   }
   lathe([[face+.016,.237],[face,.234],[face-.012,.223],[face-.024,.164],[face-.024,.104]],steel);
   torus(face+.015,.008,.235,polish);torus(face-.026,.006,.169,dark);
-  // Engraved inner flange, separate from the sapphire and the dial.
-  const flange=mapMat(2048,(ctx,n)=>{
-    const center=n/2;
-    ctx.translate(center,center);ctx.fillStyle='#aaaeb0';ctx.fillRect(-center,-center,n,n);
+  // Unwrap the engraving into a narrow strip. The seam runs between
+  // inscriptions, with ROLEX at twelve and SWISS at six.
+  const divisions=60,segments=divisions*3,stride=64;
+  const engraving=new T.RingGeometry(face-.016,face+.004,segments,1,Math.PI/2-Math.PI/divisions);
+  const uv=engraving.attributes.uv;
+  for(let i=0;i<=segments;i++){
+    uv.setXY(i,1-i/segments,0);
+    uv.setXY(i+segments+1,1-i/segments,1);
+  }
+  const flange=mapMat(divisions*stride,(ctx,n)=>{
+    ctx.fillStyle='#aaaeb0';ctx.fillRect(0,0,n,16);
     ctx.fillStyle='#4c5155';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 18px Arial';
-    for(let i=0;i<60;i++){
-      const word=i===30?'SWISS':'ROLEX';
-      ctx.save();ctx.rotate(i*tau/60);
-      ctx.fillText(word,0,-center+14,74);ctx.restore();
-    }
-  });
-  disc(face+.004,.236,flange,rim,face-.016);
+    ctx.font='bold 11px Arial';
+    for(let i=0;i<divisions;i++)ctx.fillText(i===30?'SWISS':'ROLEX',(i+.5)*stride,8,45);
+  },16);
+  add(engraving,flange,0,0,.236,rim);
   layer=dial;
   lathe([[0,.123],[face-.021,.123],[face-.019,.158],[face-.022,.167],[0,.167]],dark);
   torus(face-.026,.004,.159,polish);
-  const dialPaint=enamel(mapMat(1536,(ctx,s)=>drawDial(ctx,model,s)),model,false);
+  const dialPaint=enamel(mapMat(printSize,(ctx,s)=>drawDial(ctx,model,s)),model,false);
   disc(face-.022,.168,dialPaint);
   const marks=indices(model,face-.022,materials);marks.position.z=.168;dial.add(marks);
   const cover=crystal(model,face,dialPaint.map);

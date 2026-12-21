@@ -25,6 +25,9 @@ const molds = new Map();
 function rounded(w, h, d, rx, ry, rz, detail) {
   if (!molds.has(detail)) {
     const source = new RoundedBoxGeometry(4, 4, 4, detail, 1);
+    // Brushing comes from object space. Discarding unused UV seams here
+    // lets neighbouring faces share the same position and normal.
+    source.deleteAttribute('uv');
     molds.set(detail, mergeVertices(source));
     source.dispose();
   }
@@ -51,13 +54,13 @@ function rounded(w, h, d, rx, ry, rz, detail) {
 
 // AO is a multiplier in linear light, independent of the metal finish.
 function occlusion(geometry, value) {
-  const rgb = new Float32Array(3 * geometry.attributes.position.count);
-  if (typeof value === 'number') rgb.fill(value);
+  const rgb = new Uint8Array(3 * geometry.attributes.position.count);
+  if (typeof value === 'number') rgb.fill(Math.round(value * 255));
   else for (let i = 0; i < rgb.length; i += 3) {
-    const ao = value(i / 3);
+    const ao = Math.round(value(i / 3) * 255);
     rgb[i] = rgb[i + 1] = rgb[i + 2] = ao;
   }
-  geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(rgb, 3, true));
   return geometry;
 }
 
@@ -73,11 +76,11 @@ function portion(g, indices) {
   });
   for (const [name, attr] of Object.entries(g.attributes)) {
     const size = attr.itemSize;
-    const dst = new Float32Array(original.length * size);
+    const dst = new attr.array.constructor(original.length * size);
     for (let i = 0; i < original.length; i++) {
       for (let k = 0; k < size; k++) dst[size * i + k] = attr.array[original[i] * size + k];
     }
-    out.setAttribute(name, new THREE.BufferAttribute(dst, size));
+    out.setAttribute(name, new THREE.BufferAttribute(dst, size, attr.normalized));
   }
   return out.setIndex(local);
 }
@@ -85,11 +88,10 @@ function portion(g, indices) {
 // A curved folding clasp. The long faces are divided into strips so neither
 // its silhouette nor the reflection runs as a flat chord across the wrist.
 function plate(width, a, b, z, depth, radius) {
-  const verts = [], indices = [], uv = [], ao = [];
+  const verts = [], indices = [], ao = [];
   const rows = Math.max(2, Math.ceil((b - a) / .14));
   const ring = 12;
   const r = Math.min(radius, depth * .46, width * .46, (b - a) * .36);
-  const mid = (a + b) / 2;
   for (let j = -1; j <= rows + 1; ++j) {
     const end = j < 0 || j > rows;
     const y = end ? (j < 0 ? a : b) : a + r + (b - a - 2 * r) * j / rows;
@@ -101,7 +103,6 @@ function plate(width, a, b, z, depth, radius) {
       const x = (corner === 0 || corner === 3 ? 1 : -1) * (width / 2 - r) + bevel * Math.cos(t);
       const dz = (corner < 2 ? 1 : -1) * (depth / 2 - r) + bevel * Math.sin(t);
       verts.push(x, y, base + dz);
-      uv.push(x / width + .5, (y - mid) / (b - a) + .5);
       const inside = z > -2.65;
       const facing = Math.sin(t) * (inside ? 1 : -1);
       const lip = z < -2.70 && z > -2.75 && y > .28 && y < .42;
@@ -119,7 +120,6 @@ function plate(width, a, b, z, depth, radius) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(indices);
   g.computeVertexNormals();
   return occlusion(g, i => ao[i]);
@@ -190,6 +190,7 @@ export function bracelet(model, metals) {
   const batches = new Map();
   function add(m, g, pair = false) {
     if (!batches.has(m)) batches.set(m, []);
+    g.deleteAttribute('uv');
     if (!g.hasAttribute('color')) occlusion(g, m === dark ? .68 : 1);
     const batch = batches.get(m);
     batch.push(g);

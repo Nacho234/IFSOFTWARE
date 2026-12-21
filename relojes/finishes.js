@@ -1,11 +1,11 @@
 import * as T from 'three';
 
-const light={value:new T.Vector4(0,0,0,0)};
+const light={value:new T.Vector3()};
 const ice={value:new T.Color()};
 // A subtle shared level for marks on the cases, bracelets and crystals.
 const wear={value:1};
-export function lightingPhase(time,sweep,energy,separation,color){
-  light.value.set(time,sweep,energy,separation);
+export function lightingPhase(time,sweep,energy,color){
+  light.value.set(time,sweep,energy);
   ice.value.setRGB(color[0]/255,color[1]/255,color[2]/255);
 }
 // Generated once in linear data space. The same two textures serve all models.
@@ -101,7 +101,7 @@ function inject(material,id,edit){
       viewN=normalize(normalMatrix*normal);
       toEye=normalize(-mvPosition.xyz);`);
     shader.fragmentShader=`
-      uniform vec4 lightMove;
+      uniform vec3 lightMove;
       uniform vec3 edgeTint;
       uniform sampler2D millTex;
       varying vec3 piecePosition;
@@ -236,7 +236,7 @@ export function finishMetal(group){
         // from the underside of the bezel, which lifts during disassembly.
         float underside=(1.-smoothstep(.974,1.056,r))*smoothstep(.02,.1,piecePosition.z);
         underside*=1.-smoothstep(.102,.121,piecePosition.z);
-        outgoingLight*=1.-.33*underside*(1.-smoothstep(.0,.32,lightMove.w));
+        outgoingLight*=1.-.33*underside;
         `}
         #include <opaque_fragment>`);
     });
@@ -246,7 +246,7 @@ export function finishMetal(group){
 // fan of light turn across the brushing independently of the printed scale.
 export function enamel(m,model,outer){
   return inject(m,'enamel-optic-'+model+'-'+outer,s=>{
-    s.vertexShader='uniform vec4 lightMove; varying vec3 dialHalf;\n'+s.vertexShader;
+    s.vertexShader='uniform vec3 lightMove; varying vec3 dialHalf;\n'+s.vertexShader;
     s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       vec3 softbox=normalize(vec3(-.54+.095*sin(.76*lightMove.x),.62,.72));
       vec3 halfway=normalize(softbox+normalize(-mvPosition.xyz));
@@ -367,8 +367,7 @@ function opticalMaterial(dial,radius,lens,calendar){
   const mat=new T.ShaderMaterial({
     uniforms:{faceMap:{value:dial},radius:{value:radius},lightMove:light,edgeTint:ice,
       wearAmount:wear,wearTex:{value:null}},
-    // Only the outward surface is blended. Each solid includes an underside
-    // so the crystal is still visible from the back in the exploded view.
+    // Only the outward surface of the crystal is blended.
     transparent:true,depthWrite:false,side:T.FrontSide,toneMapped:false,
     vertexShader:`
       varying vec3 xyz,vNormal,vEye,viewDir,localN;
@@ -382,7 +381,7 @@ function opticalMaterial(dial,radius,lens,calendar){
         gl_Position=projectionMatrix*mv;
       }`,
     fragmentShader:`
-      uniform vec4 lightMove;
+      uniform vec3 lightMove;
       uniform vec3 edgeTint;
       uniform sampler2D faceMap;
       uniform sampler2D wearTex;
@@ -424,7 +423,7 @@ function opticalMaterial(dial,radius,lens,calendar){
         `+(lens?`
           // Refract into the curved top, then project to the recessed date.
           // Edge compression leaves the aperture visible and avoids clipping
-          // the numerals. The date fades as the two pieces move apart.
+          // the numerals.
           float rho=oval(xyz.xy/radius);
           vec3 transmitted=refract(-eyeLocal,nn,.568);
           vec2 slope=clamp(transmitted.xy/max(-transmitted.z,.41),vec2(-.86),vec2(.86));
@@ -436,7 +435,7 @@ function opticalMaterial(dial,radius,lens,calendar){
           vec3 date=texture2D(faceMap,uv).rgb;
           date.r=texture2D(faceMap,uv+split).r;
           date.b=texture2D(faceMap,uv-split).b;
-          float attached=(1.-smoothstep(.002,.119,lightMove.w))*smoothstep(.17,.535,eyeLocal.z);
+          float attached=smoothstep(.17,.535,eyeLocal.z);
           attached*=smoothstep(.016,.44,nn.z);
           float bevel=smoothstep(.86,.994,rho);
           float edgeLine=softStrip(rho,.915,.964,.022);
@@ -454,7 +453,7 @@ function opticalMaterial(dial,radius,lens,calendar){
           float bevel=smoothstep(.981,.999,r);
           float lip=softStrip(r,.964,.987,.004);
           float edgeBar=.25*broad+.16*seam+.20*strip+.12*sweep;
-          float ar=.058*indigo+.038*lip+.018*lightMove.w;
+          float ar=.058*indigo+.038*lip;
           float alpha=min(.73,.002+glow+.47*fresnel+ar+bevel*(.104+edgeBar));
           vec3 colour=coat*(.83+edgeBar)+glow;
           `+(calendar?`

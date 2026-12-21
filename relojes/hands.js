@@ -15,7 +15,7 @@ const enamel = new T.MeshStandardMaterial({color:0x121418,metalness:.12,roughnes
 const penumbra = new T.MeshBasicMaterial({
   color:0xffffff,vertexColors:true,transparent:true,depthWrite:false,toneMapped:false
 });
-penumbra.userData.handShadow=true;
+
 
 function batch(name){
   const parts=new Map();
