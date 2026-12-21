@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>IFSOFTWARE — Noir · Prueba de secciones</title>
+  <meta name="description" content="Somos dos socios. Diseñamos y desarrollamos sistemas a medida, sitios web y tiendas online. Conocé el estudio y explorá los relojes en 3D.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2056%2042%22%3E%3Crect%20width%3D%2256%22%20height%3D%2242%22%20fill%3D%22black%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M12%203h10L12%2039H2ZM27%203h29l-2.6%209H34.4l-1.6%205.8h15l-2.4%208.6h-15L27%2039H17Z%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="noir.css">
+  <link rel="stylesheet" href="materia.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg">
+ <symbol viewBox="0 0 56 42" id="monograma"><path fill="currentColor" d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z"/></symbol>
+ <symbol id="cruz" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></symbol>
+ <symbol id="reload" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M3 5v6h6"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</svg>
+<a href="#estudio" class="skip">Saltar a servicios</a>
+<main>
+ <section id="inicio" aria-label="IFSOFTWARE, estudio independiente">
+  <div id="retratos" role="img" aria-label="Los dos socios del estudio IFSOFTWARE, retratados en blanco y negro">
+   <div class="cara izq"></div><div class="cara der"></div>
+   <canvas id="haces" aria-hidden="true"></canvas>
+  </div>
+  <header class="wrap top">
+   <a class="brand" href="#inicio" aria-label="IFSOFTWARE, inicio"><svg aria-hidden="true"><use href="#monograma"/></svg><span>Estudio independiente</span></a>
+   <nav aria-label="Principal" class="micro"><a class="line" href="#estudio">Servicios</a><a class="line" href="#proyectos">Relojes</a><a class="line" href="#contacto">Contacto</a>
+    <button class="menuBtn" id="openMenu" aria-label="Abrir menú" aria-controls="menu" aria-haspopup="dialog"><i></i><i></i></button>
+   </nav>
+  </header>
+  <div id="firma">
+   <div id="onda" aria-hidden="true"></div>
+   <h1><span>IFSOFTWARE</span></h1>
+   <p>Sitios web, e-commerce y sistemas a medida</p>
+   <a class="atajo micro" href="#relojes" aria-label="Explorar relojes en 3D">
+    <span class="orbit"><svg aria-hidden="true" viewBox="0 0 60 60">
+     <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <ellipse cx="30" cy="30" rx="20" ry="11" transform="rotate(-37 30 30)"/>
+      <ellipse cx="30" cy="30" rx="20" ry="11" transform="rotate(-56 30 30)"/>
+      <ellipse cx="30" cy="30" rx="20" ry="11" transform="rotate(-75 30 30)"/>
+     </g></svg></span>
+    <span>Explorar en 3D</span>
+   </a>
+  </div>
+  <div class="wrap rail micro"><a class="line" href="#estudio">Servicios</a><span class="guide" aria-hidden="true"><i></i></span><a class="line" href="#proyectos">Ver relojes ↓</a></div>
+ </section>
+ <section id="estudio" class="paper" aria-label="Servicios de IFSOFTWARE">
+ <div class="wrap newLab" id="servicios">
+  <div class="labHead"><span class="micro"><i class="spark"></i> El estudio &nbsp; / &nbsp; Servicios</span>
+   <p>Somos dos socios. Diseñamos la experiencia y programamos cada parte del proyecto.</p></div>
+  <div class="newOptions">
+    <h2 class="sr">Qué hacemos</h2>
+    <div class="svcRows">
+      <div class="svcRow live">
+       <button type="button" aria-expanded="true" aria-controls="srvWeb"><span class="micro">01</span>Sitios web<span class="svcDot"></span></button>
+       <div class="svcText" id="srvWeb"><div><p>Creamos sitios a medida con animaciones y modelos 3D que tus clientes pueden explorar desde cualquier ángulo.</p>
+       <a href="#relojes" class="caseLink">Explorar una web en 3D <span>↗</span></a></div></div>
+      </div>
+      <div class="svcRow">
+       <button type="button" aria-expanded="false" aria-controls="srvShop"><span class="micro">02</span>E-commerce<span class="svcDot"></span></button>
+       <div class="svcText" id="srvShop" inert><div><p>Diseñamos tu tienda online e integramos el catálogo, los medios de pago y las opciones de envío.</p>
+       <button type="button" class="caseLink" data-brief="1" aria-controls="brief" aria-haspopup="dialog">Consultar por una tienda <span>↗</span></button></div></div>
+      </div>
+      <div class="svcRow">
+       <button type="button" aria-expanded="false" aria-controls="srvOps"><span class="micro">03</span>Sistemas<span class="svcDot"></span></button>
+       <div class="svcText" id="srvOps" inert><div><p>Creamos sistemas que conectan tus herramientas, centralizan la información y automatizan tareas repetitivas.</p>
+       <button type="button" class="caseLink" data-brief="2" aria-controls="brief" aria-haspopup="dialog">Consultar por un sistema <span>↗</span></button></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="kinetic" aria-hidden="true">
+    <div class="ground"></div><canvas id="formation"></canvas>
+    <span class="khint micro">Deslizá ↔</span><span class="kmicro micro" id="kcount">01 / 03</span>
+    <div class="kmarks"><i></i><i></i><i></i><i></i></div>
+  </div>
+ </div>
+</section>
+
+ <section id="proyectos" aria-labelledby="proj">
+  <div class="wrap projectHead"><h2 id="proj" data-in>Experiencia <em>interactiva.</em></h2><p class="micro dim">Colección de relojes</p></div>
+  <article id="relojes" aria-label="Colección de relojes 3D">
+    <div id="ambience"></div>
+    <div class="watchContent wrap">
+     <div class="watchDesc">
+      <p class="micro edition">Destacado &nbsp; / &nbsp; Experiencia 3D</p>
+      <div id="watchCopy" aria-live="polite">
+       <h3><span>Rolex</span> <em id="watchName">Submariner Date</em></h3>
+       <p class="facts">41 mm &nbsp; · &nbsp; Oyster &nbsp; · &nbsp; Bisel verde</p>
+      </div>
+      <div class="watchTools">
+       <button class="pill" id="closeup" aria-pressed="false">Ver esfera</button>
+       <button type="button" id="pieces" class="pill" aria-pressed="false">Ver piezas</button>
+       <button id="homeWatch" class="tool" aria-label="Centrar reloj" title="Centrar reloj"><svg aria-hidden="true"><use href="#reload"/></svg></button>
+      </div>
+     </div>
+     <div class="showcase">
+      <div id="ticks" aria-hidden="true"></div>
+      <canvas id="watchStage" tabindex="0" role="img" aria-label="Rolex Submariner Date en 3D" aria-describedby="dragHint watchKeys"></canvas>
+      <span class="sr" id="watchKeys">Usá las flechas para girar, las teclas más y menos para acercar o alejar e Inicio para restablecer.</span>
+      <p id="dragHint" class="dim">Arrastrá para girar el reloj</p>
+     </div>
+     <div class="deck">
+      <div class="collection" role="group" aria-label="Elegir reloj">
+       <button data-model="0" aria-pressed="true"><i></i><span>Submariner</span></button>
+       <button data-model="1" aria-pressed="false"><i></i><span>Daytona</span></button>
+       <button data-model="2" aria-pressed="false"><i></i><span>Datejust</span></button>
+      </div>
+      <button id="cycling" aria-pressed="true" title="Pausar carrusel" aria-label="Pausar carrusel" class="tool">
+       <svg viewBox="0 0 24 24" class="pause" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="2.5"/></svg>
+       <svg viewBox="0 0 24 24" class="play" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor" stroke="none"/></svg>
+      </button>
+     </div>
+     <p class="unofficial dim">Recreación 3D ilustrativa de los relojes y sus mecanismos. Sin afiliación con Rolex.</p>
+    </div>
+  </article>
+
+ </section>
+ <section id="pantallas" class="noir n1" aria-labelledby="n1-heading" data-format="0">
+ <div class="n-kicker micro"><i class="spark"></i> SITIOS WEB &nbsp; / &nbsp; DISEÑO RESPONSIVE</div>
+ <div class="n1-copy">
+  <h2 id="n1-heading">Tu web en<br><em>cada pantalla.</em></h2>
+  <p>Mirá cómo se adapta el mismo diseño a la computadora y al celular.</p>
+  <div class="n1-choice" role="group" aria-label="Elegir el formato de la vista previa">
+   <button type="button" aria-pressed="true"><svg viewBox="0 0 28 24"><path d="M14 17H2V4h20v5M8 21h6m-3-4v4"/><rect x="17" y="11" width="9" height="11" rx="1.5"/></svg>Ambos</button>
+   <button type="button" aria-pressed="false"><svg viewBox="0 0 26 24"><rect x="2" y="4" width="22" height="14" rx="2"/><path d="M9 21.5h8M13 18v3.5"/></svg>Escritorio</button>
+   <button type="button" aria-pressed="false"><svg viewBox="0 0 16 24"><rect x="1.5" y="1.5" width="13" height="21" rx="2.5"/><path d="M7 19.5h2"/></svg>Celular</button>
+   <i></i>
+  </div>
+  <button type="button" class="mf-tilt" hidden>Activar inclinación del teléfono</button>
+ </div>
+ <img id="mf-reference" data-source="assets/flor.png" alt="" hidden draggable="false">
+ <div class="n1-stage">
+  <div class="n1-light"></div>
+  <div class="n1-machine n1-notebook">
+   <div class="n1-lid">
+    <div class="n1-screen">
+     <div class="md-viewport" role="region" aria-label="Materia digital en escritorio"><div class="md-page md-bloom">
+<div class="mf-label"><span><i></i> IF &nbsp; / &nbsp; LABORATORIO<span class="mf-suffix">INTERACTIVO</span></span><span>3D</span></div>
+<div class="mf-flower">
+ <div class="mf-guide" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i></div>
+ <canvas class="mf-model" width="480" height="480" role="img" aria-label="Flor en relieve con una onda de luz violeta, rosa y azul que recorre los pétalos"></canvas>
+</div>
+<div class="mf-copy">
+ <h3>Materia<br><em>digital.</em></h3>
+ <p>La luz recorre cada pétalo.<br><span>Mové el cursor para guiarla.</span></p>
+</div>
+</div></div>
+     <div class="n1-eye"></div>
+    </div>
+   </div>
+   <div class="n1-base"><div></div></div><div class="n1-floor"></div>
+  </div>
+  <div class="n1-machine n1-phone">
+   <div class="n1-keys"></div>
+   <div class="n1-bezel">
+    <div class="n1-screen">
+     <div class="n1-status"><span>9:41</span><svg viewBox="0 0 60 12" fill="currentColor"><rect x="0" y="7" width="3" height="4"/><rect x="5" y="5" width="3" height="6"/><rect x="10" y="3" width="3" height="8"/><rect x="15" y="1" width="3" height="10"/><path d="M21 4Q29 -3 37 4L29 12Z"/><rect x="41" y="1.5" width="16" height="9" rx="2"/><rect x="58" y="4" width="1.5" height="4" rx=".75"/></svg></div>
+     <div class="n1-eye"></div>
+     <div class="md-viewport" role="region" aria-label="Materia digital en celular"><div class="md-page md-bloom">
+<div class="mf-label"><span><i></i> IF &nbsp; / &nbsp; LABORATORIO<span class="mf-suffix">INTERACTIVO</span></span><span>3D</span></div>
+<div class="mf-flower">
+ <div class="mf-guide" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i></div>
+ <canvas class="mf-model" width="480" height="480" role="img" aria-label="Flor en relieve con una onda de luz violeta, rosa y azul que recorre los pétalos"></canvas>
+</div>
+<div class="mf-copy">
+ <h3>Materia<br><em>digital.</em></h3>
+ <p>La luz recorre cada pétalo.<br><span>Mové el cursor para guiarla.</span></p>
+</div>
+</div></div>
+     <div class="n1-home"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="n1-scale" aria-live="polite"><i></i><span>1440 × 900 &nbsp; / &nbsp; 390 × 844</span><i></i></div>
+</section>
+
+<section id="pagos" class="noir n3" aria-labelledby="n3-title">
+ <div class="n-kicker micro"><i class="spark"></i> E-COMMERCE &nbsp; / &nbsp; PAGOS</div>
+ <div class="n3-art" aria-hidden="true">
+  <div class="n3-light"></div>
+  <div class="n3-drop"></div>
+  <div class="n3-fan"><div class="n3-slab n3-t2" data-layer="2">
+  <div class="n3-stock">
+    <svg class="n3-motif" viewBox="0 0 856 540" aria-hidden="true">
+    <defs>
+      <linearGradient id="n3-2chrome" x1="0" y1=".45" x2=".93" y2=".29"><stop offset="0%" stop-color="#949792" stop-opacity="1"/><stop offset="17%" stop-color="#e2e6e9" stop-opacity="1"/><stop offset="39%" stop-color="#fbfbfa" stop-opacity="1"/><stop offset="51%" stop-color="#bcc1c2" stop-opacity="1"/><stop offset="63%" stop-color="#e7e8e8" stop-opacity="1"/><stop offset="81%" stop-color="#8e9498" stop-opacity="1"/><stop offset="95%" stop-color="#dedde0" stop-opacity="1"/><stop offset="100%" stop-color="#7a7e83" stop-opacity="1"/></linearGradient>
+      <linearGradient id="n3-2filament" x1=".19" y1=".62" x2="1" y2=".1"><stop offset="0%" stop-color="#767779" stop-opacity="0.06"/><stop offset="16%" stop-color="#727575" stop-opacity="0.24"/><stop offset="24%" stop-color="#bbc2c4" stop-opacity="0.7"/><stop offset="32%" stop-color="#f3f2eb" stop-opacity="0.88"/><stop offset="46%" stop-color="#50575b" stop-opacity="0.26"/><stop offset="57%" stop-color="#cfd1d3" stop-opacity="0.78"/><stop offset="68%" stop-color="#f8f8f1" stop-opacity="0.98"/><stop offset="78%" stop-color="#a9aaae" stop-opacity="0.36"/><stop offset="92%" stop-color="#27282b" stop-opacity="0.04"/><stop offset="100%" stop-color="#141414" stop-opacity="0.09"/></linearGradient>
+      <filter id="n3-2noise" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" seed="36" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <rect width="856" height="540" opacity=".08" filter="url(#n3-2noise)" fill="#777"/>
+    <g stroke="url(#n3-2filament)" stroke-width="1.65" fill="none"><path d="M340 537 Q690 300 851 14"/><path d="M343.5 537 Q693.9 296 851 18"/><path d="M347 537 Q697.8 292 851 22"/><path d="M350.5 537 Q701.7 288 851 26"/><path d="M354 537 Q705.6 284 851 30"/><path d="M357.5 537 Q709.5 280 851 34"/><path d="M361 537 Q713.4 276 851 38"/><path d="M364.5 537 Q717.3 272 851 42"/><path d="M368 537 Q721.2 268 851 46"/><path d="M371.5 537 Q725.1 264 851 50"/><path d="M375 537 Q729 260 851 54"/><path d="M378.5 537 Q732.9 256 851 58"/><path d="M382 537 Q736.8 252 851 62"/><path d="M385.5 537 Q740.7 248 851 66"/><path d="M389 537 Q744.6 244 851 70"/><path d="M392.5 537 Q748.5 240 851 74"/><path d="M396 537 Q752.4 236 851 78"/><path d="M399.5 537 Q756.3 232 851 82"/><path d="M403 537 Q760.2 228 851 86"/><path d="M406.5 537 Q764.1 224 851 90"/><path d="M410 537 Q768 220 851 94"/><path d="M413.5 537 Q771.9 216 851 98"/><path d="M417 537 Q775.8 212 851 102"/><path d="M420.5 537 Q779.7 208 851 106"/><path d="M424 537 Q783.6 204 851 110"/><path d="M427.5 537 Q787.5 200 851 114"/><path d="M431 537 Q791.4 196 851 118"/><path d="M434.5 537 Q795.3 192 851 122"/><path d="M438 537 Q799.2 188 851 126"/><path d="M441.5 537 Q803.1 184 851 130"/><path d="M445 537 Q807 180 851 134"/><path d="M448.5 537 Q810.9 176 851 138"/><path d="M452 537 Q814.8 172 851 142"/><path d="M455.5 537 Q818.7 168 851 146"/><path d="M459 537 Q822.6 164 851 150"/><path d="M462.5 537 Q826.5 160 851 154"/><path d="M466 537 Q830.4 156 851 158"/><path d="M469.5 537 Q834.3 152 851 162"/><path d="M473 537 Q838.2 148 851 166"/><path d="M476.5 537 Q842.1 144 851 170"/><path d="M480 537 Q846 140 851 174"/><path d="M483.5 537 Q849.9 136 851 178"/><path d="M487 537 Q853.8 132 851 182"/><path d="M490.5 537 Q857.7 128 851 186"/><path d="M494 537 Q861.6 124 851 190"/><path d="M497.5 537 Q865.5 120 851 194"/><path d="M501 537 Q869.4 116 851 198"/><path d="M504.5 537 Q873.3 112 851 202"/><path d="M508 537 Q877.2 108 851 206"/><path d="M511.5 537 Q881.1 104 851 210"/><path d="M515 537 Q885 100 851 214"/><path d="M518.5 537 Q888.9 96 851 218"/><path d="M522 537 Q892.8 92 851 222"/><path d="M525.5 537 Q896.7 88 851 226"/><path d="M529 537 Q900.6 84 851 230"/><path d="M532.5 537 Q904.5 80 851 234"/><path d="M536 537 Q908.4 76 851 238"/><path d="M539.5 537 Q912.3 72 851 242"/><path d="M543 537 Q916.2 68 851 246"/><path d="M546.5 537 Q920.1 64 851 250"/><path d="M550 537 Q924 60 851 254"/><path d="M553.5 537 Q927.9 56 851 258"/><path d="M557 537 Q931.8 52 851 262"/><path d="M560.5 537 Q935.7 48 851 266"/><path d="M564 537 Q939.6 44 851 270"/><path d="M567.5 537 Q943.5 40 851 274"/><path d="M571 537 Q947.4 36 851 278"/><path d="M574.5 537 Q951.3 32 851 282"/><path d="M578 537 Q955.2 28 851 286"/><path d="M581.5 537 Q959.0999999999999 24 851 290"/><path d="M585 537 Q963 20 851 294"/><path d="M588.5 537 Q966.9 16 851 298"/><path d="M592 537 Q970.8 12 851 302"/><path d="M595.5 537 Q974.7 8 851 306"/><path d="M599 537 Q978.5999999999999 4 851 310"/><path d="M602.5 537 Q982.5 0 851 314"/><path d="M606 537 Q986.4 -4 851 318"/><path d="M609.5 537 Q990.3 -8 851 322"/></g>
+    <g transform="translate(58 45) scale(1.89)"><path d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z" fill="#000" transform="translate(0 .9)" opacity=".48"/><path d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z" fill="#181819"/></g>
+    <g stroke="#191a1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M731 72h69l-18-18m18 44h-69l18 18"/></g>
+    <g transform="translate(62 202)" stroke="#161616" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="8"><path d="M0 36L67 0l67 36ZM6 115h122M15 52v44m33-44v44m37-44v44m33-44v44"/></g>
+    
+    <text x="61" y="483" style="font:400 25px Mono,monospace;letter-spacing:4px" fill="#141414">IFSOFTWARE</text>
+    <path d="M745 470h45" stroke="#181818" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <div class="n3-shine"></div>
+  </div>
+ </div>
+<div class="n3-slab n3-t1" data-layer="1">
+  <div class="n3-stock">
+    <svg class="n3-motif" viewBox="0 0 856 540" aria-hidden="true">
+    <defs>
+      <linearGradient id="n3-1chrome" x1="0" y1=".45" x2=".93" y2=".29"><stop offset="0%" stop-color="#949792" stop-opacity="1"/><stop offset="17%" stop-color="#e2e6e9" stop-opacity="1"/><stop offset="39%" stop-color="#fbfbfa" stop-opacity="1"/><stop offset="51%" stop-color="#bcc1c2" stop-opacity="1"/><stop offset="63%" stop-color="#e7e8e8" stop-opacity="1"/><stop offset="81%" stop-color="#8e9498" stop-opacity="1"/><stop offset="95%" stop-color="#dedde0" stop-opacity="1"/><stop offset="100%" stop-color="#7a7e83" stop-opacity="1"/></linearGradient>
+      <linearGradient id="n3-1filament" x1=".19" y1=".62" x2="1" y2=".1"><stop offset="0%" stop-color="#767779" stop-opacity="0.06"/><stop offset="16%" stop-color="#727575" stop-opacity="0.24"/><stop offset="24%" stop-color="#bbc2c4" stop-opacity="0.7"/><stop offset="32%" stop-color="#f3f2eb" stop-opacity="0.88"/><stop offset="46%" stop-color="#50575b" stop-opacity="0.26"/><stop offset="57%" stop-color="#cfd1d3" stop-opacity="0.78"/><stop offset="68%" stop-color="#f8f8f1" stop-opacity="0.98"/><stop offset="78%" stop-color="#a9aaae" stop-opacity="0.36"/><stop offset="92%" stop-color="#27282b" stop-opacity="0.04"/><stop offset="100%" stop-color="#141414" stop-opacity="0.09"/></linearGradient>
+      <filter id="n3-1noise" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" seed="36" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <rect width="856" height="540" opacity=".08" filter="url(#n3-1noise)" fill="#777"/>
+    <g stroke="url(#n3-1filament)" stroke-width="1.65" fill="none"><g opacity=".82"><ellipse cx="631" cy="306" rx="260" ry="213" transform="rotate(0 688 350)"/><ellipse cx="631" cy="306" rx="258.3" ry="213" transform="rotate(2.4 688 350)"/><ellipse cx="631" cy="306" rx="256.6" ry="213" transform="rotate(4.8 688 350)"/><ellipse cx="631" cy="306" rx="254.9" ry="213" transform="rotate(7.199999999999999 688 350)"/><ellipse cx="631" cy="306" rx="253.2" ry="213" transform="rotate(9.6 688 350)"/><ellipse cx="631" cy="306" rx="251.5" ry="213" transform="rotate(12 688 350)"/><ellipse cx="631" cy="306" rx="249.8" ry="213" transform="rotate(14.399999999999999 688 350)"/><ellipse cx="631" cy="306" rx="248.1" ry="213" transform="rotate(16.8 688 350)"/><ellipse cx="631" cy="306" rx="246.4" ry="213" transform="rotate(19.2 688 350)"/><ellipse cx="631" cy="306" rx="244.7" ry="213" transform="rotate(21.599999999999998 688 350)"/><ellipse cx="631" cy="306" rx="243" ry="213" transform="rotate(24 688 350)"/><ellipse cx="631" cy="306" rx="241.3" ry="213" transform="rotate(26.4 688 350)"/><ellipse cx="631" cy="306" rx="239.6" ry="213" transform="rotate(28.799999999999997 688 350)"/><ellipse cx="631" cy="306" rx="237.9" ry="213" transform="rotate(31.2 688 350)"/><ellipse cx="631" cy="306" rx="236.2" ry="213" transform="rotate(33.6 688 350)"/><ellipse cx="631" cy="306" rx="234.5" ry="213" transform="rotate(36 688 350)"/><ellipse cx="631" cy="306" rx="232.8" ry="213" transform="rotate(38.4 688 350)"/><ellipse cx="631" cy="306" rx="231.1" ry="213" transform="rotate(40.8 688 350)"/><ellipse cx="631" cy="306" rx="229.4" ry="213" transform="rotate(43.199999999999996 688 350)"/><ellipse cx="631" cy="306" rx="227.7" ry="213" transform="rotate(45.6 688 350)"/><ellipse cx="631" cy="306" rx="226" ry="213" transform="rotate(48 688 350)"/><ellipse cx="631" cy="306" rx="224.3" ry="213" transform="rotate(50.4 688 350)"/><ellipse cx="631" cy="306" rx="222.6" ry="213" transform="rotate(52.8 688 350)"/><ellipse cx="631" cy="306" rx="220.9" ry="213" transform="rotate(55.199999999999996 688 350)"/><ellipse cx="631" cy="306" rx="219.2" ry="213" transform="rotate(57.599999999999994 688 350)"/><ellipse cx="631" cy="306" rx="217.5" ry="213" transform="rotate(60 688 350)"/><ellipse cx="631" cy="306" rx="215.8" ry="213" transform="rotate(62.4 688 350)"/><ellipse cx="631" cy="306" rx="214.1" ry="213" transform="rotate(64.8 688 350)"/><ellipse cx="631" cy="306" rx="212.4" ry="213" transform="rotate(67.2 688 350)"/><ellipse cx="631" cy="306" rx="210.7" ry="213" transform="rotate(69.6 688 350)"/><ellipse cx="631" cy="306" rx="209" ry="213" transform="rotate(72 688 350)"/><ellipse cx="631" cy="306" rx="207.3" ry="213" transform="rotate(74.39999999999999 688 350)"/><ellipse cx="631" cy="306" rx="205.6" ry="213" transform="rotate(76.8 688 350)"/><ellipse cx="631" cy="306" rx="203.9" ry="213" transform="rotate(79.2 688 350)"/><ellipse cx="631" cy="306" rx="202.2" ry="213" transform="rotate(81.6 688 350)"/><ellipse cx="631" cy="306" rx="200.5" ry="213" transform="rotate(84 688 350)"/><ellipse cx="631" cy="306" rx="198.8" ry="213" transform="rotate(86.39999999999999 688 350)"/><ellipse cx="631" cy="306" rx="197.1" ry="213" transform="rotate(88.8 688 350)"/><ellipse cx="631" cy="306" rx="195.4" ry="213" transform="rotate(91.2 688 350)"/><ellipse cx="631" cy="306" rx="193.7" ry="213" transform="rotate(93.6 688 350)"/><ellipse cx="631" cy="306" rx="192" ry="213" transform="rotate(96 688 350)"/><ellipse cx="631" cy="306" rx="190.3" ry="213" transform="rotate(98.39999999999999 688 350)"/><ellipse cx="631" cy="306" rx="188.60000000000002" ry="213" transform="rotate(100.8 688 350)"/><ellipse cx="631" cy="306" rx="186.9" ry="213" transform="rotate(103.2 688 350)"/><ellipse cx="631" cy="306" rx="185.2" ry="213" transform="rotate(105.6 688 350)"/><ellipse cx="631" cy="306" rx="183.5" ry="213" transform="rotate(108 688 350)"/><ellipse cx="631" cy="306" rx="181.8" ry="213" transform="rotate(110.39999999999999 688 350)"/><ellipse cx="631" cy="306" rx="180.10000000000002" ry="213" transform="rotate(112.8 688 350)"/><ellipse cx="631" cy="306" rx="178.4" ry="213" transform="rotate(115.19999999999999 688 350)"/><ellipse cx="631" cy="306" rx="176.7" ry="213" transform="rotate(117.6 688 350)"/><ellipse cx="631" cy="306" rx="175" ry="213" transform="rotate(120 688 350)"/><ellipse cx="631" cy="306" rx="173.3" ry="213" transform="rotate(122.39999999999999 688 350)"/><ellipse cx="631" cy="306" rx="171.60000000000002" ry="213" transform="rotate(124.8 688 350)"/><ellipse cx="631" cy="306" rx="169.9" ry="213" transform="rotate(127.19999999999999 688 350)"/><ellipse cx="631" cy="306" rx="168.2" ry="213" transform="rotate(129.6 688 350)"/><ellipse cx="631" cy="306" rx="166.5" ry="213" transform="rotate(132 688 350)"/><ellipse cx="631" cy="306" rx="164.8" ry="213" transform="rotate(134.4 688 350)"/><ellipse cx="631" cy="306" rx="163.10000000000002" ry="213" transform="rotate(136.79999999999998 688 350)"/><ellipse cx="631" cy="306" rx="161.4" ry="213" transform="rotate(139.2 688 350)"/><ellipse cx="631" cy="306" rx="159.7" ry="213" transform="rotate(141.6 688 350)"/><ellipse cx="631" cy="306" rx="158" ry="213" transform="rotate(144 688 350)"/><ellipse cx="631" cy="306" rx="156.3" ry="213" transform="rotate(146.4 688 350)"/><ellipse cx="631" cy="306" rx="154.60000000000002" ry="213" transform="rotate(148.79999999999998 688 350)"/><ellipse cx="631" cy="306" rx="152.9" ry="213" transform="rotate(151.2 688 350)"/><ellipse cx="631" cy="306" rx="151.2" ry="213" transform="rotate(153.6 688 350)"/></g></g>
+    <g transform="translate(58 45) scale(1.89)"><path d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z" fill="#000" transform="translate(0 .9)" opacity=".48"/><path d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z" fill="url(#n3-1chrome)"/></g>
+    <g stroke="#e9eae7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M787 66V49l-45 12q-9 3-9 12v31q0 10 11 10h50V66h-61" transform="translate(0 4)"/><rect x="772" y="84" width="28" height="16" rx="6"/></g>
+    <g transform="translate(62 188)" stroke="url(#n3-1chrome)" fill="none" stroke-width="7"><rect x="4" y="1" width="78" height="132" rx="14"/><path d="M31 118h23m-23-104h23M101 53q10 14 0 28m17-45q22 30 0 62"/></g>
+    
+    <text x="61" y="483" style="font:400 25px Mono,monospace;letter-spacing:4px" fill="#e8e9e6">IFSOFTWARE</text>
+    <path d="M745 470h45" stroke="#ff5a29" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <div class="n3-shine"></div>
+  </div>
+ </div>
+<div class="n3-slab n3-t0" data-layer="0">
+  <div class="n3-stock">
+    <svg class="n3-motif" viewBox="0 0 856 540" aria-hidden="true">
+    <defs>
+      <linearGradient id="n3-0chrome" x1="0" y1=".45" x2=".93" y2=".29"><stop offset="0%" stop-color="#949792" stop-opacity="1"/><stop offset="17%" stop-color="#e2e6e9" stop-opacity="1"/><stop offset="39%" stop-color="#fbfbfa" stop-opacity="1"/><stop offset="51%" stop-color="#bcc1c2" stop-opacity="1"/><stop offset="63%" stop-color="#e7e8e8" stop-opacity="1"/><stop offset="81%" stop-color="#8e9498" stop-opacity="1"/><stop offset="95%" stop-color="#dedde0" stop-opacity="1"/><stop offset="100%" stop-color="#7a7e83" stop-opacity="1"/></linearGradient>
+      <linearGradient id="n3-0filament" x1=".19" y1=".62" x2="1" y2=".1"><stop offset="0%" stop-color="#767779" stop-opacity="0.06"/><stop offset="16%" stop-color="#727575" stop-opacity="0.24"/><stop offset="24%" stop-color="#bbc2c4" stop-opacity="0.7"/><stop offset="32%" stop-color="#f3f2eb" stop-opacity="0.88"/><stop offset="46%" stop-color="#50575b" stop-opacity="0.26"/><stop offset="57%" stop-color="#cfd1d3" stop-opacity="0.78"/><stop offset="68%" stop-color="#f8f8f1" stop-opacity="0.98"/><stop offset="78%" stop-color="#a9aaae" stop-opacity="0.36"/><stop offset="92%" stop-color="#27282b" stop-opacity="0.04"/><stop offset="100%" stop-color="#141414" stop-opacity="0.09"/></linearGradient>
+      <filter id="n3-0noise" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".69" numOctaves="3" seed="36" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    </defs>
+    <rect width="856" height="540" opacity=".115" filter="url(#n3-0noise)" fill="#777"/>
+    <g stroke="url(#n3-0filament)" fill="none" stroke-width="1.75"><path d="M250.0 548 C360.0 120.0 550.0 450.0 668.0 197.0 S790.0 97.0 995 -150.0"/><path d="M252.2 548 C361.9 125.6 548.1 446.1 669.8 200.1 S791.9 103.6 995 -143.8"/><path d="M254.4 548 C363.9 131.2 546.1 442.2 671.7 203.2 S793.7 110.3 995 -137.5"/><path d="M256.6 548 C365.8 136.8 544.2 438.3 673.5 206.2 S795.6 116.9 995 -131.3"/><path d="M258.8 548 C367.8 142.3 542.2 434.4 675.3 209.3 S797.5 123.5 995 -125.1"/><path d="M261.0 548 C369.7 147.9 540.3 430.5 677.2 212.4 S799.4 130.2 995 -118.8"/><path d="M263.2 548 C371.7 153.5 538.3 426.6 679.0 215.5 S801.2 136.8 995 -112.6"/><path d="M265.5 548 C373.6 159.1 536.4 422.7 680.8 218.5 S803.1 143.5 995 -106.4"/><path d="M267.7 548 C375.6 164.7 534.4 418.8 682.6 221.6 S805.0 150.1 995 -100.1"/><path d="M269.9 548 C377.5 170.3 532.5 414.9 684.5 224.7 S806.8 156.7 995 -93.9"/><path d="M272.1 548 C379.5 175.8 530.5 411.0 686.3 227.8 S808.7 163.4 995 -87.7"/><path d="M274.3 548 C381.4 181.4 528.6 407.1 688.1 230.9 S810.6 170.0 995 -81.4"/><path d="M276.5 548 C383.4 187.0 526.6 403.2 690.0 233.9 S812.4 176.6 995 -75.2"/><path d="M278.7 548 C385.3 192.6 524.7 399.4 691.8 237.0 S814.3 183.3 995 -69.0"/><path d="M280.9 548 C387.3 198.2 522.7 395.5 693.6 240.1 S816.2 189.9 995 -62.7"/><path d="M283.1 548 C389.2 203.8 520.8 391.6 695.5 243.2 S818.1 196.5 995 -56.5"/><path d="M285.3 548 C391.2 209.4 518.8 387.7 697.3 246.2 S819.9 203.2 995 -50.3"/><path d="M287.5 548 C393.1 214.9 516.9 383.8 699.1 249.3 S821.8 209.8 995 -44.0"/><path d="M289.7 548 C395.1 220.5 514.9 379.9 701.0 252.4 S823.7 216.5 995 -37.8"/><path d="M291.9 548 C397.0 226.1 513.0 376.0 702.8 255.5 S825.5 223.1 995 -31.6"/><path d="M294.2 548 C399.0 231.7 511.0 372.1 704.6 258.6 S827.4 229.7 995 -25.3"/><path d="M296.4 548 C400.9 237.3 509.1 368.2 706.5 261.6 S829.3 236.4 995 -19.1"/><path d="M298.6 548 C402.9 242.9 507.1 364.3 708.3 264.7 S831.1 243.0 995 -12.9"/><path d="M300.8 548 C404.8 248.4 505.2 360.4 710.1 267.8 S833.0 249.6 995 -6.6"/><path d="M303.0 548 C406.8 254.0 503.2 356.5 711.9 270.9 S834.9 256.3 995 -0.4"/><path d="M305.2 548 C408.7 259.6 501.3 352.6 713.8 273.9 S836.8 262.9 995 5.8"/><path d="M307.4 548 C410.6 265.2 499.4 348.7 715.6 277.0 S838.6 269.5 995 12.1"/><path d="M309.6 548 C412.6 270.8 497.4 344.8 717.4 280.1 S840.5 276.2 995 18.3"/><path d="M311.8 548 C414.5 276.4 495.5 340.9 719.3 283.2 S842.4 282.8 995 24.5"/><path d="M314.0 548 C416.5 281.9 493.5 337.0 721.1 286.3 S844.2 289.5 995 30.8"/><path d="M316.2 548 C418.4 287.5 491.6 333.1 722.9 289.3 S846.1 296.1 995 37.0"/><path d="M318.4 548 C420.4 293.1 489.6 329.2 724.8 292.4 S848.0 302.7 995 43.2"/><path d="M320.6 548 C422.3 298.7 487.7 325.3 726.6 295.5 S849.8 309.4 995 49.5"/><path d="M322.9 548 C424.3 304.3 485.7 321.4 728.4 298.6 S851.7 316.0 995 55.7"/><path d="M325.1 548 C426.2 309.9 483.8 317.5 730.3 301.6 S853.6 322.6 995 61.9"/><path d="M327.3 548 C428.2 315.5 481.8 313.6 732.1 304.7 S855.5 329.3 995 68.2"/><path d="M329.5 548 C430.1 321.0 479.9 309.7 733.9 307.8 S857.3 335.9 995 74.4"/><path d="M331.7 548 C432.1 326.6 477.9 305.8 735.8 310.9 S859.2 342.5 995 80.6"/><path d="M333.9 548 C434.0 332.2 476.0 301.9 737.6 314.0 S861.1 349.2 995 86.9"/><path d="M336.1 548 C436.0 337.8 474.0 298.1 739.4 317.0 S862.9 355.8 995 93.1"/><path d="M338.3 548 C437.9 343.4 472.1 294.2 741.2 320.1 S864.8 362.5 995 99.4"/><path d="M340.5 548 C439.9 349.0 470.1 290.3 743.1 323.2 S866.7 369.1 995 105.6"/><path d="M342.7 548 C441.8 354.5 468.2 286.4 744.9 326.3 S868.5 375.7 995 111.8"/><path d="M344.9 548 C443.8 360.1 466.2 282.5 746.7 329.4 S870.4 382.4 995 118.1"/><path d="M347.1 548 C445.7 365.7 464.3 278.6 748.6 332.4 S872.3 389.0 995 124.3"/><path d="M349.4 548 C447.7 371.3 462.3 274.7 750.4 335.5 S874.2 395.6 995 130.5"/><path d="M351.6 548 C449.6 376.9 460.4 270.8 752.2 338.6 S876.0 402.3 995 136.8"/><path d="M353.8 548 C451.6 382.5 458.4 266.9 754.1 341.7 S877.9 408.9 995 143.0"/><path d="M356.0 548 C453.5 388.1 456.5 263.0 755.9 344.7 S879.8 415.5 995 149.2"/><path d="M358.2 548 C455.5 393.6 454.5 259.1 757.7 347.8 S881.6 422.2 995 155.5"/><path d="M360.4 548 C457.4 399.2 452.6 255.2 759.6 350.9 S883.5 428.8 995 161.7"/><path d="M362.6 548 C459.4 404.8 450.6 251.3 761.4 354.0 S885.4 435.5 995 167.9"/><path d="M364.8 548 C461.3 410.4 448.7 247.4 763.2 357.1 S887.2 442.1 995 174.2"/><path d="M367.0 548 C463.2 416.0 446.8 243.5 765.1 360.1 S889.1 448.7 995 180.4"/><path d="M369.2 548 C465.2 421.6 444.8 239.6 766.9 363.2 S891.0 455.4 995 186.6"/><path d="M371.4 548 C467.1 427.1 442.9 235.7 768.7 366.3 S892.9 462.0 995 192.9"/><path d="M373.6 548 C469.1 432.7 440.9 231.8 770.5 369.4 S894.7 468.6 995 199.1"/><path d="M375.8 548 C471.0 438.3 439.0 227.9 772.4 372.4 S896.6 475.3 995 205.3"/><path d="M378.1 548 C473.0 443.9 437.0 224.0 774.2 375.5 S898.5 481.9 995 211.6"/><path d="M380.3 548 C474.9 449.5 435.1 220.1 776.0 378.6 S900.3 488.5 995 217.8"/><path d="M382.5 548 C476.9 455.1 433.1 216.2 777.9 381.7 S902.2 495.2 995 224.0"/><path d="M384.7 548 C478.8 460.6 431.2 212.3 779.7 384.8 S904.1 501.8 995 230.3"/><path d="M386.9 548 C480.8 466.2 429.2 208.4 781.5 387.8 S905.9 508.5 995 236.5"/><path d="M389.1 548 C482.7 471.8 427.3 204.5 783.4 390.9 S907.8 515.1 995 242.7"/><path d="M391.3 548 C484.7 477.4 425.3 200.6 785.2 394.0 S909.7 521.7 995 249.0"/><path d="M393.5 548 C486.6 483.0 423.4 196.8 787.0 397.1 S911.6 528.4 995 255.2"/><path d="M395.7 548 C488.6 488.6 421.4 192.9 788.9 400.1 S913.4 535.0 995 261.4"/><path d="M397.9 548 C490.5 494.2 419.5 189.0 790.7 403.2 S915.3 541.6 995 267.7"/><path d="M400.1 548 C492.5 499.7 417.5 185.1 792.5 406.3 S917.2 548.3 995 273.9"/><path d="M402.3 548 C494.4 505.3 415.6 181.2 794.4 409.4 S919.0 554.9 995 280.1"/><path d="M404.5 548 C496.4 510.9 413.6 177.3 796.2 412.5 S920.9 561.5 995 286.4"/><path d="M406.8 548 C498.3 516.5 411.7 173.4 798.0 415.5 S922.8 568.2 995 292.6"/><path d="M409.0 548 C500.3 522.1 409.7 169.5 799.8 418.6 S924.6 574.8 995 298.8"/><path d="M411.2 548 C502.2 527.7 407.8 165.6 801.7 421.7 S926.5 581.5 995 305.1"/><path d="M413.4 548 C504.2 533.2 405.8 161.7 803.5 424.8 S928.4 588.1 995 311.3"/><path d="M415.6 548 C506.1 538.8 403.9 157.8 805.3 427.8 S930.3 594.7 995 317.5"/><path d="M417.8 548 C508.1 544.4 401.9 153.9 807.2 430.9 S932.1 601.4 995 323.8"/><path d="M420.0 548 C510.0 550.0 400.0 150.0 809.0 434.0 S934.0 608.0 995 330.0"/></g>
+    <g transform="translate(58 45) scale(1.89)"><path d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z" fill="#000" transform="translate(0 .9)" opacity=".48"/><path d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z" fill="url(#n3-0chrome)"/></g>
+    <g stroke="#e9eae7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M745 75q8 10 0 20m12-29q15 19 0 38m12-47q22 28 0 56m12-65q29 37 0 74"/></g>
+    <g transform="translate(62 208)">
+<rect width="135" height="105" rx="18" fill="#121111" stroke="#121212" stroke-width="5"/>
+<rect width="135" height="105" rx="18" fill="url(#n3-0chrome)" stroke="#dadade" stroke-width="1.3"/>
+<g fill="none" stroke="#343330" stroke-width="2.2" stroke-linejoin="round">
+<path d="M49 0v11l-9 9v62l10 12v11m35 0V94l10-12v-62l-10-9V0M0 35h40m55 0h40M0 69h40m55 0h40M40 21H25L9 5m31 78H25L9 100m86-79h15l16-16M95 83h15l16 17"/><rect x="53" y="18" width="28" height="69" rx="10"/></g></g>
+    <g fill="#efefea"><circle cx="70" cy="394" r="6.6"/><circle cx="91" cy="394" r="6.6"/><circle cx="112" cy="394" r="6.6"/><circle cx="133" cy="394" r="6.6"/><circle cx="182" cy="394" r="6.6"/><circle cx="203" cy="394" r="6.6"/><circle cx="224" cy="394" r="6.6"/><circle cx="245" cy="394" r="6.6"/><circle cx="294" cy="394" r="6.6"/><circle cx="315" cy="394" r="6.6"/><circle cx="336" cy="394" r="6.6"/><circle cx="357" cy="394" r="6.6"/><circle cx="406" cy="394" r="6.6"/><circle cx="427" cy="394" r="6.6"/><circle cx="448" cy="394" r="6.6"/><circle cx="469" cy="394" r="6.6"/></g>
+    <text x="61" y="483" style="font:400 25px Mono,monospace;letter-spacing:4px" fill="#e8e9e6">IFSOFTWARE</text>
+    <path d="M745 470h45" stroke="#ff5a29" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    <div class="n3-shine"></div>
+  </div>
+ </div></div>
+ </div>
+ <div class="n3-copy">
+  <h2 id="n3-title">Cobrá a<br><em>tu manera.</em></h2>
+  <p class="n3-note" aria-live="polite">Integramos tarjetas de crédito y débito en tu tienda. Tus clientes ven las cuotas disponibles antes de pagar.</p>
+  <div class="n3-ways" role="group" aria-label="Elegí una forma de pago">
+   <button type="button" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3.5"/><path d="M2 13h28M7 21h5"/></svg>Tarjetas<i></i></button>
+   <button type="button" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 10V4L6 8a3.4 3.4 0 0 0-3 3.4V24a3.5 3.5 0 0 0 3.5 3.5H28V11H7"/><rect x="19" y="16" width="11" height="6.5" rx="2.5"/><circle cx="22.6" cy="19.25" r=".4"/></svg>Billeteras digitales<i></i></button>
+   <button type="button" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 10h26l-6-6m6 18H3l6 6"/></svg>Transferencias<i></i></button>
+  </div>
+ </div>
+</section>
+
+<section id="preguntas" class="noir n5" aria-labelledby="n5-title">
+ <div class="n-kicker micro"><i class="spark"></i> Antes de empezar &nbsp; / &nbsp; Preguntas frecuentes</div>
+ <div class="n5-panel">
+  <h2 id="n5-title">¿Tenés <em>dudas?</em></h2>
+  <div class="n5-items">
+  <div class="n5-item"><button aria-expanded="true" aria-controls="n5-text0"><span>01</span>¿Pueden mejorar mi web actual?<i></i></button><div id="n5-text0" class="n5-text" aria-hidden="false"><div><p>Sí. Revisamos tu sitio y te proponemos qué conservar, qué rediseñar y dónde sumar movimiento sin perder velocidad.</p></div></div></div><div class="n5-item"><button aria-expanded="false" aria-controls="n5-text1"><span>02</span>¿Voy a poder editar el contenido?<i></i></button><div id="n5-text1" class="n5-text" aria-hidden="true"><div><p>Podemos armar un panel para que cambies textos, fotos, productos y precios sin tocar el código.</p></div></div></div><div class="n5-item"><button aria-expanded="false" aria-controls="n5-text2"><span>03</span>¿Se puede conectar con mi sistema?<i></i></button><div id="n5-text2" class="n5-text" aria-hidden="true"><div><p>Primero vemos qué herramientas usás y cómo comparten datos. Con eso definimos qué conexiones se pueden automatizar.</p></div></div></div><div class="n5-item"><button aria-expanded="false" aria-controls="n5-text3"><span>04</span>¿Qué necesitan para cotizar?<i></i></button><div id="n5-text3" class="n5-text" aria-hidden="true"><div><p>Contanos a qué se dedica tu negocio, qué querés resolver y qué funciones necesitás. Si ya tenés una web, compartinos el enlace.</p></div></div></div><div class="n5-item"><button aria-expanded="false" aria-controls="n5-text4"><span>05</span>¿Las animaciones funcionan en celular?<i></i></button><div id="n5-text4" class="n5-text" aria-hidden="true"><div><p>Sí. Adaptamos los gestos a la pantalla táctil y ajustamos los efectos según el dispositivo y las preferencias de movimiento.</p></div></div></div>
+  </div>
+ </div>
+ <div class="n5-fig"><canvas id="orbFAQ" class="n5-art" aria-hidden="true"></canvas></div>
+</section>
+
+ <section class="wrap" id="contacto">
+  <p class="micro dim">Contacto</p>
+  <h2 aria-label="Hablemos" id="saludo">Hablemos</h2>
+  <button type="button" class="pill light" id="start" aria-controls="brief" aria-haspopup="dialog">Empezar un proyecto</button>
+ </section>
+</main>
+<footer class="wrap micro">
+ <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#monograma"/></svg>IFSOFTWARE</a>
+ <a href="#inicio" class="line">Volver al inicio</a>
+</footer>
+<dialog id="menu" aria-label="Menú de navegación">
+ <div class="wrap top"><a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#monograma"/></svg>IFSOFTWARE</a><button data-close class="tool" aria-label="Cerrar menú"><svg aria-hidden="true"><use href="#cruz"/></svg></button></div>
+ <nav class="wrap" aria-label="Secciones">
+  <a href="#estudio">Servicios</a>
+  <a href="#relojes">Experiencia 3D <span class="micro">Relojes</span></a>
+  <a href="#pantallas">Tu web en cada pantalla</a>
+
+  <a href="#pagos">Medios de pago</a>
+  <a href="#preguntas">Preguntas frecuentes</a>
+  <a href="#contacto">Hablemos</a>
+ </nav>
+ <div class="wrap demo-control"><span class="micro"><i class="spark"></i> Vista de prueba</span><button type="button" id="switch-section" role="switch" aria-checked="true" aria-controls="pantallas" aria-keyshortcuts="p" title="Mostrar u ocultar la sección de pantallas (P)">Incluir «Pantallas» <i aria-hidden="true"></i></button></div>
+</dialog>
+<dialog id="brief" aria-labelledby="brief-title">
+ <div class="top"><p class="micro">IFSOFTWARE &nbsp; / &nbsp; Contacto</p><button data-close class="tool" aria-label="Cerrar formulario"><svg aria-hidden="true"><use href="#cruz"/></svg></button></div>
+ <h2 id="brief-title">Tu proyecto</h2>
+ <p>Armá un mensaje para compartir con el estudio.</p>
+ <form>
+  <fieldset><legend>¿Qué necesitás?</legend>
+   <label><input type="checkbox" name="servicio" value="un sistema a medida"><span>Sistema</span></label>
+   <label><input type="checkbox" name="servicio" value="una página web"><span>Web</span></label>
+   <label><input type="checkbox" name="servicio" value="una tienda online"><span>Ecommerce</span></label>
+  </fieldset>
+  <label>Tu nombre<input name="nombre" type="text" autocomplete="given-name" maxlength="80" placeholder="Nombre"></label>
+  <label>Contanos tu idea<textarea name="idea" rows="3" maxlength="1600" required placeholder="¿Qué te gustaría lograr?"></textarea></label>
+  <div class="actionRow"><button class="pill dark" type="submit">Copiar mensaje</button><button class="pill" type="button" id="compartir">Compartir</button></div>
+  <p role="status" id="aviso"></p>
+  <textarea aria-label="Tu mensaje para copiar" id="manual" readonly hidden></textarea>
+ </form>
+</dialog>
+<script src="collection.js"></script>
+<script src="noir.js"></script>
+<script src="pantallas.js"></script>
+<script>
+(()=>{
+  const flor=document.getElementById("mf-reference");
+  if(location.protocol==="file:"){
+    const local=document.createElement("script");
+    local.src="textura.js";document.head.appendChild(local);
+  }else flor.src=flor.dataset.source;
+})();
+</script>
+<script src="flor.js"></script>
+<script src="materia.js"></script>
+<script src="pagos.js"></script>
+<script src="preguntas.js"></script>
+<script src="prueba.js"></script>
+</body>
+</html>

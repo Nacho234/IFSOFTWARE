@@ -1,0 +1,14 @@
+{
+  "name": "ifsoftware-motion-relojes",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild collection-src.js --bundle --minify --legal-comments=none --format=iife --target=es2021 --outfile=../collection.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
