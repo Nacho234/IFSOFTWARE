@@ -51,7 +51,7 @@
     window.addEventListener('pagehide',intro.finish,{once:true});
   })();
   </script>
-  <link rel="preload" href="assets/socios.png" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/socios.webp" as="image" fetchpriority="high">
   <link rel="preload" href="assets/BBC.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/Book.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="collection.js" as="script">
@@ -190,7 +190,7 @@
   </div>
   <button type="button" class="mf-tilt" hidden>Activar inclinación del teléfono</button>
  </div>
- <img id="mf-reference" data-source="assets/flor.png" alt="" hidden draggable="false">
+ <img id="mf-reference" data-source="assets/flor.webp" decoding="async" alt="" hidden draggable="false">
  <div class="n1-stage">
   <div class="n1-light"></div>
   <div class="n1-machine n1-notebook">
@@ -375,10 +375,24 @@
 <script>
 (()=>{
   const flor=document.getElementById("mf-reference");
-  if(location.protocol==="file:"){
-    const local=document.createElement("script");
-    local.src="textura.js";document.head.appendChild(local);
-  }else flor.src=flor.dataset.source;
+  // La flor se solicita aproximadamente una pantalla antes de mostrarse.
+  function load(){
+    if(location.protocol==='file:'){
+      const local=document.createElement('script');
+      local.src='textura.js';document.head.appendChild(local);
+    }else flor.src=flor.dataset.source;
+  }
+  if(!('IntersectionObserver' in window)||location.hash==='#pantallas')load();
+  else{
+    const distance=Math.min(1280,Math.max(720,Math.round(innerHeight*1.3)));
+    const near=new IntersectionObserver(es=>{
+      if(es.some(e=>e.isIntersecting)){near.disconnect();load()}
+    },{rootMargin:distance+'px 0px'});
+    const observe=()=>near.observe(document.getElementById('pantallas'));
+    if(document.documentElement.classList.contains('if-loading')){
+      window.addEventListener('if:reveal',observe,{once:true});
+    }else observe();
+  }
 })();
 </script>
 <script defer src="flor.js"></script>

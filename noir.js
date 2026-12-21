@@ -39,9 +39,10 @@
 
   const inicio=$('#inicio'), scene=$('#retratos'), beams=$('#haces'), g=beams.getContext('2d');
   const left=$('.izq'),right=$('.der'), orbit=$('.orbit'), logo=$('h1 span'), dot=$('.guide i');
+  const waveRoot=$('#onda');
   const signal=Array.from({length:31},()=>{
     const bar=document.createElement('i');
-    $('#onda').append(bar);
+    waveRoot.append(bar);
     return bar;
   });
   // Los haces nacen cerca del borde de cada silueta y responden al movimiento.
@@ -50,13 +51,24 @@
     offset:Math.random(), pace:.19+.42*Math.random(), a:.16+.44*Math.random()
   }));
   let mx=0,my=0,x=0,y=0,ax=0,ay=0,bx=0,by=0,energy=0,w=0,h=0,small=false;
+  // Un solo degradado de luz. Su matriz posiciona y estira los 64 haces.
+  const beam=g.createLinearGradient(0,0,1,0);
+  beam.addColorStop(0,'#fff0');beam.addColorStop(.78,'#fff');beam.addColorStop(1,'#fff0');
+  let d=1,heroHeight=1,guideWidth=0;
   function measure(){
     small=matchMedia('(max-width:760px)').matches;
     w=scene.clientWidth;h=scene.clientHeight;
-    const d=Math.min(devicePixelRatio||1,2);
-    beams.width=Math.round(w*d);beams.height=Math.round(h*d);g.setTransform(d,0,0,d,0,0);
+    heroHeight=inicio.offsetHeight||1;
+    guideWidth=dot.parentElement.getBoundingClientRect().width;
+    d=Math.min(devicePixelRatio||1,2);
+    const width=Math.round(w*d),height=Math.round(h*d);
+    if(beams.width!==width)beams.width=width;
+    if(beams.height!==height)beams.height=height;
+    g.setTransform(d,0,0,d,0,0);
   }
   measure();
+  const layout=new ResizeObserver(measure);
+  layout.observe(inicio);layout.observe(scene);
   window.addEventListener('resize',measure,{passive:true});
   inicio.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||reduce.matches)return;
@@ -82,30 +94,31 @@
     });
   }
   motionWhenVisible(inicio,ms=>{
-    const t=ms*.001,scroll=clamp(0,1,window.scrollY/inicio.offsetHeight);
+    const t=ms*.001,scroll=clamp(0,1,window.scrollY/heroHeight);
     x+=(mx-x)*.082;y+=(my-y)*.082;bx+=(ax-bx)*.14;by+=(ay-by)*.14;energy*=.94;
     wave(t);
     const zoom=1.012+.004*Math.sin(t*1.05)+.085*scroll;
     left.style.transform='translate3d('+(-x*w*.010-w*.051*scroll)+'px,'+(y*h*.009+scroll*h*.11)+'px,0) scale('+zoom+')';
     right.style.transform='translate3d('+(x*w*.009+w*.06*scroll)+'px,'+(-y*h*.013+scroll*h*.075)+'px,0) scale('+zoom+')';
-    logo.style.setProperty('--shine',(49+16*Math.sin(t*1.2)-y*54+x*17)+'%');
+    logo.style.backgroundPositionY=(49+16*Math.sin(t*1.2)-y*54+x*17)+'%';
     orbit.style.transform='translate3d('+bx+'px,'+by+'px,0)';
-    dot.style.left=(50+41*x+7*Math.sin(t*1.6))+'%';
+    dot.style.transform='translate(-50%,-50%) translateX('+((.41*x+.07*Math.sin(t*1.6))*guideWidth)+'px)';
     g.clearRect(0,0,w,h);
+    g.fillStyle=beam;
     for(const r of rays){
       const p=(t*r.pace+r.offset)%1;
       const origin=r.k?(small?.566:.713):(small?.085:.123);
       const u=(origin+r.d*(.48-p)+(r.k?1:-1)*scroll*.058)*w;
       const v=h*(r.y+.08*scroll)+y*5;
       const len=w*r.d*(1+energy*.83);
-      const grad=g.createLinearGradient(u-len,v,u+len*.19,v);
-      grad.addColorStop(0,'#fff0');grad.addColorStop(.78,'#fff');grad.addColorStop(1,'#fff0');
       g.globalAlpha=clamp(0,1,Math.sin(p*Math.PI)*r.a*(.56+energy));
-      g.fillStyle=grad;g.fillRect(u-len,v,len*1.19,Math.max(.52,r.a*w/900));
+      g.setTransform(d*len*1.19,0,0,d,d*(u-len),0);
+      g.fillRect(0,v,1,Math.max(.52,r.a*w/900));
     }
+    g.setTransform(d,0,0,d,0,0);
   },()=>{
     left.style.transform=right.style.transform=orbit.style.transform='';
-    dot.style.left='50%';g.clearRect(0,0,w,h);wave(.44);
+    dot.style.transform='';g.clearRect(0,0,w,h);wave(.44);
   });
 
   const word=$('#saludo');
@@ -121,9 +134,10 @@
   word.addEventListener('pointerleave',()=>hover=follow<4?-4:12);
   const handheld=matchMedia('(max-width:760px)');
   let arrival=0,prevWord=0;
+  const shadowOffsets=[];
   function resetLetters(){
     hover=follow=-4;
-    arrival=prevWord=0;
+    arrival=prevWord=0;shadowOffsets.length=0;
     letters.forEach(el=>el.removeAttribute('style'));
   }
   handheld.addEventListener('change',resetLetters);
@@ -147,6 +161,8 @@
       // En móvil la estela ya forma parte de la capa de la letra.
       if(!phone){
         const offset=.044+curve*.022+progress*.02;
+        if(shadowOffsets[i]===offset)continue;
+        shadowOffsets[i]=offset;
         el.style.textShadow=[.29,.18,.1].map((o,j)=>'0 '+(j+1)*offset+'em rgba(255,255,255,'+o+')').join(',');
       }
     }

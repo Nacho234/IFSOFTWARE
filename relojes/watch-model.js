@@ -16,6 +16,9 @@ const materials={
 };
 const {steel,polish,dark,brush}=materials;
 const black=metal(0x17181a,.27,.62), ivory=ink(0xf3f2df);
+// The caseback and engraved print are identical across all three variants.
+// Only immutable GPU resources are shared; each watch owns its transforms.
+let casebackTemplate,flangePrint;
 function mapMat(sz,draw,height=sz){
   const cvs=document.createElement('canvas');cvs.width=sz;cvs.height=height;
   draw(cvs.getContext('2d'),sz);
@@ -87,6 +90,10 @@ function join(group){
     group.remove(child);
   }
   for(const [mat,list] of batches){
+    if(list.length===1){
+      group.add(new T.Mesh(list[0],mat));
+      continue;
+    }
     // Retain shared vertices on the turned surfaces. Only flat-shaded
     // pieces in a mixed batch need a sequential index to join the rest.
     if(list.some(g=>g.index))for(const g of list){
@@ -114,7 +121,7 @@ function caseFlanks(model,add) {
   };
   const side=finish(polish,.139), face=finish(diver?steel:polish,diver?.273:.167);
   const edge=finish(polish,.09),sole=finish(brush,.29);
-  const batches=new Map([side,face,edge,sole].map(mat=>[mat,{v:[],n:[],occ:[]}]));
+  const batches=new Map([side,face,edge,sole].map(mat=>[mat,{v:[],n:[],occ:[],indices:[],nodes:new Map()}]));
   const clamp=(x)=>Math.min(1,Math.max(0,x));
   const curve=T.MathUtils.smoothstep;
   const stations=[0,.095,.18,.245,.306,.37,.435,.50,.56,.61,.652,.68,.706,
@@ -179,9 +186,16 @@ function caseFlanks(model,add) {
     node.n=n;
   }
   for(const sign of [-1,1]){
+    // Each material has its own vertex buffer. Share a loft node within
+    // one finish and one side only, retaining the exact facet boundaries.
+    for(const batch of batches.values())batch.nodes.clear();
     function tri(a,b,c,mat){
       const g=batches.get(mat);
       for(const point of (sign===1?[a,b,c]:[a,c,b])){
+        const index=g.nodes.get(point);
+        if(index!==undefined){g.indices.push(index);continue}
+        const next=g.v.length/3;
+        g.nodes.set(point,next);g.indices.push(next);
         const {p,n,ao}=point;
         g.v.push(sign*p[0],p[1],p[2]);g.n.push(sign*n.x,n.y,n.z);g.occ.push(ao,ao,ao);
       }
@@ -201,6 +215,7 @@ function caseFlanks(model,add) {
   }
   for(const [material,data] of batches){
     const g=new T.BufferGeometry();
+    g.setIndex(data.indices);
     for(const [attr,items] of [['position',data.v],['normal',data.n],['color',data.occ]]){
       g.setAttribute(attr,new T.Float32BufferAttribute(items,3));
     }
@@ -211,7 +226,7 @@ function caseFlanks(model,add) {
 // A cut is defined at several radii and heights. Keeping separate facet
 // normals preserves the sharp transition across a flute at grazing angles.
 function cutFlutes(stations,teeth,profile,rolled=false){
-  const vertices=[],normals=[];
+  const vertices=[],normals=[],indices=[];
   const point=([r,z,dr,dz],[phase,t],i)=>{
     const a=tau*(i+phase)/teeth;
     return [(r+t*dr)*cos(a),(r+t*dr)*sin(a),z+t*dz];
@@ -232,18 +247,20 @@ function cutFlutes(stations,teeth,profile,rolled=false){
     }
     for(let j=1;j<rows.length;j++)for(let k=1;k<profile.length;k++){
       const a=rows[j-1][k-1],b=rows[j-1][k],c=rows[j][k-1],d=rows[j][k];
-      vertices.push(...a,...b,...c,...b,...d,...c);
       if(rolled){
+        const i=vertices.length/3;
+        vertices.push(...a,...b,...c,...d);
+        indices.push(i,i+1,i+2,i+1,i+3,i+2);
         const N=patches[j][k];
         const lo=N.clone().lerp(patches[j-1]?.[k]||N,j===2?.25:.5).normalize().toArray();
         const hi=N.clone().lerp(patches[j+1]?.[k]||N,j===1?.75:.5).normalize().toArray();
-        normals.push(...lo,...lo,...hi,...lo,...hi,...hi);
-      }
+        normals.push(...lo,...lo,...hi,...hi);
+      }else vertices.push(...a,...b,...c,...b,...d,...c);
     }
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-  if(rolled)g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  if(rolled)g.setIndex(indices).setAttribute('normal',new T.Float32BufferAttribute(normals,3));
   else g.computeVertexNormals();
   return g;
 }
@@ -310,12 +327,17 @@ export function* assemble(model){
     add(new T.CylinderGeometry(.035,.035,.008,24).rotateX(Math.PI/2),steel,x,y,.097);
     box(x,y,.101,.057,.008,.002,.001,dark).rotation.z=a;
   }
-  layer=back;
-  lathe([[0,-.326],[.54,-.326],[.6,-.323],[.66,-.3],[.69,-.271],[.749,-.267],[.789,-.231],[.786,-.22],[.745,-.21],[.738,-.174],[.714,-.17],[.708,-.244],[.62,-.279],[0,-.279]],brush);
-  torus(.66,.012,-.295,polish);torus(.783,.012,-.228,polish);
-  torus(.708,.006,-.197,dark);torus(.62,.006,-.275,steel);
-  ribs(.753,.781,-.271,-.237,114,polish,.014);
-  for(let k=0;k<5;k++)torus(.74,.004,-.215+k*.009,polish);
+  if(casebackTemplate)back.copy(casebackTemplate);
+  else{
+    layer=back;
+    lathe([[0,-.326],[.54,-.326],[.6,-.323],[.66,-.3],[.69,-.271],[.749,-.267],[.789,-.231],[.786,-.22],[.745,-.21],[.738,-.174],[.714,-.17],[.708,-.244],[.62,-.279],[0,-.279]],brush);
+    torus(.66,.012,-.295,polish);torus(.783,.012,-.228,polish);
+    torus(.708,.006,-.197,dark);torus(.62,.006,-.275,steel);
+    ribs(.753,.781,-.271,-.237,114,polish,.014);
+    for(let k=0;k<5;k++)torus(.74,.004,-.215+k*.009,polish);
+    join(back);
+    casebackTemplate=back.clone();
+  }
   layer=rim;
   yield;
   // Undercut seat, gasket and outside skirt. The insert contacts the
@@ -369,13 +391,13 @@ export function* assemble(model){
     uv.setXY(i,1-i/segments,0);
     uv.setXY(i+segments+1,1-i/segments,1);
   }
-  const flange=mapMat(divisions*stride,(ctx,n)=>{
+  flangePrint??=mapMat(divisions*stride,(ctx,n)=>{
     ctx.fillStyle='#aaaeb0';ctx.fillRect(0,0,n,16);
     ctx.fillStyle='#4c5155';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold 11px Arial';
     for(let i=0;i<divisions;i++)ctx.fillText(i===30?'SWISS':'ROLEX',(i+.5)*stride,8,45);
   },16);
-  add(engraving,flange,0,0,.236,rim);
+  add(engraving,flangePrint,0,0,.236,rim);
   layer=dial;
   lathe([[0,.123],[face-.021,.123],[face-.019,.158],[face-.022,.167],[0,.167]],dark);
   torus(face-.026,.004,.159,polish);
@@ -459,7 +481,7 @@ export function* assemble(model){
   const {hands,hub}=handSet(model,face,materials);
   needles.add(...hands,hub);
   yield;
-  join(body); join(rim); join(dial); join(back);
+  join(body); join(rim); join(dial);
   finishMetal(group);
   return {group,hands,body,rim,dial,needles,cover,face,band,back,model};
 }

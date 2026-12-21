@@ -18,7 +18,7 @@ Materia digital ocupa una única pantalla en ambos dispositivos. La textura orig
 
 La dirección del mouse se calcula desde cada flor hasta el puntero en cualquier parte de la ventana. En pantallas táctiles se activa una inclinación automática. Cuando hay datos del sensor, se toma la posición inicial como referencia. En navegadores que requieren permiso aparece la opción «Activar inclinación del teléfono». Para probar el sensor en un teléfono, serví la página por HTTPS. Los datos se usan solo en la pestaña y no se guardan.
 
-Si reemplazás assets/flor.png, ejecutá node textura-local.cjs desde la raíz para regenerar la copia que permite abrir index.html desde el disco. En la web se carga directamente el archivo PNG.
+Si reemplazás assets/flor.webp, ejecutá node textura-local.cjs desde la raíz para regenerar la copia que permite abrir index.html desde el disco. En la web, la textura se descarga al acercarte a Pantallas. Las imágenes de la portada y de la flor usan WebP sin pérdida a su resolución original. La copia textura.js se usa sólo al abrir index.html desde el disco y se excluye de Vercel.
 
 ## Entrada y rendimiento
 

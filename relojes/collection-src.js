@@ -36,7 +36,7 @@ const title=$('#watchName'),facts=$('.facts');
 const cache=[],builders=[],clockFace=$('#ticks');
 const flare=document.createElement('span'),position=new T.Vector3(),worldNormal=new T.Vector3(),axis=new T.Vector3(0,0,1);
 flare.setAttribute('aria-hidden','true');flare.className='glint';zone.appendChild(flare);
-function catchLight(piece){
+function catchLight(piece,left,top){
   if(reduce.matches){flare.style.opacity='0';return}
   const mat=piece.rim.matrixWorld;
   worldNormal.copy(axis).transformDirection(mat);
@@ -44,28 +44,38 @@ function catchLight(piece){
   position.set(.975*cos(arc),.975*sin(arc),.195).applyMatrix4(mat).project(camera);
   const inc=.5+.5*cos(phase*2.04+worldNormal.x*3.1+worldNormal.y*1.45);
   const intensity=clamp((.57*Math.pow(inc,17)+.69*Math.pow(sin(pulse*PI),9))*ease((worldNormal.z-.32)*1.92)*ease(entry*1.5));
-  const w=canvas.offsetLeft+W*(position.x+1)/2,h=canvas.offsetTop+H*(1-position.y)/2;
+  const w=left+W*(position.x+1)/2,h=top+H*(1-position.y)/2;
   flare.style.opacity=String(intensity);
   flare.style.transform='translate3d('+w.toFixed(2)+'px,'+h.toFixed(2)+'px,0) translate(-50%,-50%) rotate('+(-.27+sin(arc)*.095-worldNormal.x*.20)+'rad) scale('+(intensity*.54+.46)+')';
 }
 function mount(p){
-  p.band.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
-  for(const part of [p.body,p.rim,p.back])part.traverse(o=>{
-    if(o.isMesh&&!o.material.transparent)o.castShadow=true;
+  p.group.position.z=1.15;
+  // Sólo giran el pivote y las tres agujas. Las matrices locales de las
+  // demás piezas son constantes, aunque su matriz mundial siga cambiando.
+  p.group.traverse(o=>{
+    if(!p.hands.includes(o)){o.updateMatrix();o.matrixAutoUpdate=false}
   });
+  if(!soft){
+    p.band.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
+    for(const part of [p.body,p.rim,p.back])part.traverse(o=>{
+      if(o.isMesh&&!o.material.transparent)o.castShadow=true;
+    });
+  }
   p.pivot=new T.Group();p.pivot.add(p.group);
   return p;
 }
 // Construir el próximo modelo por partes y subir una textura por turno.
 // El reloj en pantalla sigue dibujándose durante toda la preparación.
-function* prepare(i){
+function* prepare(i,initial=false){
   const p=mount(yield* assemble(i));
   if(!soft&&renderer.initTexture){
     const maps=new Set();
     p.group.traverse(o=>{if(o.material?.map)maps.add(o.material.map)});
     for(const map of maps){yield;renderer.initTexture(map)}
-    yield;
-    renderer.compileAsync?.(p.pivot,camera,scene).catch(()=>{});
+    if(!initial){
+      yield;
+      renderer.compileAsync?.(p.pivot,camera,scene).catch(()=>{});
+    }
   }
   return p;
 }
@@ -97,9 +107,11 @@ function ensureRenderer(){
   }
 }
 function setup(){
-  if(current)return;
+  // Si se libera la portada durante la preparación, su tarea sigue siendo
+  // la única propietaria del armado y programa el primer frame al terminar.
+  if(current||builders[idx])return;
   ensureRenderer();
-  current=cache[idx]=mount(timepiece(idx));scene.add(current.pivot);
+  current=cache[idx]??=mount(timepiece(idx));scene.add(current.pivot);
   size();
 }
 function size(){
@@ -129,9 +141,13 @@ function startChange(i){
 }
 function switchTo(i,fromUser){
   if(!current)setup();
-  if(fromUser){manual=true;period=0;stage.style.setProperty('--progress','1')}
+  if(fromUser){
+    if(!manual)stage.style.setProperty('--progress','1');
+    manual=true;period=0;
+  }
   selected=i;
   models.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
+  if(!current)return;
   // Antes del reflejo se puede cambiar de destino. Durante el barrido se
   // conserva sólo la última selección, sin cortar el giro a mitad de camino.
   if(transition<startMix)idx=i;
@@ -183,7 +199,6 @@ function pose(piece,y,lift=0){
   piece.pivot.rotation.set(rx-.19*arrive,ry-.85*arrive-.38*spring,rz-.35*arrive,'YXZ');
   piece.pivot.position.set(sign*.12*(transition-.5)*lift,y+.105*lift-.4*arrive,-.12*lift-2.8*arrive);
   piece.pivot.scale.setScalar(1-.035*lift);
-  piece.group.position.z=1.15;
   const [hour,minute,second]=piece.hands;
   hour.rotation.z=-tau*(10+10/60+seconds/3600)/12;
   minute.rotation.z=-tau*(10+seconds/60)/60;
@@ -231,13 +246,14 @@ function frame(now){
     entry=1;entryActive=true;rx=.186;ry=-.368;rz=-.245;elapsed=2.03;seconds=0;track=2.64;glow=.56;pulse=.68;
   }else if(!reduce.matches){elapsed+=dt;seconds+=dt}
   const bounds=zone.getBoundingClientRect();
+  const left=canvas.offsetLeft,top=canvas.offsetTop;
   if(!entryActive&&bounds.top<innerHeight*.96&&bounds.bottom>0)entryActive=true;
   const auto=!manual&&!reduce.matches;
   if(auto&&entryActive&&bounds.bottom>0&&bounds.top<innerHeight){
     period+=dt;
     if(period>8.5)switchTo((idx+1)%3,false);
   }
-  stage.style.setProperty('--progress',auto?String(period/8.5):'1');
+  if(!manual)stage.style.setProperty('--progress',auto?String(period/8.5):'1');
   advance(dt);
   const t=transition,up=ease(t/.395),down=ease((t-.585)/.415),lift=up-down;
   const from=poses[previous],to=poses[idx],sway=reduce.matches?0:1-.92*lift;
@@ -256,7 +272,7 @@ function frame(now){
   pose(current,altitude,lift);
   if(soft)clockFace.style.transform='translate(-50%,-50%) rotate('+(ry*.28+track*.16)+'rad) scale('+(1+.05*lift)+')';
   paint(dt,t);
-  catchLight(current);
+  catchLight(current,left,top);
   if(!proof&&(!reduce.matches||transition<1))schedule();
 }
 function paint(dt,t){
@@ -265,7 +281,7 @@ function paint(dt,t){
   if(soft)renderer.render(scene,camera,blend,sign);
   else renderer.render(scene,camera);
   if(!soft)optics.render(current,camera,elapsed,phase,track,glow,
-    sin(PI*t)**2,lightColor,0,0,rx,ry,0,blend,sign);
+    sin(PI*t)**2,lightColor,0,0,rx,ry,0,W,H,blend,sign);
   painted=true;
 }
 function observe(on){
@@ -283,7 +299,14 @@ window.ifIntro?.prepare('watch',async()=>{
   if(painted||proof)return;
   const yieldTurn=()=>new Promise(resolve=>setTimeout(resolve,0));
   ensureRenderer();
-  await yieldTurn();
+  const first=idx;
+  if(!cache[first]){
+    builders[first]??=prepare(first,true);
+    do{
+      await yieldTurn();
+      prepareStep(first);
+    }while(!cache[first]);
+  }
   if(painted)return;
   setup();
   await yieldTurn();

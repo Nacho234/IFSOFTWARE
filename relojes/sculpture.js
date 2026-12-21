@@ -14,7 +14,10 @@ const loading=()=>!proof&&document.documentElement.classList.contains('if-loadin
 const main=128*96,rim=480,second=320,dust=1140,total=main+rim+second+dust;
 const floats=n=>new Float32Array(n);
 const globe=floats(total*6),bag=floats(total*6),stack=floats(total*6),wind=floats(total*5);
-const coords=floats(total*3),tone=floats(total*3),trail=floats(total*2);
+// Una sola transferencia con XY, tamaño, opacidad, color y estela XY.
+// La profundidad se usa en la proyección, no se envía al shader.
+const particles=floats(total*7);
+const trig=new Float64Array(total*4),radii=new Float64Array(total);
 const layers=36,paths=floats(layers*12),order=new Uint8Array(total);
 let seed=45812;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -89,6 +92,10 @@ function generate(){
       put(bag,i,d*x,d*y,.68*d*z,.58,.44);
       put(stack,i,d*x,d*y,d*z,.58,.47);
     }
+    // Fases fijas de la onda sobre la esfera. Se calculan sobre las mismas
+    // coordenadas Float32 que usa la proyección, sin redondear hasta el final.
+    const p=4*i,k=i*6,A=7*globe[k+1]+4*globe[k],B=globe[k+2]*4;
+    trig[p]=sin(A);trig[p+1]=cos(A);trig[p+2]=cos(B);trig[p+3]=sin(B);
   }
 }
 // Exact critically damped response. Retargeting a moving cloud preserves position and velocity.
@@ -119,6 +126,18 @@ function rotate(m,yaw,pitch,roll){
   m[6]=-b*c;m[7]=-d;m[8]=a*c;
 }
 const stageScale=.35;
+function updateRadii(){
+  // Sin contribución de la esfera, ni la bolsa ni los sistemas necesitan
+  // este cálculo. Durante una transición se revisan todas las capas.
+  let web=false;
+  for(let j=0;j<layers;j++)if(paths[j*12]>.00001){web=true;break}
+  if(!web)return;
+  // sin(A + 1.66 t) * cos(B - 0.8 t) con sólo cuatro funciones por cuadro.
+  const sA=sin(1.66*time),cA=cos(1.66*time),sB=sin(time*.8),cB=cos(time*.8);
+  for(let i=0,h=0;i<total;i++,h+=4){
+    radii[i]=1.+.021*(trig[h]*cA+trig[h+1]*sA)*(trig[h+2]*cB+trig[h+3]*sB);
+  }
+}
 function arrange(shutter=0){
   const h=canvas.height,w=canvas.width;
   const yaw=ax*.97+scroll*.71,pitch=ay*.54;
@@ -129,16 +148,17 @@ function arrange(shutter=0){
   const lift=.049+.037*sin(time*1.23),zoom=1+.016*sin(time*1.14);
   const phase=(time*.189+.158)%1;
   const px=ax*w/h/stageScale,py=-ay/stageScale;
-  const cW=cos(time*.54),sW=sin(time*.54);
+  updateRadii();
+  const cW=cos(time*.54),sW=sin(time*.54),stretch=.871+.046*sin(time*1.68);
   for(let i=0;i<total;i++){
-    const k=i*6,p=i*3,j=i*5,g=order[i]*12;
+    const k=i*6,p=i*7,j=i*5,g=order[i]*12;
     const web=paths[g],shop=paths[g+1],sys=paths[g+2],wave=paths[g+9];
     const orbit=i>=main&&i<main+rim+second,halo=i>=main+rim+second;
     const m=orbit?md:ma;
     let x=0,y=0,z=0;
     if(web>.00001){
       const a=globe[k],b=globe[k+1],c=globe[k+2];
-      const radius=web*(orbit?1:1.+.021*sin(7*b+4*a+1.66*time)*cos(c*4-time*.8));
+      const radius=orbit?web:web*radii[i];
       x=(a*m[0]+b*m[1]+c*m[2])*radius;
       y=(a*m[3]+b*m[4]+c*m[5])*radius;
       z=(a*m[6]+b*m[7]+c*m[8])*radius;
@@ -150,7 +170,7 @@ function arrange(shutter=0){
       z+=shop*(a*mb[6]+b*mb[7]+c*mb[8]);
     }
     if(sys>.00001){
-      const a=stack[k]*.929,b=stack[k+1]*(.871+.046*sin(time*1.68)),c=stack[k+2]*.929;
+      const a=stack[k]*.929,b=stack[k+1]*stretch,c=stack[k+2]*.929;
       x+=sys*(a*mc[0]+b*mc[1]+c*mc[2]);
       y+=sys*(a*mc[3]+b*mc[4]+c*mc[5]);
       z+=sys*(a*mc[6]+b*mc[7]+c*mc[8]);
@@ -188,18 +208,19 @@ function arrange(shutter=0){
       alpha*=clamp((1.4-max(abs(x),abs(y)))*6);
     }
     // A short, frame-rate independent exposure gives each moving dot a tapered tail.
-    trail[i*2]=(x-coords[p])*shutter;
-    trail[i*2+1]=(y-coords[p+1])*shutter;
-    coords[p]=x;coords[p+1]=y;coords[p+2]=z;
-    tone[p]=size*(.55+.53*fade)*wind[j+3]*(1+.24*local);
-    tone[p+1]=min(1,alpha*paths[g+10]);
-    tone[p+2]=max(color,local*.95*smooth((wind[j+4]-.82)*7));
+    particles[p+5]=(x-particles[p])*shutter;
+    particles[p+6]=(y-particles[p+1])*shutter;
+    particles[p]=x;particles[p+1]=y;
+    particles[p+2]=size*(.55+.53*fade)*wind[j+3]*(1+.24*local);
+    particles[p+3]=min(1,alpha*paths[g+10]);
+    particles[p+4]=local?max(color,local*.95*smooth((wind[j+4]-.82)*7)):color;
   }
 }
 const geometry=new T.BufferGeometry();
-geometry.setAttribute('position',new T.BufferAttribute(coords,3).setUsage(T.DynamicDrawUsage));
-geometry.setAttribute('tone',new T.BufferAttribute(tone,3).setUsage(T.DynamicDrawUsage));
-geometry.setAttribute('trace',new T.BufferAttribute(trail,2).setUsage(T.DynamicDrawUsage));
+const buffer=new T.InterleavedBuffer(particles,7).setUsage(T.DynamicDrawUsage);
+geometry.setAttribute('position',new T.InterleavedBufferAttribute(buffer,2,0));
+geometry.setAttribute('tone',new T.InterleavedBufferAttribute(buffer,3,2));
+geometry.setAttribute('trace',new T.InterleavedBufferAttribute(buffer,2,5));
 const material=new T.ShaderMaterial({
   transparent:true,depthTest:false,depthWrite:false,
   uniforms:{scale:{value:new T.Vector2()},diameter:{value:1}},
@@ -239,12 +260,12 @@ function fallback(){
   ctx.fillStyle='#0b0b0b';
   let orange=false;
   for(let i=0;i<total;i++){
-    const p=i*3,d=material.uniforms.diameter.value*tone[p];
-    if(tone[p+1]<.055)continue;
-    const hot=tone[p+2]>.5;
+    const p=i*7,d=material.uniforms.diameter.value*particles[p+2];
+    if(particles[p+3]<.055)continue;
+    const hot=particles[p+4]>.5;
     if(hot!==orange){ctx.fillStyle=hot?'#ff5020':'#0b0b0b';orange=hot}
-    ctx.globalAlpha=tone[p+1];
-    ctx.fillRect(w/2+scale*coords[p]-d/2,h/2-scale*coords[p+1]-d/2,d,d);
+    ctx.globalAlpha=particles[p+3];
+    ctx.fillRect(w/2+scale*particles[p]-d/2,h/2-scale*particles[p+1]-d/2,d,d);
   }
 }
 function init(){
@@ -288,9 +309,7 @@ function draw(now){
 }
 function paint(){
   if(renderer){
-    geometry.attributes.position.needsUpdate=true;
-    geometry.attributes.tone.needsUpdate=true;
-    geometry.attributes.trace.needsUpdate=true;
+    buffer.needsUpdate=true;
     renderer.render(scene,camera);
   }else fallback();
   painted=true;

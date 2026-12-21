@@ -80,12 +80,12 @@
     if(active())target+=weight;
   };
   const portrait=job(26,async()=>{
-    const bg=getComputedStyle(document.querySelector('#retratos .izq')).backgroundImage;
-    const url=bg.match(/^url\(["']?(.*?)["']?\)$/);
-    if(!url)return;
-    const photo=new Image();photo.fetchPriority='high';photo.src=url[1];
-    if(photo.decode)await photo.decode();
-    else if(!photo.complete)await new Promise(resolve=>{photo.onload=photo.onerror=resolve});
+    // El navegador ya carga el retrato con prioridad alta para el fondo.
+    // Esperar ese recurso sin volver a solicitarlo desde otra imagen.
+    if(document.readyState!=='complete'){
+      await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+    }
+    await tick();
   });
   const fonts=job(16,async()=>{
     if(document.fonts)await Promise.allSettled(['BBC','Book','Ar','Mono'].map(font=>document.fonts.load('400 32px '+font)));

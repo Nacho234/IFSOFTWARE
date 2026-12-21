@@ -1,20 +1,32 @@
 (function(api){
  'use strict';
- const N=80, W=N+1, count=W*W;
+ const N=80, W=N+1, count=W*W, stride=7;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function crearFlor(canvas,texture,makeCanvas){
-   const buffer=makeCanvas||((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c});
+ const gauss=v=>Math.exp(-v*v);
+ const makeBuffer=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const meshes=new WeakMap();
+ function prepare(texture,buffer){
+   const source=texture.currentSrc||texture.src;
+   const saved=meshes.get(texture);
+   if(saved&&saved.source===source)return saved;
    const tmp=buffer(W,W),paint=tmp.getContext('2d',{willReadFrequently:true});
    paint.imageSmoothingQuality='high';paint.drawImage(texture,0,0,W,W);
    const pixels=paint.getImageData(0,0,W,W).data;
    // Relieve en el plano de la foto. La cámara frontal conserva cada filamento.
    const height=new Float32Array(count),brightness=new Float32Array(count);
-   const at=(x,y)=>clamp(x,0,N)+clamp(y,0,N)*W;
    for(let k=0;k<count;k++)brightness[k]=(pixels[4*k]+pixels[4*k+1]+pixels[4*k+2])/765;
-   const gauss=v=>Math.exp(-v*v);
+   // El filtro de relieve es separable. Mantener doble precisión hasta guardar la altura.
+   const filter=Float64Array.from({length:9},(_,i)=>gauss((i-4)/2.25));
+   const vertical=new Float64Array(count);
+   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
+     let sum=0;
+     for(let b=-4;b<=4;b++)sum+=brightness[i+clamp(j+b,0,N)*W]*filter[b+4];
+     vertical[i+W*j]=sum;
+   }
    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
      let light=0;
-     for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)light+=brightness[at(i+a,j+b)]*gauss(a/2.25)*gauss(b/2.25)/15.78;
+     for(let a=-4;a<=4;a++)light+=vertical[clamp(i+a,0,N)+W*j]*filter[a+4];
+     light/=15.78;
      const u=i*2/N-1,v=j*2/N-1;
      const x=u-.115,y=(v-.05)*1.1,r=Math.hypot(x,y),phi=Math.atan2(y,x);
      const fold=phi+1.22*r;
@@ -37,28 +49,63 @@
      return {x,y,r,dx:(x-.115)/r,dy:(y-.05)/r,width:j<12?.33:j<20?.217:.157,
        phase:Math.atan2(y-.05,x-.115)*2.0+j*.33-2.9*r,twist:j*2.4,ax:0,ay:0,az:0};
    });
-   const stride=7,verts=new Float32Array(count*stride),index=new Uint16Array(6*N*N);
-   const lift=new Float32Array(count),wave=new Float32Array(count);
+   const index=new Uint16Array(6*N*N),wave=new Float32Array(count);
    const joint=new Uint8Array(count*4),weight=new Float32Array(count*4);
+   const nearest=new Float64Array(4);
    let it=0;
    for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
-     const k=i+W*j, o=k*stride;
-     verts[o]=i/N;verts[o+1]=j/N;
+     const k=i+W*j,offset=k*4;
      const u=i*2/N-1,v=j*2/N-1,dx=u-.115,dy=v-.05;
      const r=Math.hypot(dx,dy),theta=Math.atan2(dy,dx);
      wave[k]=(r-.495)*1.85+.22*Math.sin(3*theta-3.4*r)*Math.min(r*3,1)+.13*u;
-     const list=bones.map((b,m)=>[m,Math.exp(-((u-b.x)**2+(v-b.y)**2)/(b.width*b.width))]);
-     list.sort((a,b)=>b[1]-a[1]);
-     const total=list[0][1]+list[1][1]+list[2][1]+list[3][1];
-     const root=clamp((r-.018)/.35,0,1);
-     for(let m=0;m<4;m++){
-       joint[k*4+m]=list[m][0];weight[k*4+m]=root*root*(3-2*root)*list[m][1]/total;
+     // Las cuatro distancias menores dan los mismos cuatro pesos gaussianos mayores.
+     nearest.fill(Infinity);
+     for(let m=0;m<bones.length;m++){
+       const b=bones[m],d=((u-b.x)**2+(v-b.y)**2)/(b.width*b.width);
+       if(d>=nearest[3])continue;
+       let pos=3;
+       while(pos&&d<nearest[pos-1]){
+         nearest[pos]=nearest[pos-1];joint[offset+pos]=joint[offset+pos-1];pos--;
+       }
+       nearest[pos]=d;joint[offset+pos]=m;
      }
+     let total=0;
+     for(let m=0;m<4;m++){
+       nearest[m]=Math.exp(-nearest[m]);total+=nearest[m];
+     }
+     const root=clamp((r-.018)/.35,0,1);
+     for(let m=0;m<4;m++)weight[offset+m]=root*root*(3-2*root)*nearest[m]/total;
      if(i<N&&j<N){index[it++]=k;index[it++]=k+1;index[it++]=k+W+1;index[it++]=k;index[it++]=k+W+1;index[it++]=k+W}
+   }
+   const mesh={source,height,bones,index,wave,joint,weight,lift:new Float32Array(count)};
+   meshes.set(texture,mesh);
+   return mesh;
+ }
+ function crearFlor(canvas,texture,makeCanvas){
+   const buffer=makeCanvas||makeBuffer;
+   const mesh=prepare(texture,buffer);
+   const {height,bones,index,wave,joint,weight,lift}=mesh;
+   const verts=new Float32Array(count*stride);
+   for(let j=0,k=0;j<=N;j++)for(let i=0;i<=N;i++,k+=stride){
+     verts[k]=i/N;verts[k+1]=j/N;
    }
    const render=(!makeCanvas&&accelerated(canvas,texture,verts,index))||software(canvas,texture,buffer,verts,index);
    function dibujar(x=0,y=0,time=null){
      const den=Math.max(1,Math.hypot(x,y));x/=den;y/=den;
+     const still=time==null&&!x&&!y;
+     // Con una misma mirada se comparte la deformación, pero cada pantalla
+     // mantiene su propio buffer para dibujar y recuperar su contexto WebGL.
+     if(mesh.time===time&&mesh.x===x&&mesh.y===y){
+       if(mesh.last!==verts)verts.set(mesh.last);
+       render(still);return;
+     }
+     mesh.time=time;mesh.x=x;mesh.y=y;mesh.last=verts;
+     if(still){
+       for(let o=0;o<verts.length;o+=stride){
+         verts[o+2]=verts[o];verts[o+3]=verts[o+1];verts[o+4]=verts[o+5]=1;verts[o+6]=0;
+       }
+       render(true);return;
+     }
      const ax=x*.192,ay=y*.17, ca=Math.cos(ax),sa=Math.sin(ax),cb=Math.cos(ay),sb=Math.sin(ay);
      const motion=time!=null,t=motion?time*Math.PI/6:0;
      const intensity=motion?1:0;
@@ -91,8 +138,8 @@
      // La onda de tono viaja del centro al borde. Los blancos quedan neutros.
      for(let j=0,k=0;j<=N;j++)for(let i=0;i<=N;i++,k++){
        const o=k*stride,u=verts[o]*2-1,v=verts[o+1]*2-1;
-       const nx=(lift[at(i-1,j)]-lift[at(i+1,j)])*N*.25;
-       const ny=(lift[at(i,j-1)]-lift[at(i,j+1)])*N*.25;
+       const nx=(lift[i?k-1:k]-lift[i<N?k+1:k])*N*.25;
+       const ny=(lift[j?k-W:k]-lift[j<N?k+W:k])*N*.25;
        const light=(nx*x+ny*y)/Math.sqrt(1+nx*nx+ny*ny);
        const glint=gauss((u*.78-v*.36-.45*x-.33*y)/.13);
        const shift=t-wave[k]+.115*(x*u+y*v);
@@ -102,7 +149,7 @@
        verts[o+4]=1+.116*light+.137*glint*(x*x+y*y)+intensity*sheen;
        verts[o+5]=Math.cos(hue);verts[o+6]=.577350269*Math.sin(hue);
      }
-     render(!motion&&x===0&&y===0);
+     render(false);
    }
    dibujar.accelerated=!!render.gpu;
    return dibujar;
@@ -175,17 +222,17 @@
  }
  function software(canvas,texture,buffer,v,indices){
    const ctx=canvas.getContext('2d',{alpha:false});
-   let S=0,src,frame;
+   let S=0,src,frame,clear;
    return function render(still){
      if(canvas.width!==S){
        S=canvas.width;
        const p=buffer(S,S).getContext('2d',{willReadFrequently:true});
        p.imageSmoothingQuality='high';p.drawImage(texture,0,0,S,S);
-       src=p.getImageData(0,0,S,S);frame=ctx.createImageData(S,S);
+       src=p.getImageData(0,0,S,S);frame=ctx.createImageData(S,S);clear=new Uint32Array(frame.data.buffer);
      }
      if(still){ctx.putImageData(src,0,0);return}
      const dest=frame.data,tex=src.data;
-     new Uint32Array(dest.buffer).fill(0xff000000);
+     clear.fill(0xff000000);
      for(let k=0;k<indices.length;k+=3){
        const a=7*indices[k],b=7*indices[k+1],c=7*indices[k+2];
        const x=v[a+2]*S-.5,y=v[a+3]*S-.5;
@@ -219,5 +266,6 @@
      ctx.putImageData(frame,0,0);
    }
  }
+ crearFlor.preparar=texture=>{prepare(texture,makeBuffer)};
  api.crearFlor=crearFlor;
 })(typeof module!=='undefined'&&module.exports?module.exports:window);

@@ -32,16 +32,17 @@ const reducePass=`
   varying vec2 st;
   ${sampleProduct}
   uniform vec2 pitch;
-  vec4 measure(vec2 uv) {
+  vec2 measure(vec2 uv) {
     vec4 c=sampleProduct(uv);
     float l=dot(c.rgb,vec3(.26,.63,.11));
     // Separate point-like returns from broad highlights on a white dial.
     float peak=smoothstep(.79,.998,l);
-    return vec4(c.a,peak*peak,l,c.a-l);
+    return vec2(c.a,peak*peak);
   }
   void main(){
     vec2 o=pitch*1.02;
-    gl_FragColor=.25*(measure(st+o)+measure(st-o)+measure(st+vec2(o.x,-o.y))+measure(st+vec2(-o.x,o.y)));
+    vec2 mask=.25*(measure(st+o)+measure(st-o)+measure(st+vec2(o.x,-o.y))+measure(st+vec2(-o.x,o.y)));
+    gl_FragColor=vec4(mask,0.,1.);
   }
 `;
 const finalPass=`
@@ -168,55 +169,62 @@ const finalPass=`
     vec2 inset=min(st,1.-st);
     float edge=(1.-smoothstep(.79,1.13,length(uv)))
       *smoothstep(.005,.15,inset.x)*smoothstep(.005,.105,inset.y);
-    float spin=path.z;
-    float spread=path.w;
-    vec2 center=(anchor*.19+pupil*.092);
-    vec2 v=uv-center;
-    // The scales behind the dial and the inner caustics have separate axes.
-    vec2 dial=rot(-.27-.13*tilt.y)*v;
-    dial.x*=1.035-.075*tilt.x;
-    dial.y*=1.012+.048*tilt.y;
-    dial*=1.-.057*spread;
-    vec2 plate=rot(.39+tilt.x*.3)*(v-.069*pupil);
-    plate.y*=1.13-.114*tilt.y+.043*sin(Tm*.59);
-    plate.x*=.983+.061*tilt.x;
-    float angular=phase+.57;
-    vec3 orbit=caustic(plate,angular,1.,Tm,px,ice,spread);
-    vec2 rear=rot(-.61-.28*tilt.y)*(v+.043*pupil);
-    rear.x*=1.14+.064*cos(Tm*.55);rear.y*=.901+.056*tilt.x;
-    orbit+=.52*caustic(rear,1.68-.68*spin,-1.,Tm+.96,px,metal,spread*.41);
-    orbit+=milledScale(dial,.033*Tm+.135*tilt.x+.26*spread,phase,px,metal,spread);
-    vec3 back=orbit*(1.14+.46*power+.51*spread);
-    // A tightly spaced reflection opens and contracts as the case rolls.
-    // It is intentionally limited to two grazing arcs rather than a disc.
-    float rr=length(plate);
-    float sweepDot=dot(n,unitAngle(phase+.18));
-    float brushedArc=spec(sweepDot,4.5)+.69*spec(-sweepDot,6.);
-    float reed=.575+.038*sin(Tm*.81)+.038*dot(n,pupil)+.14*spread;
-    float sheen=radial(rr-reed,.062+.027*motion)*brushedArc;
-    float whiteHot=radial(rr-reed,.019)*spec(sweepDot,22.);
-    float groove=.5+.5*cos((rr-reed)*min(506.,3.1/px)+3.1*dot(n,axis)-phase*4.);
-    float foil=(.031+.095*groove)*sheen+.16*whiteHot;
-    back+=mix(spectral,ice,.246)*foil*(1.+motion*.92);
-
     // Derive reflections from the silhouette of the active watch.
     float base=max(0.,log2(min(size.x,size.y)/520.));
     vec2 offset=axis*(.013+.011*power)*min(size.x,size.y)*pitch;
     vec4 lo=textureLod(levels,st,base+.65);
     vec4 mid=textureLod(levels,st-offset*.46,base+1.9);
-    vec4 wide=textureLod(levels,st-offset,base+3.1);
     vec4 raw=sharpSample(st);
     float radialDepth=length(uv-anchor);
     float blur=smoothstep(.55,.995,radialDepth)*min(1.53,.00165*min(size.x,size.y));
     vec4 body=focus(raw,blur);
     float rim=(.38+spec(energy,3.)+.49*spec(-energy,5.))*(.73+.57*power);
-    float spill=(.45*lo.r+.309*mid.r+.173*wide.r)*rim;
-    back+=(spectral*.88+metal*.12)*spill;
-    back+=ice*lo.g*.129+metal*mid.g*.081;
-    float spot=radial(length(uv-.49*axis-center),.41)+.44*radial(length(uv+.51*axis),.36);
-    back+=spectral*(.042+.031*power)*spot;
-    back+=metal*.019*radial(length(uv-center),.78);
-    back*=edge;
+    float opacity=clamp(body.a,0.,1.);
+
+    // Fully covered fragments and the zero-weight border contribute no
+    // background. Keep all fractional coverage, including the entire sweep.
+    vec3 back=vec3(0.);
+    if(opacity<1.&&edge>0.){
+      float spin=path.z;
+      float spread=path.w;
+      vec2 center=(anchor*.19+pupil*.092);
+      vec2 v=uv-center;
+      // The scales behind the dial and the inner caustics have separate axes.
+      vec2 dial=rot(-.27-.13*tilt.y)*v;
+      dial.x*=1.035-.075*tilt.x;
+      dial.y*=1.012+.048*tilt.y;
+      dial*=1.-.057*spread;
+      vec2 plate=rot(.39+tilt.x*.3)*(v-.069*pupil);
+      plate.y*=1.13-.114*tilt.y+.043*sin(Tm*.59);
+      plate.x*=.983+.061*tilt.x;
+      float angular=phase+.57;
+      vec3 orbit=caustic(plate,angular,1.,Tm,px,ice,spread);
+      vec2 rear=rot(-.61-.28*tilt.y)*(v+.043*pupil);
+      rear.x*=1.14+.064*cos(Tm*.55);rear.y*=.901+.056*tilt.x;
+      orbit+=.52*caustic(rear,1.68-.68*spin,-1.,Tm+.96,px,metal,spread*.41);
+      orbit+=milledScale(dial,.033*Tm+.135*tilt.x+.26*spread,phase,px,metal,spread);
+      back=orbit*(1.14+.46*power+.51*spread);
+      // A tightly spaced reflection opens and contracts as the case rolls.
+      // It is intentionally limited to two grazing arcs rather than a disc.
+      float rr=length(plate);
+      float sweepDot=dot(n,unitAngle(phase+.18));
+      float brushedArc=spec(sweepDot,4.5)+.69*spec(-sweepDot,6.);
+      float reed=.575+.038*sin(Tm*.81)+.038*dot(n,pupil)+.14*spread;
+      float sheen=radial(rr-reed,.062+.027*motion)*brushedArc;
+      float whiteHot=radial(rr-reed,.019)*spec(sweepDot,22.);
+      float groove=.5+.5*cos((rr-reed)*min(506.,3.1/px)+3.1*dot(n,axis)-phase*4.);
+      float foil=(.031+.095*groove)*sheen+.16*whiteHot;
+      back+=mix(spectral,ice,.246)*foil*(1.+motion*.92);
+
+      vec4 wide=textureLod(levels,st-offset,base+3.1);
+      float spill=(.45*lo.r+.309*mid.r+.173*wide.r)*rim;
+      back+=(spectral*.88+metal*.12)*spill;
+      back+=ice*lo.g*.129+metal*mid.g*.081;
+      float spot=radial(length(uv-.49*axis-center),.41)+.44*radial(length(uv+.51*axis),.36);
+      back+=spectral*(.042+.031*power)*spot;
+      back+=metal*.019*radial(length(uv-center),.78);
+      back*=edge;
+    }
 
     // Crystal highlight bloom follows bright pixels only. The small cool
     // edge bounce is strongest on the side facing the passing strip light.
@@ -227,7 +235,6 @@ const finalPass=`
     rgb=mix(rgb,rgb*vec3(.983,.993,1.019),.62);
     rgb+=body.a*response*rimDist*ice*(1.-.68*grey);
     rgb+=metal*body.a*max(0.,lo.g-.76*mid.g)*.091;
-    float opacity=clamp(body.a,0.,1.);
     vec3 surface=rgb;
     if(opacity>.001){
       vec3 c=clamp(surface/opacity,vec3(0.),vec3(1.));
@@ -269,7 +276,8 @@ export function opticalStage(renderer){
     tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearFilter;
     return tex;
   }
-  const mip=new T.WebGLRenderTarget(1,1,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  // Only coverage and bright highlights enter the reflection pyramid.
+  const mip=new T.WebGLRenderTarget(1,1,{format:T.RGFormat,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const center=new T.Vector3();
   function resize(w,h){
     if(w===u.size.value.x&&h===u.size.value.y)return;
@@ -279,7 +287,7 @@ export function opticalStage(renderer){
     u.product.value=surface;u.levels.value=mip.texture;
     u.size.value.set(w,h);u.pitch.value.set(1/w,1/h);
   }
-  function render(piece,cam,t,phase,spin,glow,change,color,mx,my,rx,ry,velocity,blend=1,sign=1){
+  function render(piece,cam,t,phase,spin,glow,change,color,mx,my,rx,ry,velocity,cssWidth,cssHeight,blend=1,sign=1){
     const w=renderer.domElement.width,h=renderer.domElement.height;
     resize(w,h);
     if(lastModel!==null&&piece.model!==lastModel&&blend<1){
@@ -290,7 +298,7 @@ export function opticalStage(renderer){
     lastModel=piece.model;
     u.product.value=surface;
     u.outgoing.value=prior??surface;
-    u.sensorPitch.value.set(renderer.domElement.clientWidth/w,renderer.domElement.clientHeight/h);
+    u.sensorPitch.value.set(cssWidth/w,cssHeight/h);
     renderer.copyFramebufferToTexture(surface);
     center.set(0,0,.19).applyMatrix4(piece.body.matrixWorld).project(cam);
     const ratio=Math.min(w,h);
