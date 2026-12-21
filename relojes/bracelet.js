@@ -181,7 +181,7 @@ function coronet(add, polish, steel, dark, jubilee) {
   }
 }
 
-export function bracelet(model, metals) {
+export function* assembleBracelet(model, metals) {
   const group = new THREE.Group();
   const jubilee = model === 2;
   group.name = jubilee ? 'Jubilee' : 'Oyster';
@@ -322,7 +322,9 @@ export function bracelet(model, metals) {
     link(a, b, 1);
     if (jubilee) link(a, b, 0);
     if (i) pin((a + b) / 2);
+    if (i === Math.floor(count / 3) || i === Math.floor(2 * count / 3)) yield;
   }
+  yield;
   for (let i = 0; i <= count; ++i) {
     const a = i ? first + (i - .5) * pitch : 0;
     const b = i < count ? first + (i + .5) * pitch : length;
@@ -330,8 +332,10 @@ export function bracelet(model, metals) {
       const dx = (centerWidth + .005) / 3;
       link(a, b, 0, -dx);
       link(a, b, 0, dx);
+      if (i === count / 2) yield;
     } else link(a, b, 0);
   }
+  yield;
 
   // The polished edge of the folding blade remains visible underneath the
   // satin shell; the end of the safety catch overlaps its forward hinge.
@@ -364,6 +368,7 @@ export function bracelet(model, metals) {
     add(dark, washer.rotateY(side * Math.PI / 2).translate(side * .419, .786, -2.626), true);
     screw(side * .418, .786, -2.626, .033, 0, .53, g => g, side < 0);
   }
+  yield;
   for (const [material, pieces] of batches) {
     const geometry = mergeGeometries(pieces, false);
     geometry.computeBoundingSphere();
@@ -378,4 +383,12 @@ export function bracelet(model, metals) {
     for (const piece of pieces) piece.dispose();
   }
   return group;
+}
+
+// Keep the synchronous entry point for static product previews.
+export function bracelet(model, metals) {
+  const steps = assembleBracelet(model, metals);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }

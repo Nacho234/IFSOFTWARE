@@ -9,12 +9,31 @@ const vertexShader=`
     gl_Position=vec4(position.xy,0.,1.);
   }
 `;
+// La esfera anterior y la nueva comparten el mismo eje durante el reflejo.
+// Se conserva el último fotograma de producto, sin repetir el render 3D.
+const sampleProduct=`
+  uniform sampler2D product;
+  uniform sampler2D outgoing;
+  uniform vec2 shift;
+  uniform vec4 sweep;
+  vec4 sampleProduct(vec2 uv){
+    vec4 nextPixel=texture2D(product,uv);
+    if(sweep.w>=1.)return nextPixel;
+    vec4 prior=texture2D(outgoing,uv-shift);
+    float d=sweep.z-dot(uv-.5,sweep.xy);
+    float blend=smoothstep(-.235,.235,d);
+    vec4 color=mix(prior,nextPixel,blend);
+    float returnLight=.105*exp2(-d*d*105.)+.054*exp2(-d*d*13.);
+    color.rgb+=vec3(.93,.97,1.)*returnLight*max(vec3(0.),vec3(color.a)-color.rgb);
+    return color;
+  }
+`;
 const reducePass=`
   varying vec2 st;
-  uniform sampler2D product;
+  ${sampleProduct}
   uniform vec2 pitch;
   vec4 measure(vec2 uv) {
-    vec4 c=texture2D(product,uv);
+    vec4 c=sampleProduct(uv);
     float l=dot(c.rgb,vec3(.26,.63,.11));
     // Separate point-like returns from broad highlights on a white dial.
     float peak=smoothstep(.79,.998,l);
@@ -27,7 +46,7 @@ const reducePass=`
 `;
 const finalPass=`
   varying vec2 st;
-  uniform sampler2D product;
+  ${sampleProduct}
   uniform sampler2D levels;
   uniform vec2 pitch;
   uniform vec3 spectral;
@@ -124,7 +143,7 @@ const finalPass=`
     return metal*(li+brushed+outer+accent)*(.8+.26*impulse);
   }
 
-  vec4 sharpSample(vec2 uv){return texture2D(product,uv);}
+  vec4 sharpSample(vec2 uv){return sampleProduct(uv);}
   // Soft rolloff beyond the focus plane. Labels and the crystal stay sharp.
   vec4 focus(vec4 mainSample,float radius){
     if(radius<.16||mainSample.a<.23)return mainSample;
@@ -231,7 +250,8 @@ const finalPass=`
 export function opticalStage(renderer){
   const root=new T.Scene(), camera=new T.Camera();
   const u={
-    product:{value:null},levels:{value:null},pitch:{value:new T.Vector2()},
+    product:{value:null},outgoing:{value:null},levels:{value:null},pitch:{value:new T.Vector2()},
+    shift:{value:new T.Vector2()},sweep:{value:new T.Vector4(0,0,0,1)},
     spectral:{value:new T.Vector3()},pupil:{value:new T.Vector2()},
     tilt:{value:new T.Vector2()},anchor:{value:new T.Vector2()},
     action:{value:new T.Vector2()},path:{value:new T.Vector4()},
@@ -242,26 +262,42 @@ export function opticalStage(renderer){
   const material=fragmentShader=>new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader,toneMapped:false,depthTest:false,depthWrite:false,blending:T.NoBlending});
   const reduce=material(reducePass),compose=material(finalPass);
   const quad=new T.Mesh(geometry,reduce);quad.frustumCulled=false;root.add(quad);
-  let surface=null;
+  let surface=null,prior=null,lastModel=null;
+  const origin=new T.Vector2();
+  function buffer(w,h){
+    const tex=new T.FramebufferTexture(w,h);
+    tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearFilter;
+    return tex;
+  }
   const mip=new T.WebGLRenderTarget(1,1,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const center=new T.Vector3();
   function resize(w,h){
     if(w===u.size.value.x&&h===u.size.value.y)return;
-    if(surface)surface.dispose();
-    surface=new T.FramebufferTexture(w,h);
-    surface.magFilter=T.LinearFilter;surface.minFilter=T.LinearFilter;
+    surface?.dispose();prior?.dispose();prior=null;lastModel=null;
+    surface=buffer(w,h);
     mip.setSize(Math.max(1,Math.ceil(w*.25)),Math.max(1,Math.ceil(h*.25)));
     u.product.value=surface;u.levels.value=mip.texture;
     u.size.value.set(w,h);u.pitch.value.set(1/w,1/h);
   }
-  function render(piece,cam,t,phase,spin,glow,change,color,mx,my,rx,ry,velocity){
+  function render(piece,cam,t,phase,spin,glow,change,color,mx,my,rx,ry,velocity,blend=1,sign=1){
     const w=renderer.domElement.width,h=renderer.domElement.height;
     resize(w,h);
+    if(lastModel!==null&&piece.model!==lastModel&&blend<1){
+      const spare=prior??buffer(w,h);
+      prior=surface;surface=spare;
+      origin.copy(u.anchor.value);
+    }
+    lastModel=piece.model;
+    u.product.value=surface;
+    u.outgoing.value=prior??surface;
     u.sensorPitch.value.set(renderer.domElement.clientWidth/w,renderer.domElement.clientHeight/h);
     renderer.copyFramebufferToTexture(surface);
     center.set(0,0,.19).applyMatrix4(piece.body.matrixWorld).project(cam);
     const ratio=Math.min(w,h);
     u.anchor.value.set(center.x*w/ratio,center.y*h/ratio).clampScalar(-.71,.71);
+    const anchor=u.anchor.value;
+    u.shift.value.set((anchor.x-origin.x)*ratio/(2*w),(anchor.y-origin.y)*ratio/(2*h));
+    u.sweep.value.set(sign*1.54*w/ratio,.88*h/ratio,2.04*blend-1.02,prior?blend:1);
     u.action.value.set(t,velocity);
     u.pupil.value.set(mx,my);
     u.tilt.value.set(Math.sin(ry),Math.sin(rx));

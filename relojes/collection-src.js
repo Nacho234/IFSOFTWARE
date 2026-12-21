@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {timepiece} from './watch-model.js';
+import {timepiece,assemble} from './watch-model.js';
 import {studioRig} from './studio-light.js';
 import {opticalStage} from './optics.js';
 import {lightingPhase} from './finishes.js';
@@ -27,13 +27,13 @@ const {sin,cos,PI,min,max}=Math,tau=PI*2;
 const clamp=(x,a=0,b=1)=>min(b,max(a,x));
 const damp=(a,b,n)=>a+(b-a)*n;
 let W=1,H=1,vis=false,raf=0,last=0,elapsed=0,seconds=0,previous=0,idx=0,transition=1,sign=1;
-let manual=false,period=0,tx=.21,ty=-.34,tz=-.25,rx=tx,ry=ty,rz=tz,vx=0,vy=0;
-let sway=reduce.matches?0:1,altitude=0,settle=0,painted=false;
-let overX=0,overY=0,grab=null,current=null;
-let rig=null,optics=null,phase=.28,track=.28,horizontal=0,vertical=0;
-let impulse=0,entry=reduce.matches?1:0,entryActive=false,handOff=1;
-let lightSpin=0,followThrough=0,lightTravel=0;
-const cache=[],clockFace=$('#ticks');
+let manual=false,period=0,rx=.21,ry=-.34,rz=-.25,altitude=0,painted=false;
+let current=null,rig=null,optics=null,phase=.28,track=.28;
+let entry=reduce.matches?1:0,entryActive=false,handOff=1;
+const duration=1.85,startMix=.34,endMix=.66;
+let selected=0,label=0,blending=false,blend=1;
+const title=$('#watchName'),facts=$('.facts');
+const cache=[],builders=[],clockFace=$('#ticks');
 const flare=document.createElement('span'),position=new T.Vector3(),worldNormal=new T.Vector3(),axis=new T.Vector3(0,0,1);
 flare.setAttribute('aria-hidden','true');flare.className='glint';zone.appendChild(flare);
 function catchLight(piece){
@@ -43,21 +43,40 @@ function catchLight(piece){
   const arc=phase-rz-.17*worldNormal.x;
   position.set(.975*cos(arc),.975*sin(arc),.195).applyMatrix4(mat).project(camera);
   const inc=.5+.5*cos(phase*2.04+worldNormal.x*3.1+worldNormal.y*1.45);
-  const intensity=clamp((.57*Math.pow(inc,17)+.69*Math.pow(sin(pulse*PI),9))*ease((worldNormal.z-.32)*1.92)*ease(transition*2)*ease(entry*1.5));
+  const intensity=clamp((.57*Math.pow(inc,17)+.69*Math.pow(sin(pulse*PI),9))*ease((worldNormal.z-.32)*1.92)*ease(entry*1.5));
   const w=canvas.offsetLeft+W*(position.x+1)/2,h=canvas.offsetTop+H*(1-position.y)/2;
   flare.style.opacity=String(intensity);
   flare.style.transform='translate3d('+w.toFixed(2)+'px,'+h.toFixed(2)+'px,0) translate(-50%,-50%) rotate('+(-.27+sin(arc)*.095-worldNormal.x*.20)+'rad) scale('+(intensity*.54+.46)+')';
 }
-function getModel(i){
-  if(cache[i])return cache[i];
-  const p=timepiece(i);
+function mount(p){
   p.band.traverse(o=>{if(o.isMesh)o.receiveShadow=true});
   for(const part of [p.body,p.rim,p.back])part.traverse(o=>{
     if(o.isMesh&&!o.material.transparent)o.castShadow=true;
   });
   p.pivot=new T.Group();p.pivot.add(p.group);
-  cache[i]=p;
   return p;
+}
+// Construir el próximo modelo por partes y subir una textura por turno.
+// El reloj en pantalla sigue dibujándose durante toda la preparación.
+function* prepare(i){
+  const p=mount(yield* assemble(i));
+  if(!soft&&renderer.initTexture){
+    const maps=new Set();
+    p.group.traverse(o=>{if(o.material?.map)maps.add(o.material.map)});
+    for(const map of maps){yield;renderer.initTexture(map)}
+    yield;
+    renderer.compileAsync?.(p.pivot,camera,scene).catch(()=>{});
+  }
+  return p;
+}
+function prepareStep(i){
+  if(cache[i])return;
+  const build=builders[i]??=prepare(i);
+  const deadline=performance.now()+4;
+  do{
+    const part=build.next();
+    if(part.done){cache[i]=part.value;builders[i]=null;return}
+  }while(performance.now()<deadline);
 }
 function ensureRenderer(){
   if(renderer)return;
@@ -76,14 +95,12 @@ function ensureRenderer(){
     renderer=softRenderer(canvas);soft=true;
     camera=new T.OrthographicCamera(-3,3,2.65,-2.65,.01,50);camera.position.z=13.2;
   }
-  bind();
 }
 function setup(){
   if(current)return;
   ensureRenderer();
-  current=getModel(idx);scene.add(current.pivot);
+  current=cache[idx]=mount(timepiece(idx));scene.add(current.pivot);
   size();
-  if(!manual)orient();
 }
 function size(){
   if(!renderer)return;
@@ -104,45 +121,54 @@ function size(){
 function schedule(){
   if(vis&&current&&!document.hidden&&!raf&&!loading())raf=requestAnimationFrame(frame);
 }
-function interact(){
-  manual=true;period=0;
-  stage.style.setProperty('--progress','1');
-  schedule();
-}
-// Fijar el ángulo real al tomar el reloj. Al soltarlo, el balanceo se recupera
-// alrededor de esa nueva orientación y el modelo elegido queda seleccionado.
-function holdPose(){
-  tx=rx;ty=ry;tz=rz;
-  sway=0;vx=vy=0;
-}
-function orient(){
-  [tx,ty,tz]=poses[idx];vx=vy=0;settle=0;
-  schedule();
+function startChange(i){
+  previous=current.model;
+  idx=i;
+  sign=(idx-previous+3)%3===1?1:-1;
+  transition=0;handOff=0;period=0;blending=false;
 }
 function switchTo(i,fromUser){
   if(!current)setup();
-  if(fromUser)interact();
-  if(i===idx)return;
-  previous=idx;idx=i;
-  sign=(i-previous+3)%3===1?1:-1;
-  transition=reduce.matches?1:0;handOff=0;
-  period=0;orient();
-  const title=$('#watchName'),facts=$('.facts');
-  title.textContent=info[i][0];facts.textContent=info[i][1];
-  canvas.setAttribute('aria-label','Rolex '+info[i][0]+' en 3D');
-  pulse=0;
+  if(fromUser){manual=true;period=0;stage.style.setProperty('--progress','1')}
+  selected=i;
   models.forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
-  if(!reduce.matches){
-    [title,facts].forEach((el,j)=>{
-      el.getAnimations().forEach(a=>a.cancel());
-      el.animate([
-        {transform:'translateY('+sign*(j?13:29)+'px)',filter:'blur(5px)',opacity:0,clipPath:'inset(0 0 90% -2%)'},
-        {transform:'none',filter:'none',opacity:1,clipPath:'inset(-15% -8% -20% -2%)'}
-      ],{duration:875,delay:64+101*j,easing:'cubic-bezier(.17,.87,.24,1)',fill:'backwards'});
-    });
-    if(soft)clockFace.animate([{opacity:.28},{opacity:.78,offset:.32},{opacity:.28}],{duration:1120});
-  }
+  // Antes del reflejo se puede cambiar de destino. Durante el barrido se
+  // conserva sólo la última selección, sin cortar el giro a mitad de camino.
+  if(transition<startMix)idx=i;
+  else if(transition===1&&i!==current.model)startChange(i);
   schedule();
+}
+function caption(t){
+  const i=t<.5?previous:idx;
+  if(label!==i){
+    label=i;title.textContent=info[i][0];facts.textContent=info[i][1];
+    canvas.setAttribute('aria-label','Rolex '+info[i][0]+' en 3D');
+  }
+  if(t===1&&!title.style.transform)return;
+  for(const el of [title,facts]){
+    const sub=el===facts;
+    const distance=t<.5?-ease((t-(sub?.20:.14))/(sub?.28:.32)):1-ease((t-(sub?.55:.50))/(sub?.37:.36));
+    el.style.opacity=t===1?'':String(1-Math.abs(distance));
+    el.style.transform=t===1?'':'translate3d(0,'+(distance*(sub?9:15)).toFixed(2)+'px,0)';
+  }
+}
+function advance(dt){
+  if(reduce.matches){
+    idx=selected;transition=1;
+    if(!cache[idx]){cache[idx]=mount(timepiece(idx));builders[idx]=null}
+  }
+  else if(transition===1&&selected!==idx)startChange(selected);
+  if(!cache[idx])prepareStep(idx);
+  // No pasar al reflejo hasta que exista la geometría. Ante un dispositivo
+  // lento, la vista saliente sigue flotando en lugar de quedar en blanco.
+  transition=min(cache[idx]?1:startMix-.001,transition+min(.05,dt)/duration);
+  if(transition>=startMix&&current.model!==idx){
+    scene.remove(current.pivot);current=cache[idx];scene.add(current.pivot);
+    blending=!reduce.matches;
+  }
+  blend=blending?clamp((transition-startMix)/(endMix-startMix)):1;
+  if(blend===1)blending=false;
+  caption(transition);
 }
 function keepProductInSight(){
   const box=zone.getBoundingClientRect();
@@ -151,59 +177,12 @@ function keepProductInSight(){
   target.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});
 }
 models.forEach((el,i)=>el.onclick=()=>{switchTo(i,true);keepProductInSight()});
-function bind(){
-  canvas.onpointerdown=e=>{
-    if(e.button!==0||grab!==null)return;
-    interact();holdPose();impulse=.64;
-    grab={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId};
-    canvas.setPointerCapture(e.pointerId);canvas.classList.add('grab','pointerTurn');
-    if(e.pointerType==='mouse')canvas.focus({preventScroll:true});
-  };
-  canvas.onpointermove=e=>{
-    if(grab===null){
-      const r=canvas.getBoundingClientRect();
-      const mx=(e.clientX-r.left)/r.width-.5,my=(e.clientY-r.top)/r.height-.5;
-      impulse=min(1,impulse+Math.hypot(mx-overX,my-overY)*.83);
-      overX=mx;overY=my;return;
-    }
-    if(e.pointerId!==grab.id)return;
-    const speed=4.82/min(W,H),dt=max(.012,(e.timeStamp-grab.t)*.001);
-    const dx=(e.clientX-grab.x)*speed,dy=(e.clientY-grab.y)*speed;
-    ty+=dx;tx+=dy;
-    impulse=min(1,impulse+.9*Math.hypot(dx,dy));
-    lightSpin=damp(lightSpin,clamp((dx-.44*dy)/dt,-4.5,4.5),.33);
-    vx=damp(vx,clamp(dx/dt,-6,6),.44);vy=damp(vy,clamp(dy/dt,-6,6),.44);
-    grab.x=e.clientX;grab.y=e.clientY;grab.t=e.timeStamp;schedule();
-  };
-  canvas.onpointerleave=()=>{overX=overY=0};
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
-    if(!grab||grab.id!==e.pointerId)return;
-    if(reduce.matches||e.timeStamp-grab.t>80)vx=vy=0;
-    // Preserve precision for short gestures. The light continues its
-    // travel independently, even as the object settles into the hand.
-    vx*=.61;vy*=.61;
-    grab=null;settle=0;canvas.classList.remove('grab');overX=overY=0;schedule();
-  };
-  canvas.onblur=()=>canvas.classList.remove('pointerTurn');
-  canvas.onkeydown=e=>{
-    canvas.classList.remove('pointerTurn');
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-    e.preventDefault();interact();
-    if(!settle&&!e.repeat)holdPose();
-    settle=.35;
-    tx+=e.key==='ArrowDown'?.23:e.key==='ArrowUp'?-.23:0;
-    ty+=e.key==='ArrowRight'?.23:e.key==='ArrowLeft'?-.23:0;
-  };
-}
 function ease(t){t=clamp(t);return t*t*(3-2*t)}
-function pose(piece,t,dx=0,side=0){
+function pose(piece,y,lift=0){
   const arrive=(1-entry)**3,spring=sin(PI*entry*1.54)*arrive;
-  const turn=sin(transition*PI);
-  piece.pivot.rotation.set(rx-.19*arrive,ry+side*(dx*1.12+.12*turn)-.85*arrive-.38*spring,
-    rz-side*dx*.19-.35*arrive+.045*side*turn,'YXZ');
-  piece.pivot.position.set(side*dx*min(camera.right*.44,1.46),t+.115*turn-.4*arrive,-1.45*dx-2.8*arrive);
-  piece.pivot.scale.setScalar(1-.52*dx);
+  piece.pivot.rotation.set(rx-.19*arrive,ry-.85*arrive-.38*spring,rz-.35*arrive,'YXZ');
+  piece.pivot.position.set(sign*.12*(transition-.5)*lift,y+.105*lift-.4*arrive,-.12*lift-2.8*arrive);
+  piece.pivot.scale.setScalar(1-.035*lift);
   piece.group.position.z=1.15;
   const [hour,minute,second]=piece.hands;
   hour.rotation.z=-tau*(10+10/60+seconds/3600)/12;
@@ -214,26 +193,21 @@ function illumination(dt,delta){
   const staticMode=reduce.matches;
   pulse=staticMode?1:clamp(pulse+dt*.64);
   const sweep=staticMode?0:sin(pulse*PI);
-  const velocity=min(1,Math.hypot(vx,vy)*.16);
-  impulse*=Math.exp(-dt*2.42);
-  const movement=min(1,velocity+.72*impulse);
-  const activity=staticMode?0:clamp(.23+sweep*.51+movement*.45+.12*sin(elapsed*1.82)+.31*delta);
+  const activity=staticMode?0:clamp(.23+sweep*.51+.12*sin(elapsed*1.82)+.28*delta);
   const k=staticMode?1:1-Math.exp(-dt*6.8);
   glow=damp(glow,activity,k);
   const dst=ease(transition);
   if(!staticMode){
-    lightSpin*=Math.exp(-dt*3.24);
-    followThrough=damp(followThrough,lightSpin,1.-Math.exp(-dt*6.75));
-    lightTravel+=followThrough*dt;
-    track+=dt*(.65+.24*cos(elapsed*.86)+.075*sin(elapsed*1.28)+.65*movement+.71*followThrough)+sign*(dst-handOff)*1.57;
+    track+=dt*(.65+.24*cos(elapsed*.86)+.075*sin(elapsed*1.28))+sign*(dst-handOff)*1.12;
     handOff=dst;
   }
-  phase=staticMode?.61:track+horizontal*.98-vertical*.61+scroll*.66+.42*sin(ry)+.2*sin(rx);
-  const ray=pulse<1?damp(-1.79,1.79,ease(pulse)):1.74*sin(phase+.613)+.29*horizontal;
-  for(let i=0;i<3;i++)lightColor[i]=damp(lightColor[i],info[idx][2][i],k);
+  phase=staticMode?.61:track+scroll*.66+.42*sin(ry)+.2*sin(rx);
+  const ray=pulse<1?damp(-1.79,1.79,ease(pulse)):1.74*sin(phase+.613);
+  const tintMix=ease((transition-.19)/.62);
+  for(let i=0;i<3;i++)lightColor[i]=damp(info[previous][2][i],info[idx][2][i],tintMix);
   lightingPhase(elapsed,ray,staticMode?0:(pulse===1?.38:.76)*(.67+.33*glow),lightColor);
   if(!soft){
-    rig(elapsed,phase,delta,sign,horizontal,vertical,glow,lightColor);
+    rig(elapsed,phase,delta,sign,0,0,glow,lightColor);
     return;
   }
   const tint=lightColor.map(Math.round).join(',');
@@ -248,7 +222,7 @@ function frame(now){
   raf=0;
   if(document.hidden||!vis||!current||loading())return;
   const gap=last?now-last:16;
-  const idle=innerWidth<=760&&!grab&&transition===1&&entry===1&&!settle&&Math.hypot(vx,vy)<.15;
+  const idle=innerWidth<=760&&transition===1&&entry===1;
   const fps=soft?24:idle?30:60;
   if(last&&gap<1000/fps-.9){schedule();return}
   const dt=min(gap*.001,.085);
@@ -264,47 +238,34 @@ function frame(now){
     if(period>8.5)switchTo((idx+1)%3,false);
   }
   stage.style.setProperty('--progress',auto?String(period/8.5):'1');
-  transition=reduce.matches?1:min(1,transition+dt/.96);
-  const t=transition,b=1-Math.pow(1-t,4);
-  // El reloj sale antes de preparar el siguiente. Nunca se dibujan dos a la vez.
-  const cut=.265;
-  if(t>=cut&&current.model!==idx){
-    scene.remove(current.pivot);
-    current=getModel(idx);scene.add(current.pivot);
-    rx=tx;ry=ty;rz=tz;
-  }
-  if(!grab){
-    const decel=Math.exp(-dt*8.2),distance=(1.-decel)/8.2;
-    tx+=vy*distance;ty+=vx*distance;vx*=decel;vy*=decel;
-  }
-  // El gesto guía la rotación y la altura sigue oscilando, incluso mientras se arrastra.
-  settle=max(0,settle-dt);
-  sway=reduce.matches||grab||settle>0?0:damp(sway,1,1-Math.exp(-dt*2.85));
-  const k=reduce.matches?1:1-Math.exp(-dt*(grab?34:8));
+  advance(dt);
+  const t=transition,up=ease(t/.395),down=ease((t-.585)/.415),lift=up-down;
+  const from=poses[previous],to=poses[idx],sway=reduce.matches?0:1-.92*lift;
+  const k=reduce.matches?1:1-Math.exp(-dt*(8+lift*6));
   if(entryActive)entry=reduce.matches?1:clamp(entry+dt*.62);
-  const inertia=1-Math.exp(-dt*4.85);
-  horizontal=damp(horizontal,reduce.matches?0:overX,inertia);
-  vertical=damp(vertical,reduce.matches?0:overY,inertia);
   scroll=damp(scroll,clamp((innerHeight*.5-bounds.top-bounds.height*.5)/innerHeight,-.48,.48),k);
-  rx=damp(rx,tx+sway*(.135*sin(elapsed*.877)+vertical*.485+.21*scroll),k);
-  ry=damp(ry,ty+sway*(.273*sin(elapsed*.749)+horizontal*.75+.31*scroll),k);
-  rz=damp(rz,tz+sway*(.084*cos(elapsed*.91)+.085*scroll-.059*horizontal),k);
+  // Una sola trayectoria. Ambos modelos pasan por la misma orientación de
+  // frente durante el reflejo, sin reiniciar la altura ni el ángulo al cambiar.
+  const x=from[0]*(1-up)+.098*lift+to[0]*down;
+  const y=from[1]*(1-up)+sign*(t-.5)*.19*lift+to[1]*down;
+  const z=from[2]*(1-up)-.058*lift+to[2]*down;
+  rx=damp(rx,x+sway*(.135*sin(elapsed*.877)+.21*scroll),k);
+  ry=damp(ry,y+sway*(.273*sin(elapsed*.749)+.31*scroll),k);
+  rz=damp(rz,z+sway*(.084*cos(elapsed*.91)+.085*scroll),k);
   altitude=reduce.matches?0:damp(altitude,.077*sin(elapsed*1.08)+.115*scroll,1-Math.exp(-dt*5));
-  const exit=t<cut;
-  const travel=exit?ease(t/cut):1-ease((t-cut)/(1-cut));
-  if(t<1||canvas.style.opacity)canvas.style.opacity=t===1?'':String(1-ease((travel-.48)/.52));
-  pose(current,altitude,travel,exit?-sign:sign);
-  if(soft)clockFace.style.transform='translate(-50%,-50%) rotate('+(ry*.28+sign*(1-b)*PI)+'rad) scale('+(1+.25*(1-b))+')';
+  pose(current,altitude,lift);
+  if(soft)clockFace.style.transform='translate(-50%,-50%) rotate('+(ry*.28+track*.16)+'rad) scale('+(1+.05*lift)+')';
   paint(dt,t);
   catchLight(current);
-  if(!proof&&(!reduce.matches||transition<1||grab))schedule();
+  if(!proof&&(!reduce.matches||transition<1))schedule();
 }
 function paint(dt,t){
-  illumination(dt,sin(t*PI));
+  illumination(dt,sin(t*PI)**2);
   if(!soft)renderer.shadowMap.needsUpdate=true;
-  renderer.render(scene,camera);
-  if(!soft)optics.render(current,camera,elapsed,phase,track+.42*lightTravel,glow,
-    sin(PI*t)**2,lightColor,horizontal,vertical,rx,ry,reduce.matches?0:clamp(impulse+Math.abs(followThrough)*.27));
+  if(soft)renderer.render(scene,camera,blend,sign);
+  else renderer.render(scene,camera);
+  if(!soft)optics.render(current,camera,elapsed,phase,track,glow,
+    sin(PI*t)**2,lightColor,0,0,rx,ry,0,blend,sign);
   painted=true;
 }
 function observe(on){
@@ -316,7 +277,7 @@ if(proof)observe(true);
 else new IntersectionObserver(entries=>observe(entries.at(-1).isIntersecting),{rootMargin:'145px 0px'}).observe(stage);
 new ResizeObserver(size).observe(zone);
 document.addEventListener('visibilitychange',()=>{last=0;schedule()});
-reduce.addEventListener('change',()=>{period=0;settle=0;vx=vy=0;schedule()});
+reduce.addEventListener('change',()=>{period=0;schedule()});
 window.addEventListener('if:reveal',()=>observe(vis),{once:true});
 window.ifIntro?.prepare('watch',async()=>{
   if(painted||proof)return;

@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { drawDial } from './dials.js';
-import { bracelet } from './bracelet.js';
+import { paintDial } from './dials.js';
+import { assembleBracelet } from './bracelet.js';
 import { handSet } from './hands.js';
 import { indices } from './indices.js';
 import { finishMetal, crystal, enamel } from './finishes.js';
@@ -19,6 +19,9 @@ const black=metal(0x17181a,.27,.62), ivory=ink(0xf3f2df);
 function mapMat(sz,draw,height=sz){
   const cvs=document.createElement('canvas');cvs.width=sz;cvs.height=height;
   draw(cvs.getContext('2d'),sz);
+  return canvasMaterial(cvs);
+}
+function canvasMaterial(cvs){
   const tex=new T.CanvasTexture(cvs);
   tex.colorSpace=T.SRGBColorSpace;
   tex.anisotropy=4;
@@ -245,11 +248,22 @@ function cutFlutes(stations,teeth,profile,rolled=false){
   return g;
 }
 export function timepiece(model){
+  const steps=assemble(model);
+  let step=steps.next();
+  while(!step.done)step=steps.next();
+  return step.value;
+}
+
+// The carousel can pause construction between batches. No partial scene
+// escapes this generator, so abandoning a pending selection is safe.
+export function* assemble(model){
   const compact=typeof matchMedia==='function'&&matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)').matches;
   const printSize=compact?1024:1536;
   const group=new T.Group(),body=new T.Group(),rim=new T.Group(),dial=new T.Group(),needles=new T.Group();
-  const back=new T.Group(),band=bracelet(model,materials);
+  const back=new T.Group();
+  const band=yield* assembleBracelet(model,materials);
   group.add(body,rim,dial,needles,back,band);
+  yield;
   let layer=body;
   const dj=model===2,daytona=model===1;
   const face=dj?.805:daytona?.751:.724;
@@ -285,6 +299,7 @@ export function timepiece(model){
     [.836,.087],[.803,.079],[.79,.052],[.752,.04],[.752,-.196],[.779,-.22]],steel);
   lathe([[.862,.089],[.927,.085],[.956,.086],[.975,.092],[.978,.095],[.975,.099],[.921,.101],[.862,.089]],dark);
   caseFlanks(model,add);
+  yield;
   torus(.852,.007,.088,dark);torus(.811,.006,.079,polish);
   torus(.755,.01,.038,dark);
   torus(.781,.016,-.218,black);torus(.969,.0048,.098,black);
@@ -302,6 +317,7 @@ export function timepiece(model){
   ribs(.753,.781,-.271,-.237,114,polish,.014);
   for(let k=0;k<5;k++)torus(.74,.004,-.215+k*.009,polish);
   layer=rim;
+  yield;
   // Undercut seat, gasket and outside skirt. The insert contacts the
   // shoulder at two lips so there is no exposed geometry in the chamfers.
   const lip=dj?.981:daytona?.997:.989;
@@ -315,6 +331,7 @@ export function timepiece(model){
       [.982,.17,.018,.002],[.974,.178,.009,.003]
     ],120,[[0,0],[.17,.19],[.365,.96],[.635,.96],[.83,.19],[1,0]]),steel);
     torus(.983,.0038,.174,polish);
+    yield;
   }
   if(dj){
     add(cutFlutes([
@@ -340,6 +357,7 @@ export function timepiece(model){
       add(new T.SphereGeometry(.032,16,10),ivory,0,.875,.216).scale.z=.57;
     }
   }
+  yield;
   lathe([[face+.016,.237],[face,.234],[face-.012,.223],[face-.024,.164],[face-.024,.104]],steel);
   torus(face+.015,.008,.235,polish);torus(face-.026,.006,.169,dark);
   // Unwrap the engraving into a narrow strip. The seam runs between
@@ -361,11 +379,17 @@ export function timepiece(model){
   layer=dial;
   lathe([[0,.123],[face-.021,.123],[face-.019,.158],[face-.022,.167],[0,.167]],dark);
   torus(face-.026,.004,.159,polish);
-  const dialPaint=enamel(mapMat(printSize,(ctx,s)=>drawDial(ctx,model,s)),model,false);
+  yield;
+  const dialCanvas=document.createElement('canvas');
+  dialCanvas.width=dialCanvas.height=printSize;
+  yield* paintDial(dialCanvas.getContext('2d'),model,printSize);
+  const dialPaint=enamel(canvasMaterial(dialCanvas),model,false);
   disc(face-.022,.168,dialPaint);
+  yield;
   const marks=indices(model,face-.022,materials);marks.position.z=.168;dial.add(marks);
   const cover=crystal(model,face,dialPaint.map);
   group.add(cover);
+  yield;
   layer=body;
   // Turned stems, screw-down collars and slightly domed pusher ends.
   function winding(y,r,xx,len){
@@ -431,8 +455,10 @@ export function timepiece(model){
     }
     guard.computeVertexNormals();add(guard,polish);
   }
+  yield;
   const {hands,hub}=handSet(model,face,materials);
   needles.add(...hands,hub);
+  yield;
   join(body); join(rim); join(dial); join(back);
   finishMetal(group);
   return {group,hands,body,rim,dial,needles,cover,face,band,back,model};

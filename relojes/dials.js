@@ -1,6 +1,11 @@
 // Watch faces in a 1,000-unit design space. The case, bezel and central
 // hand stack are separate meshes. The printed dial is viewed from +Z.
 export function drawDial(ctx, model, size) {
+  const steps = paintDial(ctx, model, size);
+  while (!steps.next().done) { /* synchronous preview */ }
+}
+
+export function* paintDial(ctx, model, size) {
   const c=ctx, {PI,sin,cos}=Math, turn=2*PI, scale=size/1000;
   const diver=model===0, panda=model===1, blue=model===2;
   const ink=panda?'#15161a':'#f4f5f1';
@@ -81,13 +86,17 @@ export function drawDial(ctx, model, size) {
   const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
   // Hold the irregularity in dial space so tiny ridges never flicker from
   // frame to frame. Only the broad metal sheen moves with the studio.
-  function texture(){
+  function* texture(){
     const img=c.getImageData(0,0,size,size),p=img.data;
     const ray=new Float32Array(8192),semi=size/2;
     if(blue)for(let i=0;i<ray.length;i++){
       ray[i]=(noise()+noise()+noise()-1.5)*18;
     }
+    // Row-major order keeps the random stream identical across chunks.
+    // The sunburst uses atan2 for each pixel, so it gets smaller slices.
+    const rows=blue?96:160;
     for(let y=0;y<size;y++){
+      if(y%rows===0)yield;
       const dy=y-semi+.5,span=Math.sqrt(semi*semi-dy*dy);
       const first=Math.ceil(semi-span),end=Math.floor(semi+span);
       for(let x=first,i=(y*size+first)*4;x<end;x++,i+=4){
@@ -131,7 +140,8 @@ export function drawDial(ctx, model, size) {
     disk(0,0,502,linear(-281,-438,363,421,0,'#0b0f13',.22,'#171b1e',.54,'#040507',.84,'#070a0c',1,'#171a1d'));
     disk(0,0,501,radial(-183,-248,452,0,'rgba(91,104,109,.115)',.72,'rgba(42,58,61,0)',1,'rgba(3,6,8,.13)'));
   }
-  texture();
+  yield* texture();
+  yield;
   // Gentle chapter-ring occlusion with a thin silver inner reflection.
   disk(0,0,502,radial(0,0,500,0,'transparent',.875,'transparent',.936,'rgba(5,10,14,.055)',
     .975,'rgba(0,0,0,.21)',1,'rgba(0,0,0,.62)'));

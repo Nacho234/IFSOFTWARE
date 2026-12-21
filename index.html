@@ -10,7 +10,23 @@
   <script>
   (()=>{
     const html=document.documentElement;
-    if((location.hash&&location.hash!=='#inicio')||html.classList.contains('proof')||performance.getEntriesByType?.('navigation')[0]?.type==='back_forward')return;
+    const navigation=performance.getEntriesByType?.('navigation')[0]?.type;
+    const reload=navigation==='reload'||(!navigation&&performance.navigation?.type===1);
+    // Al recargar volvemos a la portada. Un enlace nuevo sí puede apuntar a una sección.
+    if(reload){
+      const restoration=history.scrollRestoration;
+      if(restoration)history.scrollRestoration='manual';
+      if(location.hash){
+        try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
+      }
+      const top=()=>window.scrollTo({left:0,top:0,behavior:'instant'});
+      top();
+      addEventListener('pageshow',event=>{
+        if(!event.persisted&&html.classList.contains('if-loading'))top();
+        if(restoration)requestAnimationFrame(()=>{history.scrollRestoration=restoration});
+      },{once:true});
+    }
+    if((!reload&&location.hash&&location.hash!=='#inicio')||html.classList.contains('proof')||navigation==='back_forward')return;
     const jobs=new Map();
     const intro=window.ifIntro={
       started:performance.now(),jobs,
@@ -147,9 +163,7 @@
      </div>
      <div class="showcase">
       <div id="ticks" aria-hidden="true"></div>
-      <canvas id="watchStage" tabindex="0" role="img" aria-label="Rolex Submariner Date en 3D" aria-describedby="dragHint watchKeys"></canvas>
-      <span class="sr" id="watchKeys">También podés girar el reloj con las flechas del teclado.</span>
-      <p id="dragHint" class="dim">Arrastrá para girar el reloj</p>
+      <canvas id="watchStage" role="img" aria-label="Rolex Submariner Date en 3D"></canvas>
      </div>
      <div class="deck">
       <div class="collection" role="group" aria-label="Elegir reloj">

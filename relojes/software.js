@@ -297,10 +297,31 @@ export function softRenderer(canvas){
     }
   }
   const viewMatrix=new THREE.Matrix4();
-  function render(scene,camera){
+  // Fusión para navegadores sin WebGL. Sólo se guarda el último cuadro
+  // durante el cambio. Trabajamos con alfa premultiplicado en los bordes.
+  let previous=null;
+  function dissolve(amount,sign){
+    const out=image.data,width=image.width,height=image.height;
+    const size=min(width,height),step=sign*1.54/size;
+    for(let y=0,p=0;y<height;y++){
+      let d=2.04*amount-1.02+.88*(y-height*.5)/size+step*width*.5;
+      for(let x=0;x<width;x++,p+=4,d-=step){
+        if(d>=.235)continue;
+        if(!out[p+3]&&!previous[p+3])continue;
+        const t=max(0,(d+.235)/.47),b=t*t*(3-2*t);
+        const a0=previous[p+3]*(1-b),a1=out[p+3]*b,alpha=a0+a1;
+        out[p+3]=alpha;
+        if(alpha>0)for(let k=p;k<p+3;k++)out[k]=(previous[k]*a0+out[k]*a1)/alpha;
+      }
+    }
+  }
+  function render(scene,camera,blend=1,sign=1){
     const width=canvas.width,height=canvas.height;
     if(!width||!height)return;
+    if(blend===1)previous=null;
+    else if(!previous&&image)previous=image.data.slice();
     if(!image||width!==image.width||height!==image.height){
+      previous=null;
       aa=width*height<=139000?2:1;
       w=width*aa;h=height*aa;
       image=ctx.createImageData(width,height);
@@ -318,6 +339,7 @@ export function softRenderer(canvas){
     scene.traverseVisible(renderMesh);
     if(aa===2)resolve();
     expose();
+    if(previous)dissolve(blend,sign);
     ctx.putImageData(image,0,0);
   }
   return {render};
