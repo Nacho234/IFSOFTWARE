@@ -4305,30 +4305,26 @@ void main() {
         float open=1.-max(mirror.x,mirror.y);
         vec3 paint=vec3(.88,.009,.004)*mirror.x+vec3(1.,.24,.034)*mirror.y;
         float side=smoothstep(-1.3,1.5,W.x);
-        // Transmission through cola. Thin films transmit a warm backlight.
-        // A longer path through a folded crest leaves a dark caramel core.
-        // The first-surface reflections below never pass through the drink.
-        float pathLength=distanceToExit;
-        #ifdef BEADS
-          pathLength*=.38+.62*nv;
-        #else
-          pathLength*=1.12+.26*ripple.x-.14*micro.z;
-        #endif
-        vec3 transmission=exp(-vec3(11.5,42.,87.)*pathLength);
+        vec3 cold=vec3(.49,.74,1.),warm=vec3(1.,.62,.47);
+        vec3 tint=mix(cold,warm,side);
+        // The rear strip is visible through drops as well as in reflection.
+        // Work in approximately linear light, with the display-referred
+        // background and highlights converted only at the two boundaries.
         float lamp=ray.x+.17*ray.y+.09*W.x;
         float lit=mix(band(lamp+.59,.052),band(lamp-.56,.047),side);
         float pool=band(ray.y-.48,.075)*band(ray.x,.51);
-        float bounce=band(ray.x-.28*ray.y,.68)*band(ray.y+.09,.5);
-        vec3 trans=mix(behind*behind,through*through,.8);
-        trans+=vec3(1.,.57,.28)*(.55*lit+.7*pool+.12*bounce+.029)*(.48+.52*key);
+        vec3 trans=mix(behind*behind,through*through,.8)*exp(-distanceToExit*vec3(1.52,.7,.35));
+        trans+=tint*(lit*.19+.27*pool)*(.46+.54*key);
+        trans+=vec3(.001,.002,.003)*(.61+.45*key);
         #ifdef SHEET
+          // Some of the low strip reaches the lens through the curved back
+          // surface, even where the plate behind the water is almost black.
           float lip=smoothstep(-.26,1.17,W.z)*smoothstep(-.37,1.46,-W.y);
           float under=band(ray.y+.23-.24*ray.x,.22);
           float air=smoothstep(.56,1.38,micro.x*.49+ripple.z*.31+ripple.y*.6);
-          trans+=vec3(1.,.47,.16)*(.16*under+.34*air)*(.32+.68*lip)*(.48+.52*key);
+          vec3 returnLight=mix(vec3(.47,.76,1.),vec3(1.,.66,.4),side);
+          trans+=returnLight*(.028*under+.078*air)*(.12+.88*lip)*(.4+.6*key);
         #endif
-        trans*=transmission;
-        trans+=vec3(.034,.0046,.00085)*(1.-transmission.r)*(.32+.68*key);
         float card=r.x+.12*r.y+.13*W.x;
         float pin=band(1.-dot(r,keyDir),.026);
         float left=band(card+.84,.11)*smoothstep(-.48,.24,-r.z);
@@ -4336,23 +4332,23 @@ void main() {
         float top=band(r.y-.84,.11)*band(r.x,.64);
         float bottom=band(r.y+.69+.14*r.x,.044);
         float rim=band(abs(r.x+.07*r.z+.14*r.y)-.84,.035);
-        vec3 light=vec3(1.,.91,.8)*(26.*pin+1.85*top)*key;
-        light+=open*(vec3(1.,.61,.36)*(1.55*left+1.2*bottom)+vec3(1.,.49,.18)*4.*right);
-        light+=vec3(1.,.83,.64)*(.12+.88*open)*6.2*rim;
-        light+=paint*.96+vec3(.018,.008,.004);
-        vec3 cola=sqrt(trans*(1.-fres)+light*fres);
+        vec3 light=vec3(1.,.94,.84)*(37.*pin+3.5*top)*key;
+        light+=open*(cold*(3.2*left+3.1*bottom)+warm*6.*right);
+        light+=vec3(.9,.97,1.)*(.12+.88*open)*9.5*rim;
+        light+=paint*1.41+vec3(.009,.017,.026);
+        vec3 water=sqrt(trans*(1.-fres)+light*fres);
         // Roll off the reflected panels before the display clips to white.
-        vec3 peak=max(cola-.79,0.);
-        cola-=peak*peak/(peak+.25);
+        vec3 peak=max(water-.79,0.);
+        water-=peak*peak/(peak+.25);
         #ifdef BEADS
           // The nearest droplets spread their bright edges out of focus.
           // Blend into the actual sheet underneath instead of cutting holes.
           float defocus=smoothstep(1.19,2.53,W.z);
           float footprint=.54+.46*smoothstep(0.,.056,thickness);
           float coverage=silhouette*footprint*mix(1.,.63*smoothstep(.04,.48,nv),defocus);
-          gl_FragColor=vec4(cola,coverage*rise);
+          gl_FragColor=vec4(water,coverage*rise);
         #else
-          gl_FragColor=vec4(mix(behind,cola,rise),1.);
+          gl_FragColor=vec4(mix(behind,water,rise),1.);
         #endif
       }`});return{sheet:o("SHEET"),bead:o("BEADS"),link(){for(let a of i.children)a.onBeforeRender=r},begin(){s=!1}}}function Hf(i,e,t,n){let s=[],r=[];for(let h=0;h<i.length*2;h++){let{pt:u,d:f}=i[h%i.length],d=e()<.073,g=d?.53:.24;s.push(u.x+(e()-.5)*g,u.y+(e()-.5)*g,d?2.45+e()*1.4:u.z-1.92*e()),r.push(f.x*.44+(e()-.5)*1.1,f.y*.65+e()*1.6,e(),e())}let o=n.getAttribute("position");for(let h=0;h<3600;h++){let u=Math.floor(e()*o.count);s.push(o.getX(u),o.getY(u),o.getZ(u)),r.push(0,0,-e(),e())}let a=new vt;a.setAttribute("position",new xt(s,3)),a.setAttribute("motion",new xt(r,4));let c=new mt({uniforms:t,transparent:!0,depthWrite:!1,blending:Mi,vertexShader:`
       uniform float phase,clock;
@@ -4388,11 +4384,12 @@ void main() {
         }
         float size=radius*projectionMatrix[1][1]/(-pos.z*pixelSize.y);
         gl_PointSize=max(1.,size);
-        vec3 color=mix(vec3(.76,.36,.13),vec3(1.,.57,.21),smoothstep(-1.5,2.,p.x));
+        vec3 cool=vec3(.64,.83,1.),warm=vec3(1.,.42,.19);
+        vec3 color=mix(cool,warm,smoothstep(-1.5,2.,p.x));
         float a=(.15+.79*motion.z)*min(1.,size*size)/(1.+6.*blur);
         if(foam)a=(.18-.64*motion.z)*min(1.,size*size);
         if(launch<1.)a*=smoothstep(.035,.51,launch);
-        tint=vec4(mix(color,vec3(1.,.91,.7),motion.w*.39),a);
+        tint=vec4(mix(color,vec3(1.),motion.w*.56),a);
       }`,fragmentShader:`
       uniform float rise;
       varying vec4 tint;
@@ -4633,7 +4630,7 @@ void main() {
       vec3 point=(toCan*vec4(cameraPosition-vViewPosition,1.)).xyz;
       vec2 mapUV=vec2(atan(point.x,point.z),point.y)*.25+.5;
       vec2 flux=texture2D(splashLight,mapUV).rg;
-        vec3 focus=flux.x*vec3(.7,.25,.06)+flux.y*vec3(.86,.36,.09);
+      vec3 focus=flux.x*vec3(.57,.77,1.)+flux.y*vec3(1.,.5,.21);
       outgoingLight+=focus*(diffuseColor.rgb*.19+.036)*(1.-.72*ink);
       // Soft occlusion and warm spill from the moving segment. Evaluate
       // in wedge coordinates so its shadow tracks the actual cut surfaces.

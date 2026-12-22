@@ -37,7 +37,7 @@ Para reconstruir la salpicadura ejecutá `node src/bake-splash.mjs media/splash.
 
 En `src/main.js`, `advanceDrink` reproduce la toma en 4,8 segundos con un solo gesto. La caída acelera hasta poco después del impacto y frena suavemente en la posición 0,5 del recorrido original. En `src/brio.js`, `contact` y `open` marcan la apertura de la salpicadura. El gajo sube en arco y `hold` estabiliza la orientación de los productos sin detener las gotas ni los reflejos.
 
-En `src/water.js`, `fromRim` abre la onda desde la base de la lata y desfasa los chorros laterales. La absorción de luz según el espesor de la bebida produce tonos marrones en los pliegues y ámbar en los bordes finos. Los reflejos de la superficie y la condensación de la lata conservan el color de las luces.
+En `src/water.js`, `fromRim` abre la onda desde la base de la lata y desfasa los chorros laterales. El agua transparente refracta la imagen de la lata y el gajo. Las gotas y los pliegues reflejan la luz fría de la izquierda y el contraluz cálido de la derecha.
 
 La salpicadura proyecta destellos sobre el cilindro de la lata. La función `caustics` acumula la luz refractada de una muestra de la malla en una textura de 256 × 256 píxeles. Este paso se omite si el agua todavía no está en escena. La superficie, la espuma y los destellos comparten la deformación `deformWater`. Las gotas en vuelo se resuelven por píxel sobre dos triángulos por gota. Tanto la refracción como las sombras de los objetos dentro del agua son aproximaciones en tiempo real.
 

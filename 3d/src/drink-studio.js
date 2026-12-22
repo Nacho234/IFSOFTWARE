@@ -228,7 +228,7 @@ function varnish(material,uniforms){
       vec3 point=(toCan*vec4(cameraPosition-vViewPosition,1.)).xyz;
       vec2 mapUV=vec2(atan(point.x,point.z),point.y)*.25+.5;
       vec2 flux=texture2D(splashLight,mapUV).rg;
-        vec3 focus=flux.x*vec3(.7,.25,.06)+flux.y*vec3(.86,.36,.09);
+      vec3 focus=flux.x*vec3(.57,.77,1.)+flux.y*vec3(1.,.5,.21);
       outgoingLight+=focus*(diffuseColor.rgb*.19+.036)*(1.-.72*ink);
       // Soft occlusion and warm spill from the moving segment. Evaluate
       // in wedge coordinates so its shadow tracks the actual cut surfaces.
