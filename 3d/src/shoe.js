@@ -83,57 +83,120 @@ export async function createShoe(environment) {
     if(mesh.material.name==='thread')for(const tint of palette)tint.multiplyScalar(1.04);
     if(mesh.material.name==='outsole')palette[0].multiplyScalar(1.85);
     mesh.material.color.copy(palette[0]);
-    colors.push({material:mesh.material,palette,from:palette[0].clone()});
+    colors.push({material:mesh.material,palette});
   });
   const matrix=new T.Matrix4(), sample=new T.Vector3();
-  let tone=0,phase=1,twist=1,fit=1;
+  let tone=0,next=0,requested=0,direction=1,requestedDirection=1,phase=1,fit=1;
+
+  // Measure the projected silhouette before shifting the lens. The distance
+  // between shoes then follows the actual width of a side, toe or heel view.
+  let left,right,vertical;
+  function measure(){
+    asset.updateWorldMatrix(true,false);
+    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(asset.matrixWorld);
+    left=right=vertical=0;
+    for(const point of outline){
+      sample.copy(point).applyMatrix4(matrix);
+      left=Math.max(left,-sample.x);
+      right=Math.max(right,sample.x);
+      vertical=Math.max(vertical,Math.abs(sample.y));
+    }
+  }
+  function drawShoe(renderer,index,travel,exposure,leaving=false){
+    if(travel){
+      // Bank into the turn and drift back in depth, keeping the center pose
+      // and the user's current angle intact as the new color settles.
+      const distance=Math.abs(travel);
+      const bank=Math.sin(distance*pi*.5);
+      pivot.rotation.x+=.075*travel;
+      pivot.rotation.z-=.145*travel;
+      pivot.position.y+=.17*travel;
+      pivot.position.z-=.83*bank;
+      orbit.rotation.y-=.32*travel;
+      camera.updateProjectionMatrix();
+      measure();
+      const edge=travel>0?left:right;
+      const shift=(2*edge+.045)*distance+(1.24-edge)*distance**5;
+      if(shift>1.045+edge)return false;
+      // Off-axis projection keeps the leather and proportions intact at the
+      // edges of the viewport, including on very wide and portrait screens.
+      camera.projectionMatrix.elements[8]=-Math.sign(travel)*shift;
+    }
+    // Fall out of the key light at the wings. A brief highlight rolls over
+    // the arriving upper before its normal studio exposure takes over.
+    const amount=Math.abs(travel);
+    const light=leaving?1-.66*amount**1.5:1-.46*amount**2+.13*Math.sin(pi*amount);
+    renderer.toneMappingExposure=exposure*light;
+    for(const {material,palette} of colors)material.color.copy(palette[index]);
+    const refresh=!shadow.map||shadow.needsUpdate;
+    if(refresh)shadow.needsUpdate=true;
+    else shadow.matrix.multiplyMatrices(lightMatrix,localInverse.copy(orbit.matrixWorld).invert());
+    renderer.render(scene,camera);
+    if(refresh)lightMatrix.multiplyMatrices(shadow.matrix,orbit.matrixWorld);
+    return true;
+  }
   return {
     scene,
     restore(){shadow.needsUpdate=true},
-    setColor(index,direction) {
-      for(const item of colors)item.from.copy(item.material.color);
-      tone=index;phase=0;twist=direction;
+    setColor(index,step=1,instant=false){
+      requested=index;
+      requestedDirection=step;
+      if(instant){tone=next=requested;phase=1}
     },
-    render(renderer,aspect,dt,sec,x,y,yaw,tilt,scroll,reduced){
-      phase=reduced?1:Math.min(1,phase+dt/.94);
-      const weight=phase**2*(3-2*phase), kick=Math.sin(weight*pi);
-      for (const {material,palette,from} of colors) material.color.lerpColors(from,palette[tone],weight);
+    render(renderer,aspect,dt,sec,x,y,yaw,tilt,scroll,reduced,frameWidth=1){
+      // Keep just the last request during a crossing. Never recolor a visible
+      // shoe, even when the user taps all three swatches in quick succession.
+      if(reduced){tone=next=requested;phase=1}
+      if(phase===1&&tone!==requested){
+        next=requested;direction=requestedDirection;phase=0;
+      }
+      if(phase<1){
+        phase=Math.min(1,phase+dt/(next===requested?1.24:.82));
+        if(phase===1)tone=next;
+      }
+      const p=phase*phase*(3-2*phase+2*(1-phase)**2);
       const idle=reduced?0:Math.sin(sec*.75);
       const base=.52+.072*idle;
-      pivot.rotation.set(.29-y*.09+tilt,0,base*.035+.228+x*.02+.02*idle+kick*.05-.21*scroll,'ZXY');
-      orbit.rotation.y=pi+base+yaw+x*.21+twist*.57*kick+.82*scroll;
-      pivot.position.set(-.025+.039*x, .084+.036*idle-.014*y-.015*kick+.16*scroll,0);
+      function center(){
+        pivot.rotation.set(.29-y*.09+tilt,0,base*.035+.228+x*.02+.02*idle-.21*scroll,'ZXY');
+        orbit.rotation.y=pi+base+yaw+x*.21+.82*scroll;
+        pivot.position.set(-.025+.039*x,.084+.036*idle-.014*y+.16*scroll,0);
+      }
+      center();
       camera.aspect=aspect;
-      camera.position.z=4.52*(1+.1*kick+.055*scroll);
-      camera.zoom=Math.min(1,aspect/1.18);
+      camera.position.z=4.52*(1+.055*scroll);
+      camera.zoom=Math.min(1,aspect*frameWidth/1.18);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      asset.updateWorldMatrix(true,false);
-      matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(asset.matrixWorld);
-      let needed=1;
-      for(const point of outline){
-        sample.copy(point).applyMatrix4(matrix);
-        needed=Math.max(needed,Math.abs(sample.x)/.95,Math.abs(sample.y)/.95);
-      }
+      measure();
+      const needed=Math.max(1,Math.max(left,right)/(.95*frameWidth),vertical/.95);
       fit=reduced?needed:Math.max(needed,fit+(needed-fit)*(1-Math.exp(-6*dt)));
       camera.zoom/=fit;
       camera.updateProjectionMatrix();
-      scene.environmentRotation.set(.1*y, .27*Math.sin(sec*.55)+x*.22+.42*kick, -.085*x);
+      scene.environmentRotation.set(.1*y,.27*Math.sin(sec*.55)+x*.22+.34*direction*Math.sin(p*pi),-.085*x);
       key.intensity=1.64+.095*Math.sin(sec*.46);
       bounce.position.x=-.8+.76*Math.sin(sec*.51);
       toe.position.y=.55+Math.sin(sec*.58)*1.15;
       strip.position.x=2.1*Math.cos(sec*.68)+x;
-      const refresh=!shadow.map||shadow.needsUpdate;
-      if(refresh)shadow.needsUpdate=true;
-      else shadow.matrix.multiplyMatrices(lightMatrix,localInverse.copy(orbit.matrixWorld).invert());
       const settings=renderer.shadowMap;
-      const enabled=settings.enabled,previous=settings.type;
+      const enabled=settings.enabled,previous=settings.type,clear=renderer.autoClear;
+      const exposure=renderer.toneMappingExposure;
       settings.enabled=true;
       settings.type=T.PCFSoftShadowMap;
       try{
-        renderer.render(scene,camera);
-        if(refresh)lightMatrix.multiplyMatrices(shadow.matrix,orbit.matrixWorld);
-      } finally {
+        // Render the same mesh twice only while both variants are in flight.
+        // Geometry, textures, material shaders and the shadow atlas stay shared.
+        if(phase<1){
+          if(drawShoe(renderer,tone,direction*p,exposure,true)){
+            renderer.autoClear=false;
+            renderer.clearDepth();
+          }
+          center();
+        }
+        drawShoe(renderer,next,direction*(p-1),exposure);
+      }finally{
+        renderer.toneMappingExposure=exposure;
+        renderer.autoClear=clear;
         settings.enabled=enabled;
         settings.type=previous;
       }

@@ -441,8 +441,9 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 #menu{display:none}
 #menu[open]{display:flex;flex-direction:column}
 #menu .top{height:clamp(70px,11dvh,115px);flex:none}
+#menu .top:focus{outline:none}
 #menu .brand svg{aspect-ratio:56/42}
-#menu .brand{min-height:44px}
+#menu .brand{min-height:44px;-webkit-tap-highlight-color:transparent}
 #menu .brand:focus-visible{outline:1px solid #08080870;outline-offset:3px}
 #menu nav{margin:auto;flex:none}
 #menu nav a{font-size:min(7vw,10dvh);line-height:1.05;letter-spacing:-.064em;min-height:max(52px,16dvh)}

@@ -30,17 +30,43 @@ for (const dialog of all('dialog')) {
 $('[aria-controls=perfume]').onclick=()=>$('#perfume').showModal();
 
 createTrails(word.querySelector('.streaks'));
+// Keep the same entrance on devices without WebGL. Wait for the new image
+// before moving the old one out, and discard stale loads after another tap.
+function changePoster(src,direction){
+  const poster=shoe.querySelector('.poster');
+  if(scenes.shoe||!shoe.closest('[data-fallback]')||reduced.matches||!poster.animate){
+    poster.src=src;
+    return;
+  }
+  const incoming=poster.cloneNode();
+  shoe.querySelector('.arriving')?.remove();
+  incoming.className='arriving';
+  incoming.onload=()=>{
+    if(!incoming.isConnected)return;
+    shoe.querySelector('.departing')?.remove();
+    poster.getAnimations().forEach(a=>a.cancel());
+    poster.className='departing';
+    incoming.className='poster';
+    const center={translate:'0 0',scale:'1',rotate:'0deg'};
+    const wing=dir=>({translate:(dir*106)+'vw 0',scale:'.84',rotate:(dir*8)+'deg'});
+    const timing={duration:1120,easing:'cubic-bezier(.46,.04,.17,1)'};
+    poster.animate([center,wing(direction)],timing).onfinish=()=>poster.remove();
+    incoming.animate([wing(-direction),center],timing);
+  };
+  incoming.src=src;
+  shoe.append(incoming);
+}
 function setColor(n,direction=1){
   color=(n+palette.length)%palette.length;
   const label=palette[color].dataset.color;
   pressed(palette,color);
   $('#colorLive').textContent='Nike Dunk · '+label;
   shoe.setAttribute('aria-label','Nike Dunk en tres dimensiones · '+label);
-  shoe.querySelector('.poster').src=window.ifPosters?.[color]??('media/'+(color===0?'panda':label.toLowerCase())+'.webp');
+  changePoster(window.ifPosters?.[color]??('media/'+(color===0?'panda':label.toLowerCase())+'.webp'),direction);
   scenes.shoe?.setColor(color,direction);
   wake();
 }
-palette.forEach((b,i)=>b.onclick=()=>{if(i!==color)setColor(i,Math.sign(i-color))});
+palette.forEach((b,i)=>b.onclick=()=>{if(i!==color)setColor(i)});
 for(const b of all('[data-step]'))b.onclick=()=>setColor(color+Number(b.dataset.step),Number(b.dataset.step));
 function dialState(){
   dial.value=Math.round(wrap(angle)*180/Math.PI);
@@ -173,7 +199,7 @@ async function load(el){
   try{
     if(key==='shoe'){
       scenes.shoe=await createShoe(env);
-      if(color!==0)scenes.shoe.setColor(color,1);
+      if(color!==0)scenes.shoe.setColor(color,1,true);
     }else if(key==='audio'){
       // Let the first frame land before generating the materials below the fold.
       if(!scroll&&shoe.getBoundingClientRect().top>=0){
@@ -191,7 +217,9 @@ async function load(el){
 // the next section takes over, including when the page is scrolled backwards.
 function renderProduct(el,dt,t){
   const key=el.dataset.stage;
-  const w=el.clientWidth,h=el.clientHeight;
+  // The shoe's hit area stays the same, but both slide exits reach the screen edge.
+  const stageWidth=el.clientWidth,h=el.clientHeight;
+  const w=key==='shoe'?Math.max(stageWidth,innerWidth):stageWidth;
   if(!w||!h)return;
   const dpr=Math.min(devicePixelRatio,1.9,Math.sqrt(2140000/(w*h)))*quality;
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
@@ -201,7 +229,7 @@ function renderProduct(el,dt,t){
   if(key==='shoe'){
     word.style.translate=reduced.matches?'none':(-x*.72).toFixed(2)+'vw '+(scroll*8-y*.67).toFixed(2)+'vh';
     word.style.rotate=reduced.matches?'none':'y '+(x*3.2).toFixed(2)+'deg';
-    scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches);
+    scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches,stageWidth/w);
   }
   if(key==='audio')scenes.audio.render(renderer,w/h,split,finish,t,x,y,zoom);
   if(key==='brio')scenes.brio.render(renderer,w/h,story,t,x,y);
