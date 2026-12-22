@@ -147,7 +147,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 /* Brío */
 #brio{height:275svh}
 .pin{position:sticky;top:0;display:grid;grid-template-columns:60% 40%;height:100svh;min-height:425px;align-items:center;overflow:hidden;background:black}
-.pin .stage{position:absolute;inset:0 39% 0 0;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.pin .stage{position:absolute;inset:var(--if-bar,0px) 39% 0 0;mask-image:linear-gradient(90deg,#000 92%,transparent)}
 .brioInfo{grid-column:2;padding-left:0}
 .lab .brioInfo h2{font-size:min(8.15vw,14vh);margin:.43em 0 .77em}
 .lab .brioInfo em{font-size:1.19em}
@@ -194,7 +194,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .lab .turn{bottom:max(66px,8svh);width:56vw;font-size:9px;gap:0}
  .turn input{height:32px}
  .arrows button{width:44px}
- .audioScene{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;min-height:550px;height:min(100svh,152vw + 150px);background:radial-gradient(ellipse at 42% 30%,#242424 0%,#030303 57%)}
+ .audioScene{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;min-height:min(550px,100svh - var(--if-bar,0px));height:min(100svh - var(--if-bar,0px),152vw + 150px);background:radial-gradient(ellipse at 42% 30%,#242424 0%,#030303 57%)}
  .audioInfo{display:grid;grid-template-columns:60% 40%;padding:1vh var(--pad) max(4svh,env(safe-area-inset-bottom));align-items:center}
  .lab .audioInfo h2{font-size:10.3vw;margin-top:.42em}
  .audioInfo .tag{grid-column:1/-1}
@@ -213,7 +213,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .grid.list img{left:66%;width:32%}
  .grid.list>:nth-child(4) img{left:82%}
  .grid.list .bottleArt,.grid.list>:nth-child(2):is(:hover,:focus-visible) .bottleArt{left:82%}
- .pin{display:flex;align-items:stretch;flex-direction:column;justify-content:flex-end;min-height:480px}
+ .pin{display:flex;align-items:stretch;flex-direction:column;justify-content:flex-end;min-height:480px;padding-top:var(--if-bar,0px)}
  .pin .stage{position:relative;flex:1;inset:auto;mask-image:linear-gradient(black 92%,transparent)}
  .brioInfo{display:grid;grid-template-columns:59% 41%;align-items:center;padding:0 var(--pad) clamp(66px,10svh,92px)}
  .brioInfo .tag{grid-column:1/-1}

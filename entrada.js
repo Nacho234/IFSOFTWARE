@@ -31,13 +31,15 @@
     if(!active())return;
     cancelAnimationFrame(frame);
     if(reduce.matches||window.scrollY>20||!mark.animate){intro.finish();return}
-    const target=document.querySelector('#inicio .brand svg');
+    const target=document.querySelector('main > header.top .brand svg');
+    if(!target){intro.finish();return}
+    page.classList.add('if-leaving');
+    intro.release();
+    // Medir con la barra y el scroll en su posición definitiva.
     const box=mark.getBoundingClientRect(),dest=target.getBoundingClientRect();
     const dx=dest.left+dest.width/2-box.left-box.width/2;
     const dy=dest.top+dest.height/2-box.top-box.height/2;
     const scale=dest.width/box.width;
-    page.classList.add('if-leaving');
-    intro.release();
     // El monograma de carga se convierte en el de la cabecera.
     const cleanup=setTimeout(intro.finish,1280);
     const travel=mark.animate([

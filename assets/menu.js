@@ -2,6 +2,13 @@
 (() => {
   'use strict';
   const trigger = document.getElementById('openMenu');
+  const bar = trigger.closest('header.top');
+  if (bar) {
+    const updateBar = () => bar.classList.toggle('if-scrolled', window.scrollY > 12);
+    window.addEventListener('scroll', updateBar, {passive:true});
+    window.addEventListener('pageshow', updateBar);
+    updateBar();
+  }
   const root = new URL('../', document.currentScript.src);
   const url = path => new URL(path, root).href;
   const home = document.getElementById('inicio') ? '' : url('index.html');
