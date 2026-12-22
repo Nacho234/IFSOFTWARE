@@ -3,7 +3,7 @@
 La portada abre la subpágina desde «Explorar en 3D». Para probarla desde el proyecto, serví la raíz de motion por HTTP y entrá en /3d/. Los navegadores suelen bloquear la lectura del modelo desde file://. Para abrirla con doble clic usá la versión independiente IFSOFTWARE-Estudio-3D.html.
 
 - Nike Dunk usa el GLB provisto por el estudio. El arrastre horizontal gira el calzado y el gesto vertical permite seguir bajando en el teléfono. Los colores Negro, Rojo y Verde se leen de KHR_materials_variants.
-- JBL Tune 720BT. El auricular aparece completo y levita suavemente. Elegí Negro o Azul. Recorre tres ángulos una sola vez, con siete segundos en cada posición y tres por giro. Vuelve al ángulo inicial y sigue levitando. Tocá «Detalle» para acercar la cámara y volvé a tocarlo para alejarla.
+- JBL Tune 720BT. El auricular aparece completo y levita suavemente. Elegí Negro o Azul. Recorre tres ángulos una sola vez, con siete segundos en cada posición y tres por giro. Vuelve al ángulo inicial y sigue levitando. Las ondas pasan de ámbar a azul según el color elegido.
 - Colección 3D tiene cuadrícula y lista. Calzado, Bebidas y Audio llevan a sus escenas. Perfumería amplía una imagen de la propuesta visual.
 - En plena caída usa el avance por la sección para controlar la lata y las trayectorias de la fruta y del agua. Los botones permiten volver a cualquier capítulo.
 

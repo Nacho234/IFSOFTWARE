@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { prepareJBL } from './jbl-materials.js';
+import { createSoundWaves } from './sound-waves.js';
 
 const finishUniforms = `
   uniform float tintPhase;
@@ -89,9 +90,9 @@ const neutralGrade = `
 
 // Black and Blue, matched to the Tune 720BT product photos in neutral light.
 const palettes={
-  shell: [[0x2f3032,.52,.02],[0x495671,.54,.02]],
+  shell: [[0x2f3032,.53,.02],[0x495671,.55,.02]],
   plate: [[0x29292b,.405,.06],[0x424f67,.44,.05]],
-  leather: [[0x202022,.475,0],[0x303c54,.52,0]],
+  leather: [[0x202022,.455,0],[0x303c54,.49,0]],
   seam: [[0x1d1c1f,.68,0],[0x2b3954,.67,0]],
   logo: [[0x818287,.305,.74],[0x8292b0,.315,.70]],
   fabric: [[0x1c1d20,.84,0],[0x273856,.83,0]],
@@ -170,7 +171,7 @@ function productFrame(model,camera){
   camera.position.z=.52;
   const aperture=2*Math.tan(camera.fov*Math.PI/360);
   let scale=0,cx=0,cy=0,lastAspect=0;
-  return (root,aspect,dt,detail,reset)=>{
+  return (root,aspect,dt,reset)=>{
     let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity;
     for(const p of points){
       v.copy(p).applyQuaternion(root.quaternion);
@@ -187,9 +188,8 @@ function productFrame(model,camera){
     scale=Math.min(scale,fit*1.065);
     cx+=((left+right)*.5-cx)*alpha;
     cy+=((bottom+top)*.5-cy)*alpha;
-    const size=scale*(1+.32*detail);
-    camera.zoom=size*aperture;
-    camera.setViewOffset(aspect,1,cx*size,-cy*size+.122*detail,aspect,1);
+    camera.zoom=scale*aperture;
+    camera.setViewOffset(aspect,1,cx*scale,-cy*scale,aspect,1);
   };
 }
 
@@ -210,18 +210,22 @@ export async function createHeadphones(env,renderer){
   setup(model,tintPhase);
   const scene=new T.Scene();
   scene.environment=env;
-  scene.environmentIntensity=.62;
+  scene.environmentIntensity=.49;
   const camera=new T.PerspectiveCamera(25,1,.01,4);
   const root=new T.Group();
   model.position.y=-.052;
   root.add(model);
   const frame=productFrame(model,camera);
-  const key=new T.DirectionalLight(0xfff3e4,1.52);
-  const kicker=new T.DirectionalLight(0xe8f1ff,2.18);
+  const waves=createSoundWaves(scene);
+  const key=new T.DirectionalLight(0xfff3e4,1.68);
+  const kicker=new T.DirectionalLight(0xe8f1ff,2.85);
+  const edge=new T.DirectionalLight(0xffb989,1.18);
+  const amber=new T.Color(0xffb989),ice=new T.Color(0x80bfff);
   const fill=new T.HemisphereLight(0xf8f8ff,0x705a49,.22);
   key.position.set(-4,6,3);
-  kicker.position.set(2,3,-3);
-  scene.add(root,key,kicker,fill);
+  kicker.position.set(2.8,2,-3.5);
+  edge.position.set(-3,-1.7,-3.6);
+  scene.add(root,key,kicker,fill,edge);
   await renderer.compileAsync?.(scene,camera);
   // One pass from the opening three-quarter view back to that same angle.
   const angles=new T.Euler(0,0,0,'ZXY');
@@ -237,7 +241,7 @@ export async function createHeadphones(env,renderer){
   let tour=0,hover=0,reset=true;
   return {
     scene,
-    render(renderer,aspect,finish,inView,detail,dt,fixed){
+    render(renderer,aspect,finish,inView,dt,fixed){
       const step=dt/1.95;
       tintPhase.value=fixed||reset?finish:
         tintPhase.value+T.MathUtils.clamp(finish-tintPhase.value,-step,step);
@@ -258,16 +262,19 @@ export async function createHeadphones(env,renderer){
       // keeps the motion continuous through holds and finish changes.
       if(!fixed)hover+=dt;
       const phase=hover*Math.PI/3;
-      const amount=fixed?0:1-.35*detail;
+      const amount=fixed?0:1;
       root.position.set(.00058*Math.sin(.6*phase)*amount,.00245*Math.sin(phase)*amount,0);
       sway.setFromEuler(angles.set(.012*Math.sin(.8*phase+.4)*amount,
         .019*Math.sin(.6*phase+.8)*amount,.012*Math.sin(phase-.44)*amount));
       root.quaternion.premultiply(sway);
-      frame(root,aspect,dt,detail,reset||fixed);
+      frame(root,aspect,dt,reset||fixed);
       reset=false;
       const arc=root.rotation.y-.86;
       scene.environmentRotation.set(.26,1.27+.28*Math.sin(arc)+.27*wash,-.25);
-      scene.environmentIntensity=.62+.07*wash;
+      scene.environmentIntensity=.49+.05*wash;
+      edge.color.lerpColors(amber,ice,tint);
+      edge.intensity=1.18+.38*wash+.13*Math.sin(hover*1.3);
+      waves(camera,root,model.position,hover,tint,renderer.domElement.height);
       renderer.render(scene,camera);
     }
   };

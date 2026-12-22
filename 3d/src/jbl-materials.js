@@ -18,7 +18,7 @@ const finishes = {
 
 const fingerprints = { negro:.018, tapa:.025, logo:.026 };
 const reflectance = { tapa:.8, blanco:.6, tela:.66 };
-const specular = { negro:.78, tapa:.83, interno:.70, cuero:.86, tela:.38, letra:.45 };
+const specular = { negro:.78, tapa:.83, interno:.70, cuero:.74, tela:.38, letra:.45 };
 const grainDepth = { cuero:1.45, tela:.50, letra:.27, negro:.26, tapa:.20, interno:.22 };
 
 // The covering gathers where it wraps around the cushion. Bake a small
@@ -154,7 +154,7 @@ const reliefLayer = `
   diffuseColor.rgb *= clamp(1. - grainHeight * jblFinish.y,.58,1.24);
   #ifdef JBL_MOULD
     // Both coordinates and weights are local to the unposed part. The
-    // mould pattern repeats over 74 mm, even during zoom or rotation.
+    // mould pattern repeats over 74 mm, even during rotation.
     vec3 mouldUV=jblPosition*(1000./74.);
     vec3 sampleGrain=vec3(texture2D(jblMould,mouldUV.yz,.45).r,
                           texture2D(jblMould,mouldUV.xz+vec2(.37,.67),.45).r,

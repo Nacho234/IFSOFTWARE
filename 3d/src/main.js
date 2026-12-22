@@ -11,14 +11,14 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pressed=(buttons,i)=>buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
 const stages=all('[data-stage]');
 const shoe=stages[0], audio=$('[data-stage="audio"]'), palette=all('.palette button'), dial=$('.turn input');
-const finishes=all('.finishes button'),detailButton=$('#audioDetail');
+const finishes=all('.finishes button');
 const brio=$('#brio'), chapters=all('.chapters button'), pin=$('.pin');
 const scenes={}, loaded=new Set(), ratios=new Map();
 const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
 let color=0,grab=null,angle=0,yaw=0,velocity=0,incline=0,tilt=0;
 let material=0;
-let chapter=0,story=0,storyTarget=0,scroll=0,detail=false,zoom=0;
+let chapter=0,story=0,storyTarget=0,scroll=0;
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
 
 // El visor vuelve a dibujar al cerrar el menú global o la imagen del perfume.
@@ -100,11 +100,6 @@ window.addEventListener('pointermove',e=>{
 });
 document.documentElement.addEventListener('pointerleave',()=>{mouse.tx=mouse.ty=0});
 
-detailButton.onclick=()=>{
-  detail=!detail;
-  detailButton.setAttribute('aria-pressed',String(detail));
-  wake();
-};
 finishes.forEach((b,i)=>b.onclick=()=>{
   pressed(finishes,i);material=i;
   $('#finishName').textContent=b.getAttribute('aria-label');
@@ -217,7 +212,7 @@ function renderProduct(el,dt,t){
     word.style.rotate=reduced.matches?'none':'y '+(x*3.2).toFixed(2)+'deg';
     scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches,stageWidth/w);
   }
-  if(key==='audio')scenes.audio.render(renderer,w/h,material,ratios.get(audio)>=.5,zoom,dt,reduced.matches);
+  if(key==='audio')scenes.audio.render(renderer,w/h,material,ratios.get(audio)>=.5,dt,reduced.matches);
   if(key==='brio')scenes.brio.render(renderer,w/h,story,t,x,y);
 }
 function switchTo(next,t){
@@ -269,7 +264,6 @@ function draw(now){
   if(!grab)incline=follow(incline,0,2.4);
   tilt=follow(tilt,incline,17);
   mouse.x=follow(mouse.x,mouse.tx,5);mouse.y=follow(mouse.y,mouse.ty,5);
-  zoom=follow(zoom,detail?1:0,6);
   story=follow(story,storyTarget,12);
   try{
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
@@ -306,10 +300,6 @@ function init(){
       ratios.set(item.target,item.intersectionRatio);
       if(item.target===audio&&item.intersectionRatio>0)load(audio);
       if(!item.isIntersecting){
-        if(item.target===audio&&detail){
-          detail=false;zoom=0;
-          detailButton.setAttribute('aria-pressed','false');
-        }
         item.target.querySelector('.still')?.remove();
         item.target.classList.remove('frozen');
       }
