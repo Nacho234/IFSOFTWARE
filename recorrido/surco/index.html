@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<title>Surco — Mates, termos y accesorios</title>
+<meta name="theme-color" content="#fbf6ed">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mates de calabaza, termos y accesorios de Tigre, Argentina. Armá tu equipo matero a medida en esta tienda de muestra de IFSOFTWARE.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54'%3E%3Ccircle cx='27' cy='27' r='27' fill='%23253c30'/%3E%3Cpath stroke='%23faf6ec' stroke-width='2.5' fill='none' d='M6 28H48M8 33H46M11 38H43M17 43H37M14 28a13 13 0 1 1 26 0M27 4V12M15 7L19 13M7 16L13 20M39 7L35 13M47 16L41 20'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="../media/surco.webp">
+<link rel="stylesheet" href="../tiendas/tienda.css">
+<link rel="stylesheet" href="marca.css">
+<link rel="stylesheet" href="../tiendas/galeria.css">
+<link rel="stylesheet" href="delta.css">
+<script src="productos.js" defer></script>
+<script src="stock.js" defer></script>
+<script src="../tiendas/tienda.js" defer></script>
+<script src="delta.js" defer></script>
+<script defer src="../volver.js"></script></head>
+<body id="inicio" class="surco">
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12H22M14 4L22 12L14 20"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12H21M12 3V21"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M3 12H21"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><path d="M2 2H10V10H2ZM14 2H22V10H14ZM2 14H10V22H2ZM14 14H22V22H14Z"/></symbol>
+ <symbol id="rows" viewBox="0 0 24 24"><path d="M2 5H22M2 12H22M2 19H22"/></symbol>
+ <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8H22M2 16H22"/></symbol>
+ <symbol id="bag" viewBox="0 0 24 24"><path d="M4 7.5H20L21.5 21.5H2.5ZM8 10.5V6a4 4 0 0 1 8 0V10.5"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.4"/><path d="M16 16L22 22"/></symbol>
+ <symbol id="ok" viewBox="0 0 24 24"><path d="M2.5 13L9.5 19L21.5 5"/></symbol>
+ <symbol id="mark" viewBox="0 0 57 32"><path fill="currentColor" stroke="none" d="M1 31 15 1H27L24 16 36 1H55L41 31H30L37 16 24 31H15L18 16 11 31Z"/></symbol>
+ <symbol id="surco" viewBox="0 0 54 48"><g stroke-width="1.9"><path d="M2 29H52M4 33H50M7 37H46M12 41H41M20 45H34M13 29a14 14 0 0 1 28 0"/><path d="M27 1V11M15 4L19 13M5 14L13 19M0 23L10 25M39 4L35 13M49 14L41 19M54 23L44 25"/></g></symbol>
+</svg>
+<header class="masthead">
+ <button class="menu tool" type="button" data-action="menu" aria-label="Abrir menú"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+ <a href="#inicio" class="brand" aria-label="Surco, inicio"><svg aria-hidden="true"><use href="#surco"/></svg>Surco</a>
+ <nav class="links" aria-label="Principal">
+  <a href="#tienda">Tienda</a>
+  <a href="#equipo">Armá tu equipo</a>
+  <a href="#consejos">Cuidados</a>
+ </nav>
+ <div class="utility">
+ <button class="tool" type="button" data-action="search" aria-label="Buscar productos"><svg aria-hidden="true"><use href="#search"/></svg></button>
+ <button type="button" class="cartButton" data-action="basket" aria-label="Ver carrito"><svg aria-hidden="true"><use href="#bag"/></svg><span data-count>0</span></button>
+</div>
+</header>
+<main>
+ <section class="hero">
+  <div class="hero-img">
+    <figure class="kit">
+     <img src="../media/surco.webp" alt="Mate de cuero y termo oliva sobre un muelle del Delta" fetchpriority="high">
+     <button class="pin" data-product="1" style="--x:33%;--y:57%" aria-label="Ver Mate Imperial"><svg aria-hidden="true"><use href="#plus"/></svg><span>Mate Imperial</span></button>
+     <button class="pin" data-product="3" style="--x:75%;--y:33%" aria-label="Ver Termo Oliva"><svg aria-hidden="true"><use href="#plus"/></svg><span>Termo Oliva</span></button>
+    </figure>
+    <figure class="kit" inert>
+     <img src="noche.webp" alt="Mate, termo negro y bolso de cuero junto al río" fetchpriority="low">
+     <button class="pin" data-product="2" style="--x:54%;--y:65%" aria-label="Ver Mate Camionero"><svg aria-hidden="true"><use href="#plus"/></svg><span>Mate Camionero</span></button>
+     <button class="pin" data-product="4" style="--x:22%;--y:42%" aria-label="Ver Termo Noche"><svg aria-hidden="true"><use href="#plus"/></svg><span>Termo Noche</span></button>
+     <button class="pin" data-product="6" style="--x:78%;--y:42%" aria-label="Ver Bolso matero"><svg aria-hidden="true"><use href="#plus"/></svg><span>Bolso matero</span></button>
+    </figure>
+  </div>
+  <svg class="tide" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 800 200"></svg>
+  <div class="hero-copy">
+   <p class="micro">Tigre · Buenos Aires</p>
+   <h1><span><b>La ronda</b></span><span><b><em>empieza acá.</em></b></span></h1>
+   <p class="lead">Mates, termos y accesorios para compartir<br>las primeras horas del día.</p>
+   <a href="#tienda" class="cta">Explorar la tienda <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  <div class="kit-nav">
+   <button aria-label="Colección anterior"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+   <span aria-live="polite">01 &nbsp; / &nbsp; Amanecer</span>
+   <button aria-label="Siguiente colección"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+  <a class="seal" href="#equipo" aria-label="Armá tu equipo y ahorrá un 10%">
+   <svg viewBox="0 0 120 120" aria-hidden="true">
+    <defs><path id="circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0"/></defs>
+    <text><textPath href="#circle" textLength="288">ARMÁ TU EQUIPO · AHORRÁ UN 10% · </textPath></text>
+    <use href="#surco" x="32" y="33" width="56" height="50"/>
+   </svg>
+  </a>
+ </section>
+ <section id="tienda" class="collection pad">
+  <div class="collection-head reveal">
+   <div><p class="micro">La tienda</p>
+   <h2>Para cada <em>ronda</em></h2></div>
+   <a class="jump" href="#equipo">Armá tu equipo <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  <div class="filters">
+ <div class="tabs" role="group" aria-label="Categorías"></div>
+ <div class="sort">
+  <select aria-label="Orden de productos">
+   <option value="all">Destacados</option>
+   <option value="up">Menor precio</option>
+   <option value="down">Mayor precio</option>
+  </select><svg aria-hidden="true"><use href="#arrow"/></svg>
+ </div>
+ <button class="tool" data-action="layout" aria-label="Ver como lista" aria-pressed="false"><svg aria-hidden="true"><use href="#rows"/></svg></button>
+</div>
+<div class="catalog"></div>
+ </section>
+ <section id="equipo" class="builder pad">
+  <div class="pair-view">
+   <div><button type="button" aria-label="Cambiar de mate"><img src="1.webp" alt="Mate Imperial" data-preview="mate"><span>Mate <svg aria-hidden="true"><use href="#arrow"/></svg></span></button></div>
+   <div><button type="button" aria-label="Cambiar de termo"><img src="3.webp" alt="Termo Oliva" data-preview="termo"><span>Termo <svg aria-hidden="true"><use href="#arrow"/></svg></span></button></div>
+  </div>
+  <div class="pair-actions reveal">
+    <p class="micro">A tu manera</p>
+    <h2>Armá <em>tu equipo</em></h2>
+    <p>Elegí un mate y un termo. Sumalos juntos y ahorrá un 10% en el par.</p>
+    <form id="pair">
+     <label>Mate<select id="mate" name="mate"></select></label>
+     <label>Termo<select id="termo" name="termo"></select></label>
+     <div><span>Total del equipo</span><output for="mate termo"></output></div>
+     <button class="cta">Agregar equipo al carrito <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </form>
+  </div>
+ </section>
+ <section id="ritual" class="ritual">
+   <div class="ritual-image"><img fetchpriority="low" src="hero.webp" alt="Una ronda de mate a la orilla del río"></div>
+   <div class="ritual-story" aria-live="polite">
+    <p class="micro">Guía de la casa &nbsp; / &nbsp; 01</p>
+    <h2>La <em>montañita</em></h2>
+    <p>Llená tres cuartos del mate con yerba. Tapá la boca con la palma, invertí el mate y sacudilo un poco antes de inclinarlo.</p>
+    <div class="stages">
+     <button type="button" aria-label="Paso 1" aria-pressed="true">01</button>
+     <button type="button" aria-label="Paso 2">02</button>
+     <button type="button" aria-label="Paso 3">03</button>
+     <button type="button" aria-label="Paso 4">04</button>
+     <button type="button" aria-label="Avanzar un paso"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+   </div>
+ </section>
+ <section id="consejos" class="faq pad">
+  <h2 class="reveal">Cuidá <em>tu mate</em></h2>
+  <div>
+   <details><summary>¿Cómo se cura un mate de calabaza?</summary><p>Enjuagá el interior, llenalo con yerba húmeda y dejalo reposar hasta el día siguiente. Retirá la yerba y raspá con una cuchara las fibras sueltas, sin lastimar la calabaza. Repetí durante dos días y dejá secar en un lugar ventilado.</p></details>
+   <details><summary>El cuero y la alpaca</summary><p>Pasá un paño seco sobre el cuero. Si se moja, dejalo secar a temperatura ambiente, lejos de la estufa. Para la virola de alpaca usá un paño suave y evitá productos abrasivos.</p></details>
+   <details><summary>¿Cómo guardo el termo?</summary><p>Lavá el interior con agua tibia y detergente, enjuagalo y dejalo escurrir. Guardalo abierto, con el tapón aparte, para que termine de secarse.</p></details>
+   <details><summary>Envíos y retiros</summary><p>En esta tienda de muestra podés simular un retiro en Tigre o un envío a domicilio. Los envíos son sin cargo desde $ 160.000 y el descuento por equipo se aplica automáticamente en el carrito.</p></details>
+  </div>
+ </section>
+</main>
+<footer class="pad">
+ <a href="#inicio" class="brand"><svg aria-hidden="true"><use href="#surco"/></svg>Surco</a>
+ <div><a class="back-link" href="../index.html#tiendas">Volver a IFSOFTWARE <span aria-hidden="true">↗</span></a><span class="micro">Tigre, Argentina &nbsp; / &nbsp; Tienda demo</span><a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a></div>
+</footer>
+<dialog id="panel" aria-labelledby="panel-title">
+ <header class="panel-head">
+  <h2 id="panel-title" tabindex="-1" autofocus></h2>
+  <button class="tool" type="button" data-action="close" aria-label="Cerrar"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+ </header>
+ <div id="panel-body"></div>
+</dialog>
+<div id="live" class="sr" aria-live="polite"></div>
+</body></html>

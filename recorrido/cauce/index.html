@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172919">
+  <title>Cauce · Lodge en Villa La Angostura</title>
+  <meta name="description" content="Un lodge entre las lengas y el lago Nahuel Huapi. Habitaciones, bienestar y salidas en kayak en Villa La Angostura.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 0H40V40H0z' fill='%23172919'/%3E%3Cpath d='M4 16Q12 9 20 16T36 16M4 25Q12 18 20 25T36 25' fill='none' stroke='%23faf5ea' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="cauce.css">
+  <script defer src="cauce.js"></script>
+<script defer src="../volver.js"></script></head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol viewBox="0 0 50 19" id="onda"><path d="M1 7C12 -1 16 10 23 5S35 15 49 4M1 15C11 9 14 19 20 14S31 22 42 11" stroke-width="1.7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="cal"><rect x="3" y="5" width="18" height="16" rx="1.6"/><path d="M7 2v6m10-6v6M3 11h18M8 15h3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="persona"><circle cx="12" cy="7" r="4.5"/><path d="M3 21a9 7 0 0 1 18 0M7 18v3m10-3v3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="der"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="cerrar"><path d="m4 4 16 16M4 20 20 4"/></symbol>
+</svg>
+<main>
+  <section class="hero" id="lodge" aria-labelledby="nombre">
+    <div class="backdrop"><img src="1.webp" fetchpriority="high" alt="Cauce al atardecer, entre el bosque y el lago Nahuel Huapi"></div>
+    <header>
+      <a class="brand" href="#lodge"><svg aria-hidden="true"><use href="#onda"/></svg>Cauce</a>
+      <nav aria-label="Navegación principal">
+        <a href="#nosotros">El lodge</a><a href="#habitaciones">Habitaciones</a><a href="#experiencias">Experiencias</a>
+      </nav>
+      <button type="button" class="top-book" data-reserve>Reservar <span class="ne" aria-hidden="true">↗</span></button>
+      <button type="button" id="toggle" aria-label="Abrir menú" aria-controls="menu" aria-haspopup="dialog"><i></i><i></i></button>
+    </header>
+    <div class="hero-copy">
+      <h1 id="nombre"><em>C</em>auce</h1>
+      <p>Patagonia Argentina</p>
+    </div>
+    <a class="discover" href="#habitaciones" aria-label="Descubrir el lodge">
+      <svg aria-hidden="true" viewBox="0 0 100 100">
+        <defs><path id="orbit" d="M50 50m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs>
+        <text><textPath href="#orbit" textLength="250">VILLA LA ANGOSTURA · NAHUEL HUAPI · </textPath></text>
+      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v20m-6-6 6 6 6-6"/></svg>
+    </a>
+    <div class="search" aria-label="Consultar disponibilidad" role="group">
+      <button type="button" data-field="arrival"><svg aria-hidden="true"><use href="#cal"/></svg><span>Llegada</span></button>
+      <button type="button" data-field="departure"><svg aria-hidden="true"><use href="#cal"/></svg><span>Salida</span></button>
+      <label class="guests"><svg aria-hidden="true"><use href="#persona"/></svg>
+        <select aria-label="Huéspedes" id="hero-guests">
+          <option value="1">1 huésped</option><option value="2" selected>2 huéspedes</option><option value="3">3 huéspedes</option><option value="4">4 huéspedes</option>
+        </select>
+      </label>
+      <button class="cta" data-reserve>Ver disponibilidad <span class="ne" aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
+  <div class="arrival-note rise">
+    <div><span class="eyebrow">Villa La Angostura</span><span>40° 46′ S &nbsp; 71° 39′ O</span></div>
+    <svg viewBox="0 0 280 82" aria-hidden="true" id="ridge">
+      <path d="m3 59 40-24 12 4 26-15 7 1 13-8 14 12 14-3 19-22 16 18 4-1 24 17 18-11 10 7 8-1 17 12 10 1 19 10M19 55l26-13-5 6 23-7 16-10 10-1 12-13-4 12 21 11 7-4-23 15M120 35l9-9 3 5 16-27-3 17-14 12 8-2-15 12 31-12-5-9 17 6-3-6M152 38l17-6 15 11 11-3 15-13-3 11 6-2 9 8 7-2 18 9M23 62q26-6 58-3t78-2 91 2M48 68q31-5 74-1t91-2M63 73q13-2 48 0t69-1m-78 6h49"/>
+      <path id="sun" d="M71 30a36 36 0 0 1 56-20"/>
+    </svg>
+    <div><span class="eyebrow">Hora del lodge</span><time id="local-time"></time></div>
+  </div>
+  <section id="habitaciones" class="rooms" aria-labelledby="invitation">
+    <div class="roomcopy rise">
+      <p class="eyebrow">01 &nbsp;/&nbsp; Estadía</p>
+      <h2 id="invitation">Despertar<br><em>frente al lago</em></h2>
+      <div class="choices" role="group" aria-label="Elegí una habitación">
+        <button aria-pressed="true"><i>I.</i>Suite Lago<svg aria-hidden="true"><use href="#der"/></svg></button>
+        <button aria-pressed="false"><i>II.</i>Suite Bosque<svg aria-hidden="true"><use href="#der"/></svg></button>
+        <button aria-pressed="false"><i>III.</i>Cabaña Lenga<svg aria-hidden="true"><use href="#der"/></svg></button>
+      </div>
+      <button class="more" id="rooms-link">Ver habitaciones <span class="ne" aria-hidden="true">↗</span></button>
+    </div>
+    <figure class="gallery rise" aria-label="Galería del lodge">
+      <div id="slides"><img src="lago.webp" alt="Habitación de madera con vista al lago"><img src="5.webp" aria-hidden="true" alt="Suite con bañera en el bosque" loading="lazy"><img src="6.webp" aria-hidden="true" alt="Cabaña familiar entre lengas" loading="lazy"></div>
+      <div class="spec"><b id="room-tag">42 m²</b><span id="capacity">2 huéspedes</span></div>
+      <figcaption><span id="slide-name" aria-live="polite">Suite Lago</span>
+        <button class="arrow prev" id="prev" aria-label="Foto anterior"><svg aria-hidden="true"><use href="#der"/></svg></button>
+        <span id="slide-count">01 — 03</span>
+        <button class="arrow" id="next" aria-label="Foto siguiente"><svg aria-hidden="true"><use href="#der"/></svg></button>
+      </figcaption>
+      <p id="room-note">Luz de mañana, una terraza privada y el lago a los pies de la cama.</p>
+    </figure>
+  </section>
+
+  <section id="experiencias" class="lake">
+    <img src="3.webp" loading="lazy" alt="Remando en kayak sobre el agua verde del lago">
+    <img src="6.webp" loading="lazy" alt="Un refugio entre lengas" aria-hidden="true">
+    <img src="4.webp" loading="lazy" alt="Pileta al borde del bosque" aria-hidden="true">
+    <div class="rise chapter"><p class="eyebrow">02 &nbsp;/&nbsp; Un día en Cauce</p>
+      <h2 id="moment" aria-live="polite">Remar en<br><em>la bahía</em></h2>
+      <p id="moment-desc">Desde el muelle hasta una playa de piedras. Dos horas de kayak en las aguas quietas de la mañana.</p>
+      <button class="more" id="activities">Ver experiencias <span class="ne" aria-hidden="true">↗</span></button>
+    </div>
+    <div class="hours rise" role="group" aria-label="Elegí un momento del día">
+      <button aria-pressed="true"><svg viewBox="0 0 44 34" aria-hidden="true"><path d="M2 24h40M5 29h30m-23 4h12M11 23a11 11 0 0 1 22 0M22 1v6M8 7l4 4M2 16l5 1M36 7l-4 4m10 5-5 1"/></svg><b>09.00</b><span>El lago</span></button>
+      <button aria-pressed="false"><svg viewBox="0 0 44 34" aria-hidden="true"><circle cx="22" cy="17" r="10"/><path d="M22 0v4m0 26v4M5 17h4m26 0h4M10 5l3 3m18 18 3 3m0-24-3 3M13 26l-3 3"/></svg><b>11.00</b><span>El bosque</span></button>
+      <button aria-pressed="false"><svg viewBox="0 0 44 34" aria-hidden="true"><path d="M2 23h40M8 28h30m-16 4h8M11 22a11 11 0 0 1 22 0M22 1v5M7 8l4 3M37 8l-4 3"/></svg><b>17.00</b><span>El spa</span></button>
+    </div>
+  </section>
+  <section id="nosotros" class="about">
+    <div class="wellness rise"><img src="4.webp" loading="lazy" alt="Spa y pileta interior entre los árboles"></div>
+    <div class="rise">
+      <p class="eyebrow">03 &nbsp;/&nbsp; El lodge</p>
+      <h2>A orillas del<br><em>Nahuel Huapi</em></h2>
+      <p>Entre las lengas de Villa La Angostura, ocho habitaciones miran al lago. Horneamos el pan del desayuno cada mañana y encendemos el fogón cuando cae el sol.</p>
+      <details><summary>¿Qué incluye la estadía?</summary><p>Desayuno con productos de la región, pileta climatizada, sauna seco y una salida guiada por el bosque. El alquiler de kayaks se coordina en recepción.</p></details>
+      <details><summary>¿Cómo llego al lodge?</summary><p>Desde Bariloche, tomá la ruta 40 hacia Villa La Angostura. Podés coordinar un traslado desde el aeropuerto o dejar el auto en el estacionamiento del lodge.</p></details>
+      <details><summary>¿A qué hora puedo llegar?</summary><p>Recibimos a los huéspedes a partir de las 15 h. El día de la salida podés quedarte en la habitación hasta las 11 h y dejar tu equipaje en recepción.</p></details>
+      <button type="button" class="cta" data-reserve>Elegir fechas <span class="ne" aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="farewell">
+    <div><p class="eyebrow">Villa La Angostura · Argentina</p><h2>Amanecé<br><em>en Cauce</em></h2></div>
+    <button type="button" data-reserve>Elegir mi estadía <span class="ne" aria-hidden="true">↗</span></button>
+    <svg id="water" aria-hidden="true" viewBox="0 0 880 300" preserveAspectRatio="none"></svg>
+  </div>
+  <a class="brand" href="#lodge"><svg aria-hidden="true"><use href="#onda"/></svg>Cauce</a>
+  <span>Villa La Angostura · Neuquén</span>
+  <a href="../index.html#sitios">Volver a IFSOFTWARE <span class="ne" aria-hidden="true">↗</span></a>
+</footer>
+<dialog id="menu" aria-label="Menú">
+  <section class="panel">
+    <div class="head"><span class="brand"><svg aria-hidden="true"><use href="#onda"/></svg>Cauce</span><button class="close" aria-label="Cerrar menú" autofocus><svg aria-hidden="true"><use href="#cerrar"/></svg></button></div>
+    <nav aria-label="Secciones"><a href="#nosotros">El lodge</a><a href="#habitaciones">Habitaciones</a><a href="#experiencias">Experiencias</a><button data-reserve>Reservar <span class="ne" aria-hidden="true">↗</span></button></nav>
+  </section>
+</dialog>
+<dialog id="plan" aria-labelledby="plan-title">
+  <div class="panel">
+    <div class="head"><p class="eyebrow">Cauce &nbsp;/&nbsp; Experiencias</p><button class="close" aria-label="Cerrar experiencias" autofocus><svg aria-hidden="true"><use href="#cerrar"/></svg></button></div>
+    <h2 id="plan-title">Un día en <em>Cauce</em></h2>
+    <img class="wide" src="3.webp" alt="" loading="lazy">
+    <details open data-photo="3"><summary>Kayak en la bahía</summary><p>9 h · Dos horas en el agua. Salimos en grupos chicos desde el muelle y bordeamos las playas del lago con guía y equipo. Sujeto al viento.</p></details>
+    <details data-photo="1"><summary>Caminata entre lengas</summary><p>11 h · Una hora de senderos hasta el mirador de la bahía. Caminata de baja dificultad, incluida en tu estadía.</p></details>
+    <details data-photo="4"><summary>Circuito de spa</summary><p>17 h · Un recorrido de 50 minutos por la pileta climatizada, el sauna y la sala de descanso. Incluido en tu estadía.</p></details>
+    <button type="button" class="cta" data-reserve>Consultar estadía <span class="ne" aria-hidden="true">↗</span></button>
+  </div>
+</dialog>
+<dialog id="suites" aria-labelledby="suites-title">
+  <div class="panel">
+    <div class="head"><p class="eyebrow">Cauce &nbsp;/&nbsp; Estadía</p><button class="close" aria-label="Cerrar habitaciones" autofocus><svg aria-hidden="true"><use href="#cerrar"/></svg></button></div>
+    <h2 id="suites-title">Habitaciones</h2>
+    <p class="notice">Valores de demostración en pesos argentinos. Incluyen desayuno y acceso al spa.</p>
+    <div id="catalog"></div>
+    <button type="button" class="cta" data-reserve>Consultar fechas <span class="ne" aria-hidden="true">↗</span></button>
+  </div>
+</dialog>
+<dialog id="booking" aria-labelledby="book-title">
+  <div class="panel">
+    <div class="head"><p class="eyebrow">Cauce &nbsp;/&nbsp; Reservas</p><button class="close" aria-label="Cerrar reservas" autofocus><svg aria-hidden="true"><use href="#cerrar"/></svg></button></div>
+    <h2 id="book-title">Tu estadía</h2>
+    <p class="notice">Reserva de demostración. La disponibilidad y las tarifas son simuladas. No se realizan cargos.</p>
+    <form id="availability">
+      <div class="dates"><label>Llegada<input type="date" id="arrival" required></label><label>Salida<input type="date" id="departure" required></label></div>
+      <label>Huéspedes<select id="guests"><option value="1">1 huésped</option><option selected value="2">2 huéspedes</option><option value="3">3 huéspedes</option><option value="4">4 huéspedes</option></select></label>
+      <button class="cta">Ver disponibilidad <span class="ne" aria-hidden="true">↗</span></button>
+    </form>
+    <section id="stays" hidden>
+      <div class="selection"><p id="travel"></p><button id="change" type="button">Editar fechas</button></div>
+      <p id="found" role="status"></p><div id="list"></div>
+    </section>
+    <section id="confirm" hidden>
+      <div id="summary"></div>
+      <button type="button" id="reserve" class="cta">Confirmar reserva de prueba <span class="ne" aria-hidden="true">↗</span></button>
+      <button type="button" id="back">Volver a las opciones</button>
+    </section>
+    <section id="receipt" hidden>
+      <p id="result" role="status"></p>
+      <p>Este ejemplo termina acá. No se realizó una reserva en el lodge.</p>
+      <button type="button" class="cta close">Listo</button>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,36 @@
+main{padding-top:28px}header{margin-bottom:22px}
+.actions,.stage,.flag,#download,.chartTools{display:flex;align-items:center;gap:12px}
+#download{border:1px solid #d6ded8;border-radius:10px;padding:0 15px;height:46px;gap:8px;background:#fff}
+#stages{display:grid;gap:var(--gap);grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:var(--gap)}
+.stage{border:1px solid var(--border);border-radius:15px;text-align:left;background:#fff;padding:18px 8%;color:var(--tone);font-size:14px;position:relative;transition:border-color .2s,box-shadow .25s}
+.flag{width:42px;aspect-ratio:1;flex:none;justify-content:center;border-radius:12px}
+.stage b{display:block;font:400 26px Ar;letter-spacing:-.06em;color:#13271e;margin-top:2px}
+.stage>span:last-child{align-self:flex-start;position:absolute;right:9%;top:18px}
+.stage:is(:hover,[aria-pressed=true]){border-color:#91b7a7;box-shadow:0 3px 10px #21362c0b}
+.stage[aria-pressed=true]{background:#eaf2ea}
+#visibleCount{color:var(--tone);margin:18px 0;font-size:15px}
+#overview>.card:first-child{background:radial-gradient(ellipse at 114% 0%,#32754b,transparent 68%),linear-gradient(123deg,#092d27,#10473a);color:white;position:relative;border:none}
+#period{color:white;background:#ffffff0d;border-color:#fff4}#period option{color:#14261f}
+#chart{background-image:linear-gradient(#ffffff1c 1px,transparent 1px);position:relative;margin-top:20px;gap:0}
+#stats,#chart small{color:#c2d4cd}
+#chart button .bar{border-radius:6px 6px 1px 1px;background:#85b49a;width:60%}
+#chart button:is(:hover,:focus) .bar,#chart button:last-child .bar{background:#cdf7a3}
+#chart em{background:#eef8e9;color:#143020}
+#trend{height:calc(100% - 30px);width:100%;position:absolute;top:0;left:0;pointer-events:none;animation:trace .85s cubic-bezier(.2,.8,.2,1)}
+@keyframes trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#chart.curve .bar{background:none}
+#chart.curve button:hover{background:linear-gradient(transparent,#ffffff0c)}
+.chartTools{position:absolute;right:var(--pad);top:99px;gap:2px;background:#00150d59;padding:3px;border-radius:8px;font-size:13px}
+.chartTools button{color:#fffc;padding:6px 9px;border-radius:6px}
+.chartTools button[aria-pressed=true]{color:#152414;background:#dbf4d3}
+#chart button .bar{max-width:56px}
+aside small{margin-top:44px}
+@media(max-width:1250px){.stage>span:last-child{display:none}.stage{padding:15px 6%;font-size:13px;gap:10px}.flag{width:36px}}
+@media(max-width:1130px){.chartTools{position:static;margin-top:16px;width:fit-content}#chart{height:139px}}
+@media(max-width:780px){
+ #stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stage{padding:12px 10px;gap:9px}.stage b{font-size:22px}
+ #download{padding:0 12px;height:44px}#download span{display:none}
+ .actions{gap:6px}header{margin-bottom:15px}main{padding-top:19px}
+}
+@media(max-width:380px){.stage{font-size:12px;gap:6px;padding:11px 7px}.flag{width:29px}#download{padding:0 9px}}

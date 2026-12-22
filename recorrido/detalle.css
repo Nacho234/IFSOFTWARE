@@ -1,0 +1,109 @@
+@font-face{font-family:Ticket;src:url('../assets/Mono.woff2');font-display:swap}
+.brandStamp{display:grid;position:absolute;bottom:16%;right:var(--pad);width:clamp(105px,10.8vw,195px);border-radius:50%;background:#380d0230;backdrop-filter:blur(8px)}
+.brandStamp svg,.brandStamp b{grid-area:1/1;width:100%}
+.brandStamp b{font:2.8em Book;text-align:center}.brandStamp svg{animation:stamp 35s linear infinite}
+.brandStamp:hover{color:var(--ink);background:var(--paper)}
+#heat{position:absolute;inset:0;pointer-events:none}
+#heat i{position:absolute;width:2px;height:5px;opacity:0;border-radius:60%;background:#ffac44;box-shadow:0 2px 5px 1px #ff7e06;animation:spark ease-out infinite}
+@keyframes spark{0%{transform:translate(0,0)}20%{opacity:.6}100%{transform:translate(-8vw,-45vh) rotate(-60deg);opacity:0}}
+@keyframes stamp{to{transform:rotate(360deg)}}
+.manifesto,.kIntro{padding:8vw var(--pad);text-align:center}
+.manifesto{background:radial-gradient(ellipse at center,#fffaeb,#ffeccb)}
+.manifesto h2{font-size:8.6vw;margin:.27em 0}
+.manifesto small,.doneness small{color:#913824}
+.manifesto p,.kIntro p{max-width:32em;margin:auto;text-wrap:balance;font-size:1.14em}
+.lines{margin:5vw auto 0;height:7px;border-block:1px solid #5e3528;position:relative}
+.lines:after{content:'✳';display:block;font:2em/1 Book;background:#fff4da;position:absolute;left:50%;transform:translate(-50%,-45%);width:2em}
+.brasa .carta{padding-block:2vw 8vw;grid-template-columns:1fr 1fr;gap:6%}
+#dishes{min-height:17.8em;margin:0}
+#dishes article{position:relative;padding:1.12em 3em 1.12em 0}
+#dishes h3{font-size:clamp(23px,2vw,45px)}
+.sum{width:2em;height:2em;min-height:2em;border-radius:50%;border:1px solid #51240066;position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.1em}
+.sum:hover{background:var(--ink);color:var(--paper)}
+.ticketBtn{width:100%;justify-content:space-between;background:#40180c;color:var(--paper);padding:1.1em 1.4em;margin-top:.55em;border-radius:2px}
+.ticketBtn:hover{background:#77220e}.ticketBtn b{display:inline-block;margin-left:.45em;padding-inline:.58em;background:#ffffff24;border-radius:30px}
+.carta .foodphoto{border-radius:0;position:relative;height:50vw;min-height:0}
+.foodphoto figcaption{position:absolute;inset:auto 0 0;display:flex;gap:16px;padding:4em 1.65em 1.5em;align-items:center;font:1em Book;color:var(--paper);background:linear-gradient(transparent,#100800ba)}
+.foodphoto i{flex:auto;border-top:1px solid}
+.doneness{display:grid;align-items:center;grid-template-columns:1.25fr 1fr;gap:6.6vw;padding:8vw var(--pad)}
+.steak{height:34vw;overflow:hidden;border-radius:50% 50% 1% 1%}
+.steak img{object-position:80% 49%;transition:scale 1.6s var(--ease)}
+.steak:hover img{scale:1.08}
+.doneness h2{font-size:5.8vw}
+.points{display:flex;justify-content:space-between}
+.points button[aria-pressed=true]{color:#a01e0a;text-decoration:underline;text-underline-offset:6px}
+.gauge{height:12px;margin:1.2em .8em 2em;position:relative;background:linear-gradient(90deg,#b81f25,#c67661,#955f46,#623e2e);border-radius:30px}
+.gauge b{position:absolute;top:50%;left:calc(4% + var(--spot)*46%);width:25px;height:25px;border:3px solid #fff2d6;border-radius:50%;transform:translate(-50%,-50%);background:#3d1406;transition:left .7s var(--ease)}
+#pointinfo{min-height:3.2em}.pairCut{border-bottom:1px solid;margin-top:1.35em}
+#ticket{background:#fffaed;max-width:470px;text-align:center;mask-image:radial-gradient(circle at 50% 100%,transparent 3px,black 3.7px);mask-size:14px 100%;padding:35px 28px}
+#ticket h2{font:italic 4.1em/1 var(--s);margin:.16em 0 .23em}
+#ticket small{color:#95170d}.closeTicket{position:absolute;right:10px;top:5px;width:45px;font-size:30px}
+.strip,#orderTotal,.dishLine,#share{font:13px/1.56 Ticket,monospace}
+.strip,#orderTotal{padding:12px 0;border-block:1px dashed #42140582;margin:16px 0;letter-spacing:.055em}
+.dishLine{display:grid;grid-template-columns:1fr auto auto;gap:12px;text-align:left;align-items:center}
+.dishLine button{width:28px;font-size:18px}.dishLine div:nth-child(2){white-space:nowrap}
+#ticket #people{margin-left:.7em;width:auto}#share{margin:.8em 0}#makeBooking{margin-top:1em}
+.brasa .story{background-color:#44100b}.brasa .story figure{height:49vw}.brasa .story .primary{color:#44100b}
+.brasa .story .primary:hover{background:white}
+.kiri{--ink:#0d0e0c;--accent:#f04a31;--paper:#f4eee5}
+.kiri .hero{height:max(620px,100svh)}
+.kIntro{position:relative;background:#ede7dd;color:#1c1510;overflow:hidden;isolation:isolate}
+.kIntro small,.experiences small{color:#912013}.kIntro em{display:block}
+.sunDisk{position:absolute;top:12%;width:10.6vw;aspect-ratio:1;background:repeating-linear-gradient(transparent 0px 4px,#ece6dc 4px 5px),#d73722;border-radius:50%;z-index:-1;left:calc(50% - 5.3vw);opacity:.74;transition:transform 1.3s var(--ease)}
+.kIntro:hover .sunDisk{transform:translateY(-15%) rotate(25deg)}
+.kIntro small{position:relative;display:inline-block;background:#ede7dd;padding:.35em 1em}
+.kIntro h2{font-size:7.9vw;line-height:.975;margin:.5em 0 .35em}
+.tasting{position:relative;min-height:clamp(620px,57vw,96vh);display:flex;align-items:center;padding:3vw var(--pad) 9vw;isolation:isolate;overflow:hidden;background:#060605}
+.tasteWide,.tasteWide:after{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.tasteWide:after{content:'';z-index:1;background:linear-gradient(90deg,#060505dc,transparent 80%),linear-gradient(0deg,#000c,transparent 38%)}
+.tasteWide img{object-position:71% 50%}
+.tasteWide img[src="2.webp"]{object-position:50% 66%}
+.tasteSide{width:41%}.tasteSide h2{font-size:8.9vw;margin:.24em 0}
+.tasteSide p{max-width:24em;min-height:4.65em;font-size:1.09em}
+.courseSlips{position:absolute;display:flex;left:var(--pad);right:var(--pad);bottom:3.5vw;gap:2.2vw}
+.courseSlips button{flex:1;border-top:1px solid #fff5;padding-top:.6em;opacity:.78;justify-content:flex-start;transition:opacity .35s,border-color .4s}
+.courseSlips button[aria-pressed=true]{border-top-color:#e74426;opacity:1}
+.stepSet{display:flex;align-items:center;gap:16px;margin-top:2vw}
+.stepSet button{border-radius:50%;border:1px solid #fff7;min-width:50px;min-height:50px;font-size:24px}
+.stepSet button:hover{background:white;color:black}
+#pips{width:90px;background:#fff4;height:2px}
+#pips:after{content:"";display:block;height:100%;width:25%;transform:translateX(calc(var(--step) * 100%));background:white;transition:transform .7s var(--ease)}
+.kiri .story{position:relative;grid-template-columns:1fr 1fr;background:#13120f}
+.kiri .story figure{height:48vw}.kiri .story h2{font-size:7.6vw}
+.experiences{display:grid;grid-template-columns:.9fr 1.16fr;gap:8%;padding:8.5vw var(--pad);background:#ede7dd;color:#21180f}
+.experiences #carta details{border-color:#0003}
+.experiences #carta summary{font-size:2.3vw}
+.experiences #carta details:first-child{margin-top:0}.experiences h3{font:1.2em Book;letter-spacing:-.03em;color:#a32616}
+.experiences .booking{margin:1em 0 2em}
+.experiences p{color:#594c41;max-width:34em}
+#planEstimate{margin-bottom:14px;color:#922819}
+@media(max-width:940px){
+ #dishes article{padding-right:2.6em}.carta .groups{font-size:14px}.brasa .carta{gap:4%}
+ .tasting{min-height:610px}
+}
+@media(max-width:740px){
+ .kiri header nav{gap:4.5vw;font-size:13px}
+ .brandStamp{width:76px;bottom:13%}.brandStamp b{font-size:1.65em}
+ .manifesto,.kIntro{padding:75px var(--pad)}
+ .manifesto h2,.kIntro h2{font-size:12.5vw}.kIntro h2{font-size:10.6vw;margin-block:.75em .56em}.sunDisk{width:20vw;left:40%}
+ .manifesto p,.kIntro p{font-size:1em}.lines{margin-top:40px}
+ .brasa .carta{padding:0 var(--pad) 15vw;gap:7vw}
+ .carta .foodphoto{order:-1;height:87vw}
+ #dishes h3{font-size:clamp(19px,5.8vw,30px)}#dishes{min-height:0}
+ .sum{font-size:1em}
+ .groups{flex-wrap:nowrap;font-size:clamp(12px,3.3vw,16px)!important;gap:6px!important}
+ .doneness,.experiences{display:grid;grid-template-columns:100%;gap:35px;padding:15vw var(--pad)}
+ .steak{height:71vw}
+ .doneness h2{font-size:10vw}
+ .brasa .story figure,.kiri .story figure{height:102vw}
+ #ticket{padding:35px 16px}.dishLine{font-size:12px;gap:6px}
+ .tasting{min-height:690px;height:100svh;padding:0 var(--pad) 110px;align-items:end}
+ .tasteWide img{object-position:76% 40%;height:67%}
+ .tasteWide:after{background:linear-gradient(0deg,#060605 0% 33%,transparent 74%)}
+ .tasteSide{width:100%}.tasteSide p{min-height:4.4em;font-size:1em}.tasteSide h2{font-size:17vw}
+ .courseSlips{bottom:20px;gap:2vw}.courseSlips button{font-size:13px}
+ .stepSet{margin-top:20px}.stepSet button{min-height:44px;min-width:44px}
+ .kiri .story h2{font-size:12vw}.experiences #carta summary{font-size:5.6vw}
+ .experiences #carta summary span{font-size:13px;padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){#heat{display:none}}

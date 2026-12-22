@@ -1,317 +1,292 @@
-import * as THREE from 'three';
+import * as T from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { prepareJBL } from './jbl-materials.js';
+import { lightCards, motes } from './jbl-light.js';
 
-const {PI, sin, cos, abs, pow, min, max} = Math;
-const TAU = PI * 2;
-const rounded = (value, power) => Math.sign(value) * pow(abs(value), power);
+const {sin,cos,PI,exp}=Math;
+const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
+const mix=(a,b,x)=>a+(b-a)*x;
+const curve=x=>x*x*x*(10+x*(-15+6*x));
+const ease=(t,start,end)=>curve(clamp((t-start)/(end-start)));
+const wrap=angle=>Math.atan2(sin(angle),cos(angle));
 
-// A closed sweep with continuous normals and separate coordinates for the
-// surface finish and its construction lines. No duplicated wireframe mesh.
-function sweep(n, m, point, winding = 1, grid = [n/2,m/2]) {
-  const geometry = new THREE.BufferGeometry();
-  const vertices = [], channels = [], index = [];
-  for (let j=0;j<=m;j++) {
-    for (let i=0;i<=n;i++) {
-      const u=i/n, v=j/m;
-      const [x,y,z,shade=1,materialV=v,materialU=u,gridU=u*grid[0],gridV=v*grid[1]] = point(u*TAU,v,j);
-      vertices.push(x,y,z);
-      channels.push(materialU,materialV,shade,gridU,gridV);
-      if (i<n && j<m) {
-        const k=i+j*(n+1);
-        if (winding>0) index.push(k,k+1,k+n+1,k+1,k+n+2,k+n+1);
-        else index.push(k,k+n+1,k+1,k+1,k+n+1,k+n+2);
+// Offsets in mm with a shared origin for the two cups. The hinges travel
+// with their arms, logos with covers, and sockets with the right shell.
+const dx={almohadilla:-6,tela:16,marco:34,tornillos:52,bafle:72,diafragma:92,bobina:108,iman:124,
+  carcasa:162,botones:162,placa:198,plaquita:190,bateria:204,brazo:238,bisagra:238,tapa:278,logo:278,terminal:40};
+const dy={bisagra:26,vincha:92,fleje:70,espuma:50,acolchado:22,terminal:50};
+const tracks=[
+  'tapa logo','brazo bisagra','placa bateria plaquita','carcasa botones',
+  'iman','bobina','diafragma','bafle tornillos','marco','tela','almohadilla',
+];
+const arch={terminal:2,vincha:3.1,fleje:4.6,espuma:6.1,acolchado:7.6};
+function choreograph(model){
+  const boxes=new Map();
+  const parts=model.children.map(node=>{
+    const [name,suffix]=node.name.split('_');
+    const side=suffix==='D'?1:suffix==='I'?-1:0;
+    const track=arch[name]??tracks.findIndex(names=>names.split(' ').includes(name));
+    const pair=track+':'+side;
+    const box=new T.Box3().setFromObject(node,true);
+    if(!boxes.has(pair))boxes.set(pair,new T.Box3());
+    boxes.get(pair).union(box);
+    return {node,track,side,box,pair,name,
+      offset:new T.Vector3((dx[name]||0)*side,dy[name]||0,0).multiplyScalar(.001)};
+  });
+  for(const part of parts){
+    part.center=boxes.get(part.pair).getCenter(new T.Vector3());
+    part.phase=part.track*1.37+part.side*.49;
+  }
+  return parts;
+}
+
+export async function createHeadphones(stage,renderer,wake,reduced){
+  const section=stage.closest('#audio'),$=selector=>section.querySelector(selector);
+  const action=$('.jblAction'),hint=$('.jblHint'),inside=$('.jblInside');
+  const lines=Array.from(section.querySelectorAll('.jblTitle span,.jblTitle p'));
+  const decoderPath='./media/jbl/meshopt.js';
+  const [decoder,binary]=await Promise.all([import(decoderPath),fetch('media/jbl/jbl_tune720bt.bin').then(res=>{
+    if(!res.ok)throw Error('No se pudo cargar el JBL');
+    return res.arrayBuffer();
+  })]);
+  const gltf=await new GLTFLoader().setMeshoptDecoder(decoder.MeshoptDecoder).parseAsync(binary,'');
+  const model=await prepareJBL(gltf.scene);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(22,1,.004,12);
+  const parts=choreograph(model);
+  const compact=matchMedia('(pointer:coarse), (max-width:760px)').matches;
+  let reflections=lightCards(renderer,compact);
+  scene.environment=reflections.texture;
+  const dust=motes(scene);
+  const key=new T.DirectionalLight(new T.Color(1,.97,.93),3.5);
+  const rim=new T.DirectionalLight(new T.Color(1,.187,.024),4);
+  const bounce=new T.DirectionalLight(new T.Color(1,.955,.89),1);
+  const glow=new T.PointLight(new T.Color(1,.219,.044),.12);
+  const center=new T.Vector3(0,.051,0),inv=new T.Quaternion(),point=new T.Vector3();
+  scene.add(model,key,key.target,rim,bounce,glow);
+  key.castShadow=true;
+  const shadow=key.shadow;
+  shadow.mapSize.setScalar(compact?896:1536);
+  shadow.camera.near=.01;shadow.camera.far=3;
+  shadow.autoUpdate=false;
+
+  // The product always moves as a whole under the pointer. Only the one
+  // explicit control starts a shot. No mesh raycasts or invisible tap areas.
+  let phase='entry',seconds=0,grab=null,spin=0,pitch=0,yawOffset=0,pitchOffset=0,speed=0;
+  let width=0,height=0,distance=0,lastShadow=-1,previousTime=0,clock=0,lastPhase='';
+  const duration={entry:2.36,opening:3.18,closing:3.38};
+  let closeYaw=0,closePitch=0,closeDistance=0;
+  const atRest=()=>phase==='closed'||phase==='open';
+  function label(open){
+    const mode=open?'open':'closed';
+    if(section.dataset.mode===mode)return;
+    section.dataset.mode=mode;
+    action.querySelector('span').textContent=open?'Volver a armar':'Desarmar';
+  }
+  function resting(open){
+    phase=open?'open':'closed';
+    label(open);
+    action.disabled=false;
+    action.removeAttribute('aria-disabled');
+    section.removeAttribute('aria-busy');
+    $('#jblStatus').textContent=open?'Auriculares desarmados':'Auriculares armados';
+    stage.setAttribute('aria-label','JBL Tune 720BT en 3D, '+(open?'desarmados':'armados'));
+    stage.style.cursor='';
+  }
+  function start(){
+    if(!atRest())return;
+    const bounds=section.getBoundingClientRect();
+    if(bounds.height<=innerHeight+1&&(bounds.top<-2||bounds.bottom>innerHeight+2)){
+      section.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+    }
+    action.style.opacity='1';action.setAttribute('aria-disabled','true');
+    section.setAttribute('aria-busy','true');
+    phase=phase==='open'?'closing':'opening';
+    seconds=0;grab=null;speed=0;spin=pitch=0;
+    if(phase==='closing'){
+      // Keep the view chosen by the visitor. Do not whip the camera back
+      // to its initial orientation after a drag.
+      closeYaw=yawOffset;closePitch=pitchOffset;closeDistance=distance;
+      spin=closeYaw*ease(Math.abs(closeYaw),.42,1.1);
+    }
+    stage.style.cursor='default';wake();
+  }
+  action.onclick=start;
+  stage.addEventListener('pointerdown',e=>{
+    if(!atRest()||!e.isPrimary||e.button!==0||!stage.classList.contains('live'))return;
+    grab={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp};
+    speed=0;stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!grab||grab.id!==e.pointerId)return;
+    const delta=(e.clientX-grab.x)*5/Math.min(stage.clientWidth,970);
+    spin=wrap(spin-delta);
+    if(e.pointerType!=='touch')pitch=clamp(pitch+(e.clientY-grab.y)*.004,-.78,.64);
+    speed=clamp(-delta*1000/Math.max(12,e.timeStamp-grab.time),-4,4);
+    Object.assign(grab,{x:e.clientX,y:e.clientY,time:e.timeStamp});wake();
+  });
+  stage.addEventListener('lostpointercapture',e=>{
+    if(!grab||grab.id!==e.pointerId)return;
+    if(e.timeStamp-grab.time>90||reduced.matches)speed=0;
+    grab=null;wake();
+  });
+  action.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();spin=wrap(spin+(e.key==='ArrowLeft'?.28:-.28));wake();
+    }
+    if(e.key==='Escape'&&phase==='open')start();
+  };
+  function typeFrame(){
+    const open=phase==='open',entry=phase==='entry',opening=phase==='opening',closing=phase==='closing';
+    // In the spot, JBL rises first, Tune follows ~220 ms later and the
+    // tagline fades up last, as the product settles into the right third.
+    const show=entry?seconds-.88:closing?seconds-2.16:0;
+    lines.forEach((el,i)=>{
+      const delay=[0,.22,.56][i];
+      const f=entry||closing?ease(show,delay,delay+.46):opening?1-ease(seconds,0,.35):open?0:1;
+      el.style.opacity=f.toFixed(3);el.style.translate='0 '+((1-f)*(opening?-15:17)).toFixed(1)+'px';
+    });
+    const caption=opening?ease(seconds,2.45,3.04):closing?1-ease(seconds,0,.4):Number(open);
+    inside.style.opacity=caption.toFixed(3);
+    inside.style.transform='translateY('+((1-caption)*16).toFixed(1)+'px)';
+    if(!atRest()&&seconds>.42)label(opening);
+    const cta=atRest()?1:Math.max(entry?0:1-ease(seconds,0,.29),ease(seconds,duration[phase]-.44,duration[phase]));
+    action.style.opacity=cta.toFixed(3);
+    hint.style.opacity=section.dataset.mode==='open'?'0':String(cta);
+  }
+  const shadows=renderer.shadowMap,save={enabled:shadows.enabled,type:shadows.type};
+  let compilation;
+  try{
+    shadows.enabled=true;shadows.type=T.PCFSoftShadowMap;
+    compilation=renderer.compileAsync?.(scene,camera);
+  }finally{Object.assign(shadows,save)}
+  await compilation;
+  let typed=false;
+  return {
+    scene,
+    restore(){
+      reflections.dispose();reflections=lightCards(renderer,compact);
+      scene.environment=reflections.texture;lastShadow=-1;
+    },
+    render(renderer,w,h,dt,t,x,y){
+      const fixed=reduced.matches,portrait=w<=h;
+      const now=performance.now()/1000;
+      const step=dt===0?0:previousTime&&now-previousTime<.25?Math.min(.12,now-previousTime):dt;
+      previousTime=now;
+      if(!fixed)clock+=step;
+      if(!atRest()){
+        seconds+=step;typed=false;
+        if(fixed||seconds>=duration[phase])resting(phase==='opening');
       }
+      if(!typed){typeFrame();typed=atRest()}
+      if(!section.hasAttribute('data-ready'))section.dataset.ready='';
+      const follow=(a,b,rate)=>fixed?b:mix(a,b,1-exp(-rate*step));
+      const resized=w!==width||h!==height;
+      width=w;height=h;
+      if(!grab&&Math.abs(speed)>.012){
+        speed*=exp(-5.5*step);spin=wrap(spin+speed*step);
+      }
+      yawOffset=wrap(yawOffset+follow(0,wrap(spin-yawOffset),grab?28:7));
+      pitchOffset=follow(pitchOffset,pitch,grab?25:7);
+      const open=phase==='open',opening=phase==='opening',closing=phase==='closing',entry=phase==='entry';
+      const p=atRest()?1:seconds/duration[phase];
+      const spread=opening?ease(p,.17,.94):closing?1-ease(p,.09,.647):Number(open);
+      const centerShot=opening?ease(p,.02,.37):closing?1-ease(p,.58,.965):entry?1-ease(p,.28,.89):Number(open);
+      // Pass through a near-frontal view as the cups meet. Finish the
+      // move toward the label only after the outer covers are seated.
+      const align=closing?ease(p,0,.55):0;
+      const reveal=closing?ease(p,.54,.98):0;
+      if(closing){
+        yawOffset=mix(closeYaw,spin,align);
+        pitchOffset=closePitch*(1-align);
+      }
+      const arc=closing?(align-reveal)*(1-ease(Math.abs(closeYaw),.12,.85)):0;
+      const spring=opening?sin(PI*ease(p,.12,.90)):0;
+      const incoming=entry?1-ease(p,0,.78):0;
+      const look=fixed?0:sin(clock*.66);
+      const yaw=mix(.785,portrait?.68:.795,spread)+yawOffset+x*.062+.063*look
+        -.59*incoming-.56*spring-.48*arc;
+      const angle=mix(.049,.243,spread)+pitchOffset-.047*y+.14*spring+.08*incoming;
+      const bank=closing&&portrait?1-ease(p,.255,.76):spread;
+      const roll=mix(.045,portrait?.91:-.026,bank)+.012*look+.095*incoming+.072*spring;
+      camera.rotation.set(-angle,yaw,roll,'YXZ');
+      // Lift covers, release the hinges and fan out the smaller parts in
+      // a travelling sequence. Closing seats the diaphragm before the shell.
+      const hover=fixed?0:.0022*sin(clock*1.17);
+      for(const part of parts){
+        const {node,side,track,offset,center:pivot,phase:seed}=part;
+        const lag=track*.022+(side===-1?.018:0);
+        const seat=.022*(10-track);
+        const u=opening?ease(p,.137+lag,.681+lag):closing?1-ease(p,.046+seat,.411+seat):Number(open);
+        const lift=sin(u*PI)*(closing?.15:1);
+        const weight=1-track*.054;
+        const breathe=fixed?0:u*.012;
+        const twist=(track<=1?.37:.125)*lift*side;
+        node.rotation.set(lift*.078*cos(seed),twist+breathe*sin(clock*.53+seed),
+          .095*lift*side+breathe*cos(clock*.64+seed));
+        node.position.copy(pivot).sub(point.copy(pivot).applyQuaternion(node.quaternion)).addScaledVector(offset,u);
+        node.position.y+=hover+weight*lift*(track===0?.021:.012)+.0012*u*(fixed?0:sin(clock*.7+seed));
+        node.position.z+=lift*.024*side*weight;
+        if(arch[part.name]!==undefined)node.position.y+=lift*.009;
+      }
+      // Protect the silhouette while pulling in behind the last pair of covers.
+      const aspect=w/h,tan=Math.tan(camera.fov*Math.PI/360);
+      const cx=portrait?.5:mix(.684,.5,centerShot);
+      const cy=portrait?mix(.347,.455,centerShot):mix(.486,.456,centerShot);
+      const frameW=portrait?.94:mix(.512,.93,centerShot);
+      const frameH=portrait?mix(.58,.729,centerShot):mix(.824,.806,centerShot);
+      center.set(.024*spread*sin(yaw)*cos(yaw)*2,.051+spread*.028,0);
+      inv.copy(camera.quaternion).invert();
+      let needed=mix(.204,portrait?.368:.585,spread)/(2*tan*(portrait?aspect*frameW:Math.max(.935,aspect*frameW)));
+      for(const {node,box} of parts){
+        for(let j=0;j<8;j++){
+          point.set(j&1?box.min.x:box.max.x,j&2?box.min.y:box.max.y,j&4?box.min.z:box.max.z);
+          point.applyQuaternion(node.quaternion).add(node.position).sub(center).applyQuaternion(inv);
+          needed=Math.max(needed,point.z+Math.max(Math.abs(point.x)/(aspect*frameW),Math.abs(point.y)/frameH)/tan);
+        }
+      }
+      if(resized&&closing)closeDistance=needed;
+      if(closing)needed=Math.max(needed,closeDistance*(1-ease(p,.29,.85)));
+      if(!distance||resized||fixed)distance=needed;
+      else distance=Math.max(needed*.964,follow(distance,needed,needed>distance?14:6));
+      const push=opening?.05*sin(PI*ease(p,0,.26)):0;
+      const zoom=1+.115*spring+.12*incoming-push+.042*arc;
+      camera.position.set(0,0,distance*zoom).applyQuaternion(camera.quaternion).add(center);
+      camera.setViewOffset(w,h,(.5-cx)*w,(.5-cy)*h,w,h);camera.updateMatrixWorld();
+
+      // Lighting follows the lens with a second, offset sweep at the lock.
+      const lock=closing?sin(Math.PI*ease(p,.51,.744)):0;
+      const light=1-.76*incoming;
+      scene.environmentIntensity=(1.07+.17*spread+.13*spring)*light;
+      scene.environmentRotation.setFromQuaternion(camera.quaternion).y+=.09*look+spring*.36-.20*lock;
+      key.target.position.copy(center);
+      key.position.set(-.8+.3*spring,.85,1.05).applyQuaternion(camera.quaternion).add(center);
+      key.intensity=(3.15+.18*look+1.15*lock)*light;
+      rim.position.set(1.1+.15*spring,.27+.17*cos(clock*.48),-.78).applyQuaternion(camera.quaternion);
+      rim.intensity=(7.2+1.75*spring+2.1*lock)*light;
+      bounce.position.set(.94+.16*look,.17,.69).applyQuaternion(camera.quaternion);
+      bounce.intensity=(1.24+1.08*spread+.24*look)*light;
+      glow.position.set(.15+.075*spread,.081,-.19).applyQuaternion(camera.quaternion).add(center);
+      glow.intensity=(.17+.28*spread+.10*spring+.09*lock)*light;
+      if(fixed||resized||grab||clock-lastShadow>(atRest()?.09:.034)){
+        const span=.154+.273*(opening?ease(p,.09,.65):closing?1-ease(p,.39,.82):spread);
+        Object.assign(shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+        shadow.normalBias=span*.0023;shadow.bias=-span*.00085;
+        shadow.camera.updateProjectionMatrix();shadow.needsUpdate=true;lastShadow=clock;
+      }
+      dust.time.value=clock;
+      dust.size.value=Math.min(1.5,renderer.domElement.height/810);
+      dust.light.value=light*(1.22+.65*spring+.32*lock);
+      dust.shift.value=sin(yaw)-.66;
+      if(!atRest()||resized||lastPhase!==phase){
+        section.style.setProperty('--light-x',(cx*100).toFixed(1)+'%');
+        section.style.setProperty('--light',(.65*light+.09*spring+.12*lock).toFixed(2));
+        lastPhase=phase;
+      }
+      const settings=renderer.shadowMap,enabled=settings.enabled,type=settings.type,exposure=renderer.toneMappingExposure;
+      try{
+        settings.enabled=true;settings.type=T.PCFSoftShadowMap;renderer.toneMappingExposure=1.12;
+        renderer.render(scene,camera);
+      }finally{settings.enabled=enabled;settings.type=type;renderer.toneMappingExposure=exposure}
     }
-  }
-  const attributes = new THREE.InterleavedBuffer(new Float32Array(channels),5);
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setAttribute('finishUV',new THREE.InterleavedBufferAttribute(attributes,3,0));
-  geometry.setAttribute('cageUV',new THREE.InterleavedBufferAttribute(attributes,2,3));
-  geometry.setIndex(index);
-  geometry.computeVertexNormals();
-  const normals=geometry.getAttribute('normal');
-  const a=new THREE.Vector3(),b=new THREE.Vector3();
-  for (let row=0;row<=m;row++) {
-    const k=row*(n+1);
-    a.fromBufferAttribute(normals,k).add(b.fromBufferAttribute(normals,k+n)).normalize();
-    normals.setXYZ(k,a.x,a.y,a.z);
-    normals.setXYZ(k+n,a.x,a.y,a.z);
-  }
-  return geometry;
-}
-
-// Tileable hide grain. R and G hold surface slope, B is pore depth.
-function grainTexture() {
-  const n=256, h=new Float32Array(n*n);
-  const data=new Uint8Array(n*n*4);
-  let state=197;
-  function random() {
-    state = (1664525*state+1013904223)>>>0;
-    return state/4294967296;
-  }
-  const idx=(x,y)=>(y&255)*n+(x&255);
-  for (const size of [16,8,4,2,1]) {
-    const dim=n/size;
-    const randomGrid=Float32Array.from({length:dim*dim},random);
-    const sample=(i,j)=>randomGrid[(j%dim)*dim+(i%dim)];
-    for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
-      const i=(x/size)|0, j=(y/size)|0, tx=x/size-i, ty=y/size-j;
-      const value=(1-ty)*((1-tx)*sample(i,j)+tx*sample(i+1,j))+
-        ty*((1-tx)*sample(i,j+1)+tx*sample(i+1,j+1));
-      h[idx(x,y)]+=pow(size,.35)*(abs(value-.5)-.15);
-    }
-  }
-  for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
-    const i=idx(x,y)*4;
-    const channel=v=>max(0,min(255,128+v*98));
-    data[i]=channel(h[idx(x+1,y)]-h[idx(x-1,y)]);
-    data[i+1]=channel(h[idx(x,y+1)]-h[idx(x,y-1)]);
-    data[i+2]=channel(h[i/4]);
-    data[i+3]=255;
-  }
-  const map=new THREE.DataTexture(data,n,n);
-  map.wrapS=map.wrapT=THREE.RepeatWrapping;
-  map.generateMipmaps=true;
-  map.minFilter=THREE.LinearMipmapLinearFilter;
-  map.magFilter=THREE.LinearFilter;
-  map.anisotropy=2;
-  map.needsUpdate=true;
-  return map;
-}
-
-const shaders = {
-  declarations: `
-    uniform float boundary;
-    uniform sampler2D grain;
-    varying vec3 surface;
-    varying vec2 grid;
-    float grainLine(float t) {
-      return fract(sin(floor(t)*1.917)*4235.1)-.5;
-    }
-  `,
-  grid: `
-    // One opaque pass shares the same depth buffer on the two sides.
-    vec2 pixel = max(fwidth(grid),vec2(.0001));
-    vec2 edge = abs(fract(grid+.5)-.5) / pixel;
-    vec2 lines = (vec2(1.)-smoothstep(vec2(.0), vec2(.87), edge))
-               * (vec2(1.)-smoothstep(vec2(.35), vec2(.8), pixel));
-    float rim = 1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-    if (gl_FragCoord.x >= boundary) {
-      float l = max(lines.x,lines.y);
-      float line = .018 + pow(rim,4.)*.14 + l*(.39+.44*rim);
-      gl_FragColor = vec4(vec3(line)*(.41+.59*surface.z),1.);
-      return;
-    }
-  `,
-  color: `
-    diffuseColor.rgb *= surface.z;
-    #if defined(MILLED) || defined(GRILLE)
-      float brushed = grainLine(surface.y*524.)*.13+grainLine(surface.y*983.)*.17;
-      diffuseColor.rgb *= 1. + brushed;
-    #endif
-    #ifdef HIDE
-      vec3 hide = texture2D(grain, surface.xy).rgb-.5;
-      diffuseColor.rgb *= 1.+hide.z*.35;
-    #endif
-    #ifdef CUSHION
-      float theta=surface.x*1.570796;
-      float curve=surface.y*6.283185;
-      float polar = theta*78.+.395*sin(theta*29.)+1.12*sin(theta*17.)+.6*curve;
-      float wrinkle = pow(max(0.,sin(polar+hide.y*.35)),7.)*(.55+.45*sin(theta*17.+curve*.7));
-      diffuseColor.rgb *= 1.-.24*wrinkle;
-      hide.x+=wrinkle*.23;
-    #endif
-  `,
-  normal: `
-    #ifdef HIDE
-      normal = normalize(normal+vec3(hide.xy*.56,0.));
-    #endif
-    #if defined(MILLED) || defined(GRILLE)
-      normal=normalize(normal+vec3(brushed*.058,brushed*.035,0.));
-    #endif
-  `,
-  shade: `
-    outgoingLight *= surface.z;
-    #ifdef GRILLE
-      // Concentric rows of drilled holes. Compute AA before wrapping the
-      // pattern so drill spacing stays stable under perspective.
-      float pitch = surface.y*29.;
-      float aa = clamp(fwidth(pitch)*.6,.02,.38);
-      float row = floor(pitch+.5);
-      float around = max(1.,floor(6.2831853*row+.5));
-      vec2 point = vec2(fract(surface.x*around+mod(row,2.)*.5)-.5,pitch-row);
-      float d = length(point);
-      float mask = step(.5,row) * (1.-step(24.,row));
-      float hole = (1.-smoothstep(.256-aa,.256+aa,d))*mask;
-      float lip  = (1.-smoothstep(.36-aa,.36+aa,d))*mask;
-      float shine = .78+.45*sin(surface.x*6.283+atan(point.y,point.x));
-      // Circular brushing scatters the strip lights in two opposed lobes.
-      float azimuth=.91+6.283185*surface.x+dot(normal,vec3(.4,.15,.18));
-      float lobe = pow(abs(sin(azimuth)),9.)+.54*pow(abs(cos(azimuth)),4.);
-      outgoingLight = outgoingLight*(.70+.83*lobe)+diffuseColor.rgb*(.065+.36*lobe);
-      outgoingLight *= mix(1., shine, lip);
-      outgoingLight = mix(outgoingLight,vec3(.004),hole*.997);
-    #endif
-  `
-};
-
-export function createHeadphones(envTexture) {
-  const scene=new THREE.Scene();
-  scene.environment=envTexture;
-  scene.environmentIntensity=.39;
-  const camera=new THREE.PerspectiveCamera(25,1,.1,30);
-  const root=new THREE.Group();
-  scene.add(root);
-  const key=new THREE.DirectionalLight(0xfff3e4,1.42);
-  const kicker=new THREE.DirectionalLight(0xe8f1ff,2.18);
-  const fill=new THREE.HemisphereLight(0xf8f8ff,0x705a49,.19);
-  key.position.set(-4,6,3);
-  kicker.position.set(2,3,-3);
-  scene.add(key,kicker,fill);
-
-  const boundary={value:0}, grain={value:grainTexture()};
-  function material(color, roughness, metalness, type) {
-    const mat=new THREE.MeshStandardMaterial({color,roughness,metalness,side:THREE.DoubleSide});
-    mat.defines={...mat.defines,[type]:1};
-    mat.onBeforeCompile=shader=>{
-      Object.assign(shader.uniforms,{boundary,grain});
-      shader.vertexShader=`
-        attribute vec3 finishUV;
-        attribute vec2 cageUV;
-        varying vec3 surface;
-        varying vec2 grid;
-      `+shader.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n surface=finishUV; grid=cageUV;');
-      shader.fragmentShader=shaders.declarations+shader.fragmentShader
-        .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+shaders.grid)
-        .replace('#include <color_fragment>','#include <color_fragment>\n'+shaders.color)
-        .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+shaders.normal)
-        .replace('#include <opaque_fragment>',shaders.shade+'\n#include <opaque_fragment>');
-    };
-    return mat;
-  }
-  const satin=material(0xd6d3ce,.255,1,'MILLED');
-  const grille=material(0xd4d2ce,.265,.985,'GRILLE');
-  const trim=material(0xe7e6e3,.13,1,'MILLED');
-  const joint=material(0x33312f,.28,.85,'MILLED');
-  const leather=material(0x865a43,.43,.025,'HIDE');
-  const cushion=material(0x865a43,.46,.025,'HIDE');
-  cushion.defines.CUSHION=1;
-  const piping=material(0x79523c,.38,.027,'HIDE');
-  const lining=material(0x201c19,.89,0,'HIDE');
-  const colors=[0xaeaead,0x383739,0xc3a778].map(c=>new THREE.Color(c));
-  const leathers=[0x805941,0x272628,0x926c4a].map(c=>new THREE.Color(c));
-  const mesh=(parent,geometry,finish)=>parent.add(new THREE.Mesh(geometry,finish));
-
-  // Headband and two lines of leather piping along its edges.
-  const arc=(a,v,welt)=>{
-    const angle=(v-.5)*2.48;
-    const width=welt ? .014 : .322;
-    const height=welt ? .014 : .149;
-    const z=width*rounded(sin(a),welt ? 1 : .73)+welt*.322;
-    const offset=height*rounded(cos(a),welt ? 1 : .73)+(welt ? .034 : 0);
-    const wrinkle=.0025*sin(214*v+sin(v*37)+1.5*a)*max(0,-cos(a));
-    const radius=1.564+offset+wrinkle;
-    return [radius*sin(angle),.25+radius*cos(angle),z,.725+.275*cos(a),v*5,a/PI];
   };
-  mesh(root,sweep(48,128,(a,v)=>arc(a,v,0),1,[26,82]),leather);
-  for (const side of [-1,1]) {
-    mesh(root,sweep(8,96,(a,v)=>arc(a,v,side),1,[3,48]),piping);
-  }
-
-  // Both earcups use the same moulds, mechanically mirrored across the band.
-  const side=new THREE.Group();
-  const shell=new THREE.Group();
-  shell.position.set(1.32,-.65,0);
-  shell.rotation.set(0,-.045,-.285);
-  side.add(shell);
-  const ring=(mat,profile,density=100)=>{
-    mesh(shell,sweep(density,profile.length-1,(a,v,i)=>{
-      const [x,r,shade=1]=profile[i];
-      const shadow=Math.exp(-30*(1-cos(a-.04))-20*(x-.23)**2);
-      return [x,r*cos(a),r*sin(a),shade*(1-.67*shadow),v*.64];
-    },1,[74,max(2,Math.round((profile.length-1)*.72))]),mat);
-  };
-  ring(satin,[
-    [-.024,.952,.35],[-.018,.981,.48],[-.01,.993,.65],[0,.998,.83],
-    [.028,1],[.086,.999],[.14,.994],[.195,.983],[.25,.968],[.286,.951],
-    [.302,.94],[.315,.93],[.328,.916],[.354,.876],[.358,.868],[.36,.858],[.36,.84,.58]
-  ]);
-  ring(trim,[[.357,.869],[.364,.866],[.366,.862],[.367,.846],[.363,.841],[.354,.838,.5]]);
-  ring(joint,[[.358,.851],[.36,.837,.5],[.359,.81,.5],[.352,.797,.24]]);
-  ring(satin,[[.357,.829],[.367,.829],[.37,.826],[.371,.818],[.368,.815]]);
-  mesh(shell,sweep(100,32,(a,v)=>{
-    const r=.819*(1-v)+.00001;
-    return [.37+.087*(1-(r/.819)**2),r*cos(a),r*sin(a),.97,r];
-  },1,[76,22]),grille);
-  ring(joint,[[-.027,.956],[-.017,.983],[-.014,.992],[.001,.993],[.002,.972]]);
-  ring(piping,Array.from({length:13},(_,i)=>{
-    const a=i*TAU/12;
-    return [-.047+.036*cos(a),.977+.036*sin(a),.84+.16*sin(a)];
-  }));
-  mesh(shell,sweep(192,32,(a,v)=>{
-    const angle=v*TAU;
-    const fold=sin(a*78+.395*sin(29*a)+1.12*sin(17*a)+angle*.6);
-    const pressure=pow(max(0,fold),5)*(.54+.46*sin(a*17+angle*.7));
-    const taper=.0065*pressure+.002*cos(16*a+angle);
-    const r=.807+(.208-taper)*rounded(cos(angle),.81);
-    const x=-.28-(.247-taper)*rounded(sin(angle),.85);
-    const shade=(.69+.31*cos(angle))*(.88+.12*sin(angle))*(1-pressure*.32);
-    return [x,r*cos(a),r*sin(a),shade,v,a*2/PI];
-  },1,[104,30]),cushion);
-  mesh(shell,sweep(80,13,(a,v)=>{
-    const r=.714*v+.0001;
-    return [-.109+.038*(1-v*v),r*cos(a),r*sin(a),.6-.44*v*v,r*cos(a)*4,r*sin(a)*4,r*cos(a)*17,r*sin(a)*17];
-  },1,[56,10]),lining);
-
-  // Swept rectangular sections form the brushed steel adjustment rail.
-  function rail(mat,sections,edges,grid) {
-    mesh(side,sweep(32,sections.length-1,(a,v,j)=>{
-      const [x,y,w,d,s=1]=sections[j];
-      return [x+w*rounded(cos(a),edges),y,d*rounded(sin(a),edges),s,a/TAU];
-    },1,grid),mat);
-  }
-  const collar=[
-    [1.176,.01,.44],[1.176,.89,.54],[1.178,.96,.89],[1.182,1],
-    [1.221,1],[1.261,1],[1.305,1],[1.346,1],[1.39,1],[1.393,.99],
-    [1.395,.97],[1.396,.94],[1.396,.83,.85],[1.396,.01,.50]
-  ];
-  mesh(side,sweep(40,collar.length-1,(a,v,j)=>{
-    const [angle,bevel,shade]=collar[j];
-    const r=1.564+.174*bevel*rounded(cos(a),.57);
-    return [r*sin(angle),.25+r*cos(angle),.338*bevel*rounded(sin(a),.57),shade,a/TAU];
-  },1,[20,10]),satin);
-  rail(joint,[[1.56,.564,.123,.244],[1.56,.503,.123,.244],[1.56,.501,.109,.226],[1.56,.498,.001,.001]],.35,[14,3]);
-  rail(satin,[
-    [1.54,.569,.078,.163,.33],[1.555,.489,.078,.163,.62],[1.575,.437,.078,.163],
-    [1.599,.392,.077,.163],[1.628,.362,.076,.162],[1.67,.334,.076,.162],
-    [1.717,.31,.076,.162],[1.761,.28,.076,.161],[1.798,.237,.076,.159],
-    [1.823,.194,.069,.154],[1.837,.142,.052,.142],[1.844,.102,.045,.128,.83],
-    [1.848,.085,.044,.115,.71],[1.848,.067,.032,.092,.5],[1.837,.045,.025,.001,.31]
-  ],.34,[18,9]);
-  const other=side.clone();
-  other.scale.x=-1;
-  root.add(side,other);
-
-  const size=new THREE.Vector2();
-  const render=(renderer,aspect,split,finish,t,x=0,y=0,detail=0)=>{
-    boundary.value=renderer.getDrawingBufferSize(size).x*split;
-    const f=Math.min(2,Math.max(0,finish));
-    const a=Math.floor(f), b=Math.ceil(f);
-    satin.color.copy(colors[a]).lerp(colors[b],f-a);
-    satin.roughness=.224-.084*(1-abs(1-f));
-    grille.color.copy(satin.color);
-    trim.color.copy(satin.color).multiplyScalar(1.62);
-    leather.color.copy(leathers[a]).lerp(leathers[b],f-a);
-    cushion.color.copy(leather.color);
-    piping.color.copy(leather.color).multiplyScalar(.83);
-    camera.zoom=1+detail*.34;
-    camera.aspect=aspect;
-    camera.position.z=9.74*max(1,.99/aspect);
-    camera.updateProjectionMatrix();
-    root.position.set(.145+.04*detail,-.1+.037*sin(t*.72)+.45*detail,0);
-    root.rotation.set(-.049+y*.083,.86+.048*sin(t*.44)+x*.16,-.083+.035*sin(t*.66),'ZXY');
-    scene.environmentRotation.set(.26+y*.12,1.27+.16*sin(t*.64)+x*.32,-.25);
-    renderer.render(scene,camera);
-  };
-  return {scene,camera,render};
 }

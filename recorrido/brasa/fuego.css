@@ -1,0 +1,178 @@
+/* Brasa · Nuestra parrilla */
+#fuego {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:grid;
+  align-items:center;
+  min-height:clamp(640px,59vw,96svh);
+  padding:6.5vw var(--pad) 6.5vw 43%;
+  color:var(--paper);
+  --ascua:#ff7940;
+  background:
+    radial-gradient(ellipse at 38% 109%,#91321266,transparent 51%),
+    radial-gradient(ellipse at 94% 3%,#42221785,transparent 41%),
+    #100d0b;
+}
+#fuego:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  background-size:160px;
+  opacity:.068;
+}
+.fogon {
+  position:absolute;
+  z-index:-4;
+  inset:0 auto 0 0;
+  width:66%;
+  mask-image:linear-gradient(90deg,#000 36%,#000f 43%,#000b 60%,#0004 78%,transparent 99%);
+}
+.fogon img {
+  position:absolute;
+  top:-7%;
+  height:114%;
+  object-position:42% 51%;
+}
+.fogon:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 89% 49%,#110b09ed 3%,#150e0aa8 24%,transparent 53%),
+    linear-gradient(0deg,#0b0505bd,transparent 34%,transparent 75%,#0c080587),
+    linear-gradient(90deg,#421b090f,#3c170936);
+}
+.madera {
+  position:absolute;
+  z-index:-3;
+  pointer-events:none;
+  right:0;
+  inset-block:0;
+  width:46%;
+  mask-image:radial-gradient(ellipse at 99% 7%,#000 6%,#0008 34%,#0002 56%,transparent 76%),
+             radial-gradient(ellipse at 115% 127%,#000 1%,transparent 54%);
+}
+.madera canvas { display:block;width:100%;height:100%;opacity:.74 }
+.rescoldos {
+  z-index:-2;
+  position:absolute;
+  inset:0 37% 0 0;
+  pointer-events:none;
+}
+.rescoldos:before {
+  content:"";
+  position:absolute;
+  inset:30% 18% 0 16%;
+  background:radial-gradient(ellipse at 51% 41%,#ff590043,transparent 54%);
+}
+.rescoldos i {
+  position:absolute;
+  width:var(--w);
+  height:calc(var(--w) * 1.9);
+  background:#ffb355;
+  box-shadow:0 0 4px 1px #fb520eaf;
+  opacity:0;
+  border-radius:100% 10%;
+}
+.relato { position:relative }
+.origen {
+  display:flex;
+  gap:1.1em;
+  align-items:center;
+  text-transform:uppercase;
+  font:400 clamp(12px,.96vw,23px)/1.25 Ticket,monospace;
+  letter-spacing:.2em;
+  color:#ffb378;
+  margin-left:9vw;
+}
+.origen svg {width:2.75em;min-width:0}
+.origen span {height:1px;width:3.6em;background:#ffa86aaa;transform-origin:left}
+#titulo-fuego {
+  font:400 10.35vw/.86 var(--s);
+  letter-spacing:-.068em;
+  margin:.19em 0 .34em;
+}
+#titulo-fuego span { display:block;white-space:nowrap }
+#titulo-fuego span+span {margin-left:.675em}
+#titulo-fuego em {color:var(--ascua);letter-spacing:-.06em}
+.sobremesa {margin-left:11vw;width:min(33vw,30em)}
+.sobremesa p {font:400 clamp(16px,1.25vw,28px)/1.56 Book,sans-serif;letter-spacing:-.015em;text-wrap:pretty;color:#eddfcf}
+.sobremesa p+p {margin-top:.75em}
+.convite {
+  margin-top:1.4em;
+  position:relative;
+  justify-content:space-between;
+  gap:1.75em;
+  padding:0 0 .34em;
+  font:400 clamp(23px,1.86vw,42px)/1.3 var(--s);
+  letter-spacing:-.04em;
+}
+.convite svg {width:1.1em;min-width:0;color:var(--ascua);transition:transform .55s var(--ease)}
+.convite:before,.convite:after {content:"";position:absolute;inset:auto 0 0;height:1px;background:#f5d2a6a3}
+.convite:after {background:var(--ascua);transform:scaleX(0);transform-origin:left;transition:transform .65s var(--ease)}
+.convite:is(:hover,:focus-visible):after {transform:scaleX(1)}
+.convite:is(:hover,:focus-visible) svg {transform:translate(13%,-13%)}
+@media(min-width:741px) and (max-width:1050px) {
+  .sobremesa {width:40vw;margin-left:7vw}
+  .origen {margin-left:7vw}
+  #titulo-fuego {margin:.27em 0 .45em}
+}
+@media(max-width:740px) {
+  #fuego {
+    min-height:0;
+    padding:63vw var(--pad) 14vw;
+    background:radial-gradient(ellipse at -15% 64%,#ab39092b,transparent 52%),#100d0b;
+  }
+  .fogon {
+    width:100%;
+    height:115vw;
+    mask-image:linear-gradient(#000 37%,#000b 54%,#0003 75%,transparent 95%);
+  }
+  .fogon img {object-position:50% 61%}
+  .fogon:after {background:linear-gradient(0deg,#110908eb 0%,transparent 67%),linear-gradient(155deg,#180e068c,transparent 35%)}
+  .rescoldos {inset:0 0 auto;height:82vw}
+  .madera {
+    width:76%;inset-block:55vw 0;
+    mask-image:radial-gradient(ellipse at 118% 39%,#000d,transparent 56%);
+  }
+  .origen {margin-left:0;letter-spacing:.17em;font-size:clamp(11px,2.68vw,15px)}
+  .origen svg {width:2.55em}
+  #titulo-fuego {font-size:18.7vw;margin:.25em 0 .52em}
+  #titulo-fuego span+span {margin-left:.59em}
+  .sobremesa {width:auto;margin:0 2% 0 8%}
+  .sobremesa p {font-size:clamp(16px,3.6vw,20px)}
+  .convite {margin-top:1.15em;font-size:clamp(24px,5.8vw,32px)}
+}
+@keyframes avivar {
+  from {opacity:.35;transform:scale(.95)}
+  to {opacity:.95;transform:scale(1.07) translateY(-3%)}
+}
+@keyframes volar {
+  0% {transform:translate(0,0) rotate(8deg)}
+  12% {opacity:.77}
+  46% {opacity:.31;transform:translate(calc(var(--dx)*.23),calc(var(--dy)*.52)) rotate(73deg)}
+  70% {opacity:.64}
+  100% {opacity:0;transform:translate(var(--dx),var(--dy)) rotate(160deg)}
+}
+@keyframes parrilla-scroll {from{transform:translateY(-5%)}to{transform:translateY(5%)}}
+@media(prefers-reduced-motion:no-preference) {
+  .relato.reveal {translate:none;transition:opacity 1s}
+  #titulo-fuego span,.origen span,.sobremesa {transition:transform 1.55s var(--ease)}
+  #titulo-fuego span+span {transition-delay:.09s}
+  .sobremesa {transition-delay:.16s}
+  .pending .origen span {transform:scaleX(.05)}
+  .pending #titulo-fuego span {transform:translate(-5%,.25em)}
+  .pending #titulo-fuego span+span {transform:translate(5%,.25em)}
+  .pending .sobremesa {transform:translateY(1.5em)}
+  .rescoldos:before {animation:avivar 2.75s ease-in-out infinite alternate paused}
+  .rescoldos i {animation:volar var(--dur) ease-out var(--delay) infinite paused}
+  #fuego.encendido .rescoldos:before,#fuego.encendido .rescoldos i {animation-play-state:running}
+  @supports (animation-timeline:view()) {
+    #fuego {view-timeline:--parrilla block}
+    .fogon img {animation:parrilla-scroll linear both;animation-timeline:--parrilla}
+  }
+}

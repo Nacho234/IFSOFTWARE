@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f9f8f5">
+  <meta name="description" content="Traza, estudio de arquitectura en Buenos Aires. Obra nueva, reformas e interiores en Argentina.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 0h40v40h-8V8H0ZM0 15h25v25h-9V24H0ZM0 31h9v9H0Z'/%3E%3C/svg%3E">
+  <title>Traza · Estudio de arquitectura</title>
+  <link rel="stylesheet" href="traza.css">
+  <script src="traza.js" defer></script>
+<script defer src="../volver.js"></script></head>
+<body id="inicio">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="brand" viewBox="0 0 42 42"><path fill="currentColor" stroke="none" d="M0 0h42v42h-9V9H0ZM0 16h26v26h-9V25H0ZM0 32h10v10H0Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-8-8 8 8-8 8"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M4 20 20 4M6 4h14v14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M3 3 21 21M3 21 21 3"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M2 2h8v8H2ZM14 2h8v8h-8ZM2 14h8v8H2ZM14 14h8v8h-8Z"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M1 4h22M1 12h22M1 20h22"/></symbol>
+</svg>
+<header>
+  <a href="#inicio" class="mark" aria-label="Traza, inicio"><svg aria-hidden="true"><use href="#brand"/></svg></a>
+  <p class="label">Arquitectura <span>/</span> Buenos Aires</p>
+  <nav aria-label="Navegación principal">
+    <a href="#proyectos">Proyectos</a>
+    <a href="#planta" class="plan-link">Planta</a>
+    <a href="#estudio">Estudio</a>
+    <button class="contact">Contacto <svg aria-hidden="true"><use href="#up"/></svg></button>
+  </nav>
+</header>
+<main>
+  <h1>
+    <span class="sr">Traza</span>
+    <svg class="word" viewBox="0 0 1036 206" aria-hidden="true">
+      <path d="M0 0H215V57H146V206H69V57H0Z"/>
+      <path fill-rule="evenodd" d="M227 0H345Q430 0 430 72Q430 116 385 134L445 206H352L304 143V206H227ZM304 53V97H332Q359 97 359 74Q359 53 332 53Z"/>
+      <path fill-rule="evenodd" d="M407 206 486 0H573L655 206H573L563 173H491L480 206ZM504 126H550L527 49Z"/>
+      <path d="M615 0H817V47L726 149H815V206H607V158L701 57H615Z"/>
+      <path fill-rule="evenodd" d="M788 206 867 0H954L1036 206H954L944 173H872L861 206ZM885 126H931L908 49Z"/>
+    </svg>
+  </h1>
+  <section id="destacado" aria-label="Proyecto destacado">
+    <div class="project-bar">
+      <span id="counter">01 &nbsp;/&nbsp; 04</span>
+      <span id="current" aria-live="polite">Casa Umbral</span>
+      <button id="read-project"><svg aria-hidden="true"><use href="#up"/></svg>Ver proyecto</button>
+    </div>
+    <div class="stage">
+      <button class="photo" id="cover" aria-label="Abrir Casa Umbral"><img src="1.webp" fetchpriority="high" alt="Fachada de hormigón visto y espejo de agua de Casa Umbral"></button>
+      <span id="inspect" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#up"/></svg></span>
+      <div class="photo-info" aria-hidden="true"><span>01</span> <i></i> <span>Pilar, 2025</span></div>
+      <div class="arrows">
+        <button class="prev" aria-label="Proyecto anterior"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="next" aria-label="Proyecto siguiente"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section id="proyectos" aria-labelledby="works-title">
+    <div class="section-label">
+      <h2 id="works-title">Obras elegidas<sup>(04)</sup></h2>
+      <div role="group" aria-label="Vista de proyectos" class="modes">
+        <button id="gallery-mode" aria-pressed="true" aria-controls="works"><svg aria-hidden="true"><use href="#grid"/></svg>Galería</button>
+        <button id="index-mode" aria-pressed="false" aria-controls="works"><svg aria-hidden="true"><use href="#list"/></svg>Índice</button>
+      </div>
+    </div>
+    <div id="works"></div>
+  </section>
+  <section id="planta" aria-labelledby="plan-title">
+    <div class="page-top"><span><i class="dot"></i> Cuaderno de obra</span><span>Casa Umbral &nbsp; / &nbsp; Pilar</span><span>Lámina 01 &nbsp; — &nbsp; PB</span></div>
+    <div class="plan-layout">
+      <div class="plan-copy">
+        <h2 id="plan-title">Dentro de<br>la planta.</h2>
+        <p>En Casa Umbral, una galería une el interior con el jardín. Recorré los tres espacios del plano.</p>
+        <div class="zones" role="group" aria-label="Explorar la planta">
+          <button aria-pressed="true"><em>01</em> Estar <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false"><em>02</em> Galería <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false"><em>03</em> Patio <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+        <p id="zone-text" aria-live="polite">Dos paños de vidrio se deslizan hacia el muro lateral. Cuando se abren, el piso de piedra continúa hasta la galería.</p>
+        <button id="plan-project">Ver Casa Umbral <svg aria-hidden="true"><use href="#up"/></svg></button>
+      </div>
+      <div class="plan-board">
+        <div class="blueprint" data-zone="0">
+          <svg viewBox="0 0 900 620" role="img" aria-label="Planta baja de Casa Umbral, con estar a la izquierda, galería al jardín y patio con un olivo.">
+            <defs>
+              <pattern id="pool" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 0h22v22H0Z" stroke-opacity=".42"/></pattern>
+              <pattern id="deck" width="8" height="16" patternUnits="userSpaceOnUse"><path d="M0 0v16" stroke-opacity=".65"/></pattern>
+              <pattern id="dots" width="19" height="29" patternUnits="userSpaceOnUse"><path d="M1 9h2m11 12h1" stroke-width="2" stroke-opacity=".55"/></pattern>
+              <g id="chair"><rect x="-11" y="0" width="22" height="24" rx="5"/><path d="M-11 6h22"/></g>
+              <g id="tree">
+                <path d="M-43 4q-6-15 3-22-3-14 14-16 7-14 20-9 17-7 22 4 20-1 21 16 16 8 6 22 9 16-7 24-1 15-16 12-11 18-26 7-19 5-24-11-12 2-10-14-11-2-3-13Z"/>
+                <path d="m0 0-25-24m9 9-14-1M0 0l17-22m-7 11 4-20M0 0l34 9m-13-4 10-8M0 0l-6 36m2-13-19 3M0 0l-36 3M0 0l18 24M0 0l-6-35"/>
+                <circle r="5"/><circle r="33" stroke-dasharray="2 5"/>
+              </g>
+            </defs>
+            <g stroke-opacity=".5" stroke-width=".85">
+              <path d="M24 65h850M24 226h850M24 411h850M24 498h850M76 18v578M348 18v578M598 18v578M820 18v578" stroke-dasharray="20 5 3 5"/>
+              <path d="M48 65v433M68 38h764M590 572h234M66 545h470M42 71l12-12m-12 172 12-12M42 417l12-12M42 504l12-12M70 44l12-12M342 44l12-12M592 44l12-12M814 44l12-12"/>
+              <path d="M76 498h458v63H76Zm459-87h63v150h-63Z" fill="url(#dots)"/>
+              <rect x="76" y="411" width="458" height="87" fill="url(#deck)"/>
+              <rect x="598" y="448" width="222" height="111" fill="url(#pool)"/>
+            </g>
+            <g class="zone-fill">
+              <path d="M76 226H348V411H76Z"/><path d="M76 411H534V498H76Z"/><path d="M534 226H820V448H598V411H534Z"/>
+            </g>
+            <g class="built" stroke-width="6" stroke-linecap="square">
+              <path d="M76 377V65H820V226H710m-165 0H426m-78-161v161H216m-83 0H76m522-161v161m-64 4v50m0 75v56h-35m-423 0h28m208 0h62"/>
+              <path d="M107 66v70h65V66m59 0v74h117m-60-74v74m173-75v86h58V65m172 0v64h61V65" stroke-width="3"/>
+              <path d="M76 498h3m268 0h3m180 0h4m-186-87v-4M598 448H820v111H598Z" stroke-width="8"/>
+            </g>
+            <g class="furniture">
+              <path d="M77 377v34m27 2h208m-208-6h208m62 0h126m-126 6h126m34-57v-77m-6 77v-77M545 226h166m-166 5h166M133 226h83"/>
+              <path d="M131 226v-59a59 59 0 0 1 59 59m158 0v-65a65 65 0 0 1 65 65m121 124h-52a52 52 0 0 1 52-52"/>
+              <rect x="106" y="251" width="40" height="125" rx="4"/><path d="M117 251v125m0-44h29m-29-40h29"/>
+              <rect x="171" y="277" width="62" height="76" rx="30"/>
+              <rect x="265" y="258" width="46" height="46" rx="10" transform="rotate(27 288 281)"/>
+              <rect x="265" y="336" width="46" height="46" rx="10" transform="rotate(-27 288 359)"/>
+              <rect x="356" y="286" width="125" height="64" rx="7"/>
+              <use href="#chair" transform="translate(376 265)"/><use href="#chair" transform="translate(418 265)"/><use href="#chair" transform="translate(460 265)"/>
+              <use href="#chair" transform="translate(376 371) rotate(180)"/><use href="#chair" transform="translate(418 371) rotate(180)"/><use href="#chair" transform="translate(460 371) rotate(180)"/>
+              <path d="M379 67v33h64V67m-64 33 64-33m-64 0 64 33M224 65v75M520 95h77v85h-77m23-85v85m25-85v85"/>
+              <rect x="179" y="74" width="34" height="93" rx="4"/><rect x="250" y="81" width="19" height="36" rx="9"/>
+              <rect x="619" y="67" width="60" height="80"/><rect x="622" y="71" width="53" height="15" rx="4"/>
+              <rect x="764" y="67" width="40" height="80"/><path d="M764 78h40M619 95h60"/>
+              <path d="M109 455h187m-187 7h187m217 3H335M109 477h401M590 417h229m-229 8h229"/>
+              <use href="#tree" transform="translate(696 325) scale(1.63)"/><use href="#tree" transform="translate(577 344) scale(.59)"/>
+              <use href="#tree" transform="translate(800 372) scale(.61)"/><use href="#tree" transform="translate(125 537) scale(.51)"/>
+            </g>
+            <g class="dims">
+              <text x="195" y="33">7.60</text><text x="452" y="33">7.00</text><text x="693" y="33">6.20</text>
+              <text x="825" y="605">N</text><path d="m848 612 8-27 8 27-8-6z"/>
+              <text x="250" y="596">A — A</text><text x="618" y="497">AGUA</text>
+            </g>
+          </svg>
+          <button aria-label="01 Estar" aria-pressed="true">01</button>
+          <button aria-label="02 Galería" aria-pressed="false">02</button>
+          <button aria-label="03 Patio" aria-pressed="false">03</button>
+        </div>
+        <div class="plan-key"><span>Planta baja</span><span>Esquema sin escala</span></div>
+      </div>
+    </div>
+  </section>
+  <section id="estudio" aria-labelledby="studio-title">
+    <div class="outline">
+      <p class="label"><span class="dot"></span>Buenos Aires, Argentina</p>
+      <svg viewBox="0 0 468 236" fill="none" stroke="currentColor" aria-label="Dibujo de una vivienda en perspectiva" role="img">
+        <path d="m8 157 286-98 162 50-287 100Z M68 137v-25l178-62 152 48v28M70 112l150 47 178-61 M220 159v32M157 180v-41M185 189v-41M308 161v-32M258 178v-32M345 148v-32 M125 179v-50 M96 169v-48M375 137v-31"/>
+        <path d="m44 84 192-65 185 58-196 68L44 84v-9l192-65 185 58v9M225 145v-9l196-68M225 136 44 75M44 84v26l182 62 195-67V77M226 172v-27"/>
+        <path d="m86 184 23-8 62 19 203-68 17 5-221 75z M13 158l156 50 283-97v6L169 215 13 164Z"/>
+        <path d="m53 193 116 37 244-85M53 188v10m116 24v13m244-96v12M248 12l-6-8m170 53 6 8m-173-57 170 53" stroke-width=".55"/>
+        <path class="beam" d="m44 75 181 61 196-68M225 136v35M70 119v58M389 115v18"/>
+      </svg>
+      <span>01 &nbsp;/&nbsp; Casa Umbral</span>
+    </div>
+    <div>
+      <h2 id="studio-title">El estudio</h2>
+      <p class="intro">Hacemos casas que se abren al paisaje. A veces, el primer trazo es la sombra de un árbol.</p>
+      <p>Trabajamos desde Buenos Aires en proyectos residenciales en todo el país. Acompañamos cada obra desde la primera visita al terreno hasta la entrega de las llaves.</p>
+      <details><summary>Obra nueva</summary><p>Empezamos por el sitio y tu forma de habitarlo. Desarrollamos el anteproyecto, los planos de obra y la documentación para construir.</p></details>
+      <details><summary>Reformas e interiores</summary><p>Relevamos lo existente y definimos qué conservar. Proyectamos circulaciones, mobiliario a medida e iluminación para darle otro uso al espacio.</p></details>
+      <details><summary>Dirección de obra</summary><p>Coordinamos oficios, secuencias de trabajo y visitas a obra para cuidar los tiempos y la calidad de cada terminación.</p></details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div><button class="contact">Hablemos <svg aria-hidden="true"><use href="#up"/></svg></button><a href="#inicio" aria-label="Traza, volver arriba"><svg class="word" viewBox="0 0 1036 206" aria-hidden="true"></svg></a></div>
+  <div class="credits"><a href="../index.html#sitios">Volver a IFSOFTWARE ↗</a><a href="#inicio">Volver arriba ↑</a></div>
+</footer>
+<dialog id="project" aria-labelledby="project-name">
+  <div class="dialog-nav">
+    <p id="caption"></p>
+    <button type="button" class="close" aria-label="Cerrar proyecto" autofocus>Cerrar <svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div class="detail">
+    <div class="zoom-frame">
+      <button id="enlarge" aria-label="Ampliar foto" aria-pressed="false">
+        <img alt="" id="detail-image">
+      </button>
+      <span aria-hidden="true">+</span>
+    </div>
+    <div id="facts">
+      <h2 id="project-name" aria-live="polite"></h2>
+      <p id="story"></p>
+      <dl></dl>
+      <button class="contact">Consultar por un proyecto <svg aria-hidden="true"><use href="#up"/></svg></button>
+    </div>
+  </div>
+  <button id="next-detail">Obra siguiente <strong></strong><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</dialog>
+<dialog id="contact" aria-labelledby="contact-title">
+  <div class="dialog-nav"><a class="mark" href="#inicio" aria-label="Traza, inicio"><svg aria-hidden="true"><use href="#brand"/></svg></a><button type="button" class="close" autofocus aria-label="Cerrar contacto">Cerrar <svg aria-hidden="true"><use href="#close"/></svg></button></div>
+  <h2 id="contact-title">Hablemos</h2>
+  <p class="demo">Formulario de demostración. Podés descargar tu consulta sin enviarla ni guardar datos en el sitio.</p>
+  <form id="brief">
+    <div class="pair">
+      <label>Nombre<input autocomplete="name" name="nombre" required type="text" maxlength="70" placeholder="Tu nombre" pattern=".*\S.*"></label>
+      <label>Correo<input autocomplete="email" name="email" required type="email" maxlength="150" placeholder="nombre@correo.com"></label>
+    </div>
+    <label>Tipo de proyecto<select name="tipo"><option>Obra nueva</option><option>Reforma</option><option>Interiores</option><option>Dirección de obra</option></select></label>
+    <label>¿Qué tenés en mente?<textarea rows="3" name="mensaje" required maxlength="1200" placeholder="Contanos sobre el lugar y el proyecto."></textarea></label>
+    <button class="submit">Preparar consulta <svg aria-hidden="true"><use href="#up"/></svg></button>
+  </form>
+  <div id="ready" hidden>
+    <h3 role="status">Tu consulta está lista.</h3>
+    <p></p>
+    <a class="submit" download="Traza-consulta.txt">Descargar consulta ↓</a>
+    <button type="button" id="edit">Editar datos</button>
+  </div>
+</dialog>
+</body>
+</html>

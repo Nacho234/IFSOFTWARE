@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex"><meta name="theme-color" content="#f5f6f3">
+  <title>Surco · Gestión de tienda</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="panel.css">
+  <script defer src="../surco/productos.js"></script>
+  <script defer src="../surco/stock.js"></script>
+  <script defer src="panel.js"></script>
+<link rel="stylesheet" href="informe.css"><script defer src="../volver.js"></script></head>
+<body>
+<aside>
+  <a class="logo" href="#resumen"><svg viewBox="0 0 54 48" aria-hidden="true"><g stroke-width="1.9"><path d="M2 29H52M4 33H50M7 37H46M12 41H41M20 45H34M13 29a14 14 0 0 1 28 0"/><path d="M27 1V11M15 4L19 13M5 14L13 19M0 23L10 25M39 4L35 13M49 14L41 19M54 23L44 25"/></g></svg>Surco</a>
+  <small>Gestión de tienda</small>
+  <nav aria-label="Panel">
+    <a href="#resumen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Resumen</a>
+    <a href="#pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20L21 21H3ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>Pedidos<span id="badge"></span></a>
+    <a href="#inventario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7 12 2l9.5 5v10L12 22l-9.5-5zM12 22V12L2.5 7M12 12l9.5-5M7 4.7l10 5v4"/></svg>Inventario</a>
+  </nav>
+  <div class="external">
+    <a href="../surco/index.html">Ver tienda <span>↗</span></a>
+    <a href="../index.html#sistemas">IFSOFTWARE <span>↗</span></a>
+  </div>
+</aside>
+<main>
+  <header><div><div class="line"><i></i> Demo local</div><h1>Resumen</h1></div><div class="actions"><button id="download" aria-label="Descargar CSV" title="Descargar CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Exportar</span></button><button type="button" id="action" class="primary"></button></div></header>
+  <section id="stages" aria-label="Pedidos por estado"></section><section id="overview" aria-label="Ventas">
+    <div class="card">
+      <div class="line"><h2>Ventas</h2><select id="period" aria-label="Período de ventas"><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option></select></div>
+      <strong id="money"></strong>
+      <div id="stats"></div><div class="chartTools"><button id="columnsMode" aria-pressed="true">Barras</button><button id="lineMode" aria-pressed="false">Curva</button></div>
+      <div id="chart"></div>
+    </div>
+    <div class="card">
+      <div class="line"><h2>Más vendidos</h2><a href="#inventario" aria-label="Ver inventario">↗</a></div>
+      <div id="top"></div>
+    </div>
+  </section>
+  <section class="card" id="orders" aria-label="Pedidos">
+    <div id="recent" class="line"><h2>Últimos pedidos</h2><a href="#pedidos">Ver todos &nbsp;→</a></div>
+    <div class="line" id="filters" hidden>
+      <input id="query" type="search" aria-label="Buscar pedido" placeholder="Buscar pedido o producto">
+      <select id="status" aria-label="Estado del pedido"><option value="">Todos los estados</option></select>
+    </div>
+    <div id="visibleCount" hidden></div><div id="orderList"></div>
+  </section>
+  <section class="card" id="stock" hidden aria-label="Stock de la tienda"></section>
+  <footer>Datos de prueba guardados en este navegador. <a href="../surco/index.html">Hacer una compra en Surco ↗</a></footer>
+</main>
+<dialog aria-labelledby="title"><button class="close" aria-label="Cerrar">×</button><small>Surco &nbsp; / &nbsp; Gestión</small><h2 id="title"></h2><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>

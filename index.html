@@ -59,6 +59,8 @@
 
   <link rel="stylesheet" href="noir.css">
   <link rel="stylesheet" href="entrada.css">
+<link rel="stylesheet" href="assets/menu.css">
+<script defer src="assets/menu.js"></script>
 </head>
 <body>
 <div id="if-intro" hidden>
@@ -97,7 +99,7 @@
   <header class="wrap top">
    <a class="brand" href="#inicio" aria-label="IFSOFTWARE, inicio"><svg aria-hidden="true"><use href="#monograma"/></svg><span>Estudio independiente</span></a>
    <nav aria-label="Principal" class="micro"><a class="line" href="#estudio">Servicios</a><a class="line" href="#contacto">Contacto</a>
-    <button class="menuBtn" id="openMenu" aria-label="Abrir menú" aria-controls="menu" aria-haspopup="dialog"><i></i><i></i></button>
+    <button type="button" id="openMenu" aria-label="Abrir menú" aria-controls="menu" aria-haspopup="dialog"><i></i><i></i></button>
    </nav>
   </header>
   <div id="firma">
@@ -126,17 +128,17 @@
       <div class="svcRow live">
        <button type="button" aria-expanded="true" aria-controls="srvWeb"><span class="micro">01</span>Sitios web<span class="svcDot"></span></button>
        <div class="svcText" id="srvWeb"><div><p>Creamos sitios a medida con animaciones y modelos 3D que tus clientes pueden explorar desde cualquier ángulo.</p>
-       <a href="#relojes" class="caseLink">Explorar una web en 3D <span>↗</span></a></div></div>
+       <a href="recorrido/index.html#sitios" class="caseLink">Ver sitios web <span>↗</span></a></div></div>
       </div>
       <div class="svcRow">
        <button type="button" aria-expanded="false" aria-controls="srvShop"><span class="micro">02</span>E-commerce<span class="svcDot"></span></button>
        <div class="svcText" id="srvShop" inert><div><p>Diseñamos tu tienda online e integramos el catálogo, los medios de pago y las opciones de envío.</p>
-       <button type="button" class="caseLink" data-brief="1" aria-controls="brief" aria-haspopup="dialog">Consultar por una tienda <span>↗</span></button></div></div>
+       <a href="recorrido/index.html#tiendas" class="caseLink">Ver tiendas online <span>↗</span></a></div></div>
       </div>
       <div class="svcRow">
        <button type="button" aria-expanded="false" aria-controls="srvOps"><span class="micro">03</span>Sistemas<span class="svcDot"></span></button>
        <div class="svcText" id="srvOps" inert><div><p>Creamos sistemas que conectan tus herramientas, centralizan la información y automatizan tareas repetitivas.</p>
-       <button type="button" class="caseLink" data-brief="2" aria-controls="brief" aria-haspopup="dialog">Consultar por un sistema <span>↗</span></button></div></div>
+       <a href="recorrido/gestion/index.html" class="caseLink">Probar el sistema <span>↗</span></a></div></div>
       </div>
     </div>
   </div>
@@ -321,15 +323,7 @@
  <a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#monograma"/></svg>IFSOFTWARE</a>
  <a href="#inicio" class="line">Volver al inicio</a>
 </footer>
-<dialog id="menu" aria-label="Menú de navegación">
- <div class="wrap top" tabindex="-1" autofocus><a class="brand" href="#inicio"><svg aria-hidden="true"><use href="#monograma"/></svg>IFSOFTWARE</a><button data-close class="tool" aria-label="Cerrar menú"><svg aria-hidden="true"><use href="#cruz"/></svg></button></div>
- <nav class="wrap" aria-label="Secciones">
-  <a href="#estudio">Servicios</a>
-  <a href="3d/index.html">Estudio 3D</a>
-  <a href="#contacto">Contacto</a>
- </nav>
- <div class="wrap demo-control"><span class="micro"><i class="spark"></i> Vista de prueba</span><button type="button" id="switch-section" role="switch" aria-checked="true" aria-controls="pantallas" aria-keyshortcuts="p" title="Mostrar u ocultar la sección de pantallas (P)">Incluir «Pantallas» <i aria-hidden="true"></i></button></div>
-</dialog>
+<details class="wrap demo-control"><summary class="micro">Vista de prueba</summary><button type="button" id="switch-section" role="switch" aria-checked="true" aria-controls="pantallas" aria-keyshortcuts="p" title="Mostrar u ocultar la sección de pantallas (P)">Incluir «Pantallas» <i aria-hidden="true"></i></button></details>
 <dialog id="brief" aria-labelledby="brief-title">
  <div class="top"><p class="micro">IFSOFTWARE &nbsp; / &nbsp; Contacto</p><button data-close class="tool" aria-label="Cerrar formulario"><svg aria-hidden="true"><use href="#cruz"/></svg></button></div>
  <h2 id="brief-title">Tu proyecto</h2>

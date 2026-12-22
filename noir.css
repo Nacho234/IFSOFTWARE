@@ -39,9 +39,6 @@ img,canvas,svg{display:block}svg{flex:none;overflow:visible}
 .brand svg{width:clamp(42px,3.93vw,96px);height:auto;transition:transform .55s var(--ease);transform-origin:45% 50%}
 .brand:hover svg{transform:skewX(12deg) scale(1.08)}
 .top nav{gap:5vw}
-.menuBtn{width:clamp(44px,3.4vw,76px);height:44px;display:grid;align-content:center;gap:clamp(7px,.88vw,15px);justify-items:end}
-.menuBtn i{width:min(3.2vw,100%);min-width:34px;display:block;background:currentColor;height:1.5px;transition:transform .55s var(--ease);transform-origin:right}
-.menuBtn:hover i:last-child{transform:scaleX(.6)}
 
 /* Retratos en planos independientes */
 #inicio{position:relative;isolation:isolate;background:#000;overflow:hidden;height:clamp(570px,60vw,110svh);min-height:max(52vw,92svh);color:#fafafa}
@@ -90,12 +87,6 @@ dialog{max-height:100dvh;border:none;background:var(--paper);color:var(--ink);wi
 dialog::backdrop{background-color:#000a;backdrop-filter:blur(8px)}
 dialog .tool:hover:not(:disabled){background:var(--ink);color:var(--paper)}
 @keyframes slide{from{transform:translateX(100%)}}
-#menu{height:100dvh;animation-name:down}
-@keyframes down{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
-#menu nav{display:block;margin-block:3vh 7vh}
-#menu nav a{border-top:1px solid #0004;display:flex;justify-content:space-between;align-items:center;font:400 min(6vw,8.9vh)/1.42 Ar,sans-serif;letter-spacing:-.072em;transition:padding .58s var(--ease)}
-#menu nav a:last-child{border-bottom:1px solid #0004}
-#menu nav a:hover{padding-left:3vw}
 #brief{width:min(100%,630px);height:100dvh;padding:0 clamp(22px,4vw,60px) 30px;letter-spacing:-.02em;font-size:1.05rem;color-scheme:light}
 #brief .top{height:88px;border-bottom:1px solid #0005}
 #brief-title{font-size:clamp(3rem,6vw,5rem);margin:2.4rem 0 .26em}
@@ -142,7 +133,6 @@ dialog .tool:hover:not(:disabled){background:var(--ink);color:var(--paper)}
  #saludo{margin:11vw auto 13vw;transform:scaleX(1.12)}
  footer{padding:6vw 0}
  footer .brand{font-size:inherit}
- #menu nav a{font-size:12vw;line-height:1.72}
  #brief fieldset label span{font-size:.94rem;padding:.85em .92em}
  .actionRow .pill{font-size:1rem}
 }
@@ -279,8 +269,6 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 #relojes{border-bottom:0}
 #contacto{padding:5.8vw 0 4.8vw}
 #saludo{font-size:21.3vw;margin-block:4.32vw}
-#menu nav a{font-size:min(5.4vw,7.15vh)}
-#menu nav{margin-block:1.6vh 4vh}
 .proof *{animation:none!important;transition:none!important}
 .proof #saludo span{transform:none!important;opacity:1!important}
 .proof #inicio{height:60vw;min-height:0}
@@ -298,7 +286,6 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
  .svcRow>button{font-size:10.3vw;min-height:60px;padding-block:.32em}.svcRow>button .micro{padding-top:.42em}
  .svcText>div{padding-inline:8.5vw 1vw}.svcText p{font-size:1rem}.caseLink{margin-bottom:6vw}
  .projectHead{display:block;padding-block:12vw 8vw}.projectHead h2{font-size:10.56vw}.projectHead p{text-align:left;margin-top:3vw}
- #menu nav a{font-size:9vw;min-height:10vh}
  #contacto{padding:14vw 0}
  #saludo{margin:12vw auto;width:100%;padding-right:.021em;transform-origin:50% 50%;font-kerning:none}
  #saludo span{flex:0 0 auto;backface-visibility:hidden;text-shadow:0 .052em #ffffff49,0 .104em #ffffff2e,0 .156em #ffffff18}
@@ -306,7 +293,7 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 
 .svcRow>button{word-spacing:.09em}.kinetic .ground{opacity:.48}.svcText p{min-height:4.2em}.labHead p{width:37%}@media(max-width:760px){.labHead p{width:100%}.svcText p{min-height:5.6em}}
 
-#menu nav{margin-top:7vh}#contacto{border-top:1px solid #ffffff20}
+#contacto{border-top:1px solid #ffffff20}
 
 .cara{background-image:url("assets/socios.webp")}
 .noir{position:relative;isolation:isolate;overflow:hidden;width:100%;height:56.25vw;background:#080808;color:#f1f1ed}
@@ -438,23 +425,12 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 .n3-note{max-height:none}
 .n3-ways,.n3-copy h2,.n1-copy h2{position:relative}
 .noir:not(.in-frame) .n1-machine{will-change:auto}
-#menu{display:none}
-#menu[open]{display:flex;flex-direction:column}
-#menu .top{height:clamp(70px,11dvh,115px);flex:none}
-#menu .top:focus{outline:none}
-#menu .brand svg{aspect-ratio:56/42}
-#menu .brand{min-height:44px;-webkit-tap-highlight-color:transparent}
-#menu .brand:focus-visible{outline:1px solid #08080870;outline-offset:3px}
-#menu nav{margin:auto;flex:none}
-#menu nav a{font-size:min(7vw,10dvh);line-height:1.05;letter-spacing:-.064em;min-height:max(52px,16dvh)}
-#menu nav a:focus-visible{outline-offset:0}
-#menu nav a:hover{padding-left:1.4vw}
-.demo-control{display:flex;gap:1.25em;align-items:center;justify-content:space-between;min-height:clamp(64px,10dvh,118px);flex:none}
-.demo-control .micro{font-size:clamp(10px,1vw,16px)}
+.demo-control{color:#bfbfbd;padding-bottom:14px}
+.demo-control summary{font-size:11px;cursor:pointer;width:fit-content;padding:12px 0}
 .demo-control button{display:flex;align-items:center;gap:1em;font:400 clamp(14px,1.25vw,23px)/1.2 Book,sans-serif;letter-spacing:-.03em;min-height:44px}
 .demo-control button i{width:2.7em;height:1.52em;background:#7e7e7d;border-radius:99px;position:relative;transition:background .35s}
 .demo-control button i:before{position:absolute;content:"";width:1.13em;height:1.13em;left:.195em;top:.195em;background:white;box-shadow:0 1px 4px #1112;border-radius:100%;transition:transform .55s var(--ease)}
-.demo-control button[aria-checked=true] i{background:var(--ink)}
+.demo-control button[aria-checked=true] i{background:#ce410f}
 .demo-control button[aria-checked=true] i:before{transform:translateX(1.18em)}
 @media(min-width:761px) and (max-width:1050px){
  .noir .n-kicker.micro{font-size:11px}
@@ -506,13 +482,8 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
  .n5-item button{display:grid;grid-template-columns:8.1vw 1fr 7vw;align-items:center}
  .n5-item button i{justify-self:end}
  .n5-text p{margin:0 2vw 5.2vw 8.1vw}
- #menu nav a{font-size:min(13vw,10dvh);min-height:max(55px,13dvh)}
- #menu .demo-control{gap:8px;flex-wrap:wrap;justify-content:space-between;padding-block:3vw}
- #menu .demo-control button{gap:.6em}
 }
 @media(max-width:359px){
- #menu .demo-control .micro{font-size:9px}
- #menu .demo-control button{font-size:13px}
  .n1-choice button{gap:.38em}
  .n3 .n3-note{min-height:5.52em}
 }

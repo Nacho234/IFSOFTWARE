@@ -3,7 +3,7 @@
 La portada abre la subpágina desde «Explorar en 3D». Para probarla desde el proyecto, serví la raíz de motion por HTTP y entrá en /3d/. Los navegadores suelen bloquear la lectura del modelo desde file://. Para abrirla con doble clic usá la versión independiente IFSOFTWARE-Estudio-3D.html.
 
 - Nike Dunk usa el GLB provisto por el estudio. El arrastre horizontal gira el calzado y el gesto vertical permite seguir bajando en el teléfono. Los colores Negro, Rojo y Verde se leen de KHR_materials_variants.
-- Forma y materia permite comparar malla y material. El control de detalle acerca la cámara al auricular.
+- JBL Tune 720BT usa el modelo del estudio. Arrastrá para girar todo el modelo o usá las flechas con el botón enfocado. Tocá «Desarmar» para ver la apertura por etapas y «Volver a armar» para cerrar las copas con un movimiento suave. Con movimiento reducido se pasa directamente de una vista a la otra.
 - Colección 3D tiene cuadrícula y lista. Calzado, Bebidas y Audio llevan a sus escenas. Perfumería amplía una imagen de la propuesta visual.
 - En plena caída usa el avance por la sección para controlar la lata y las trayectorias de la fruta y del agua. Los botones permiten volver a cualquier capítulo.
 
@@ -17,4 +17,6 @@ La copia distribuida en media/nike_dunk.bin usa un filtro reversible seguido de 
 
 Las sombras de contacto de la Dunk están en media/contact.bin. Para recalcularlas con el mismo modelo usá `node src/bake-contacts.mjs "ruta/al/nike_dunk.glb" media/contact.bin`. El script y la escena separan los cruces de los cordones con la misma función. El sombreado se calcula una vez en el equipo de desarrollo. El navegador también guarda un mapa de sombras de la luz principal que acompaña el giro. Las estelas se anclan al borde de cada letra de NIKE y se animan con independencia del modelo.
 
-El modelo original se conserva en la carpeta de origen. Los archivos WebP son vistas previas generadas a partir de los modelos. Ámbar es la imagen de perfumería de la propuesta de diseño y aparece solamente dentro de la colección.
+El GLB de los auriculares se copia sin cambios en media/jbl/jbl_tune720bt.bin para el servidor local. Se carga al llegar a Audio, junto con el decodificador Meshopt y los mapas de media/jbl/tex. La vista estática de respaldo usa media/jbl/portada.jpg. El modelo se presenta con las coordenadas y escalas originales, en metros. Las texturas y el decodificador están acreditados en media/jbl/LICENSE.txt.
+
+Los originales se conservan en las carpetas de origen. Ámbar es la imagen de perfumería de la propuesta de diseño y aparece solamente dentro de la colección.

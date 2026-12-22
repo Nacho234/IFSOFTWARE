@@ -8,7 +8,13 @@ La raíz del sitio está junto a index.html. La web es estática. No requiere in
 
 ## Comparar el recorrido
 
-Con la tecla P o el interruptor «Incluir Pantallas» al pie del menú podés quitar y volver a mostrar el bloque de dispositivos. Al recargar, el bloque vuelve a aparecer.
+Con la tecla P o el interruptor «Incluir Pantallas» en «Vista de prueba», al pie del inicio podés quitar y volver a mostrar el bloque de dispositivos. Al recargar, el bloque vuelve a aparecer.
+
+## Menú, proyectos y Estudio 3D
+
+Los tres accesos comparten assets/menu.js y assets/menu.css. En recorrido/ están los cinco sitios, las dos tiendas y la demo de gestión de Surco. Sus datos de ejemplo se guardan en el navegador. Las compras y las reservas se simulan.
+
+Para probar las escenas de 3d/ serví la carpeta raíz por HTTP. La segunda escena usa el GLB de los JBL Tune 720BT. Los recursos y las instrucciones de compilación figuran en 3d/README.md.
 
 ## Edición
 

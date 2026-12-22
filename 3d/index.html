@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#030303">
   <title>Estudio 3D — IFSOFTWARE</title>
-  <meta name="description" content="Explorá la Nike Dunk, probá acabados en unos auriculares y dirigí una escena de producto en el estudio 3D de IFSOFTWARE.">
+  <meta name="description" content="Girá la Nike Dunk, desarmá los JBL Tune 720BT y dirigí una escena de producto en el estudio 3D de IFSOFTWARE.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 42'%3E%3Cpath fill='white' d='M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z'/%3E%3C/svg%3E">
   <link rel="preload" href="../assets/BBC.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/nike_dunk.bin" as="fetch" crossorigin>
@@ -25,7 +25,9 @@
       },{once:true});
     }
   </script>
-  <script defer src="lab.js"></script>
+  <link rel="stylesheet" href="../assets/menu.css">
+<script defer src="../assets/menu.js"></script>
+<script defer src="lab.js"></script>
 </head>
 <body class="lab">
 <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -40,7 +42,7 @@
     <header class="wrap top">
       <a class="brand" href="../index.html" aria-label="IFSOFTWARE, inicio"><svg aria-hidden="true"><use href="#if"/></svg><span>Estudio independiente</span></a>
       <nav aria-label="Principal" class="micro"><a class="line" href="../index.html#estudio">Servicios</a><a class="line" href="../index.html#contacto">Contacto</a>
-        <button class="menuBtn" id="openMenu" aria-label="Abrir menú" aria-controls="menu" aria-haspopup="dialog"><i></i><i></i></button>
+        <button type="button" id="openMenu" aria-label="Abrir menú" aria-controls="menu" aria-haspopup="dialog"><i></i><i></i></button>
       </nav>
     </header>
     <div class="word" aria-hidden="true"><div><span>NIKE</span><i class="streaks"></i></div></div>
@@ -64,32 +66,22 @@
     </div>
     <span class="sr" id="colorLive" aria-live="polite"></span>
   </section>
-  <section id="audio" aria-labelledby="audioTitle">
-    <div class="ears">
-      <div class="stage" data-stage="audio" role="img" aria-label="Auriculares en 3D con acabado metálico y malla">
-        <img class="poster" loading="lazy" data-poster="media/audio.webp" alt="">
-      </div>
-      <label class="split">
-        <input type="range" aria-label="Comparar la malla con el acabado" min="0" max="100" value="61">
-        <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M7.5 6.5 2 12l5.5 5.5m9-11L22 12l-5.5 5.5"/></svg></span>
-      </label>
+  <section id="audio" aria-label="JBL Tune 720BT">
+    <div class="stage" data-stage="audio" role="img" aria-label="Auriculares JBL Tune 720BT en 3D">
+      <div class="poster"><img loading="lazy" data-poster="media/jbl/portada.jpg" alt=""></div>
     </div>
-    <div class="audioInfo">
-      <p class="micro tag">Lab 3D &nbsp;/&nbsp; Audio</p>
-      <h2 id="audioTitle">Forma<br><em>y materia.</em></h2>
-      <div class="finishes">
-        <p class="micro">Acabado</p>
-        <div role="group" aria-label="Acabado de los auriculares">
-          <button aria-pressed="true" aria-label="Aluminio cepillado"></button>
-          <button aria-pressed="false" aria-label="Obsidiana"></button>
-          <button aria-pressed="false" aria-label="Oro champán"></button>
-        </div>
-        <p id="finishName" aria-live="polite">Aluminio cepillado</p>
-      </div>
+    <div class="jblTitle">
+      <h2><span>JBL</span> <span>Tune 720BT</span></h2>
+      <p>Sentí cada detalle.</p>
     </div>
-    <div class="views wrap micro" role="group" aria-label="Vistas del producto">
-      <button aria-pressed="false">01 &nbsp; Malla</button><button aria-pressed="true">02 &nbsp; Material</button><button aria-pressed="false">03 &nbsp; Detalle</button>
-    </div>
+    <p class="jblInside" aria-hidden="true">Por dentro.</p>
+    <button type="button" class="jblAction" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+      <span>Desarmar</span>
+    </button>
+    <span class="jblHint micro" aria-hidden="true">Arrastrá para girar</span>
+    <p class="micro jblLoad" role="status">Cargando modelo</p>
+    <p class="sr" id="jblStatus" aria-live="polite"></p>
   </section>
   <section id="coleccion" aria-labelledby="catalogTitle">
     <div class="wrap collectionTitle">
@@ -103,7 +95,7 @@
       <a href="#nike"><img loading="lazy" alt="" src="media/negro.webp"><span><small>01</small>Calzado <svg><use href="#open"/></svg></span></a>
       <button aria-haspopup="dialog" aria-controls="perfume"><div aria-hidden="true" class="bottleArt"></div><span><small>02</small>Perfumería <svg><use href="#open"/></svg></span></button>
       <a href="#brio"><img alt="" loading="lazy" data-poster="media/brio.webp"><span><small>03</small>Bebidas <svg><use href="#open"/></svg></span></a>
-      <a href="#audio"><img alt="" loading="lazy" data-poster="media/audio.webp"><span><small>04</small>Audio <svg><use href="#open"/></svg></span></a>
+      <a href="#audio"><img alt="" loading="lazy" data-poster="media/jbl/portada.jpg"><span><small>04</small>Audio <svg><use href="#open"/></svg></span></a>
       <div class="hovermark" aria-hidden="true"><svg><use href="#open"/></svg></div>
     </div>
   </section>
@@ -126,13 +118,6 @@
   </section>
 </main>
 <footer class="wrap micro"><a href="#nike" class="line">Volver arriba ↑</a><a href="../index.html#contacto" class="line">Hablemos ↗</a></footer>
-<dialog id="menu" aria-label="Menú de navegación">
-  <div class="wrap top" tabindex="-1" autofocus><a class="brand" href="../index.html"><svg aria-hidden="true"><use href="#if"/></svg>IFSOFTWARE</a><button data-close class="tool" aria-label="Cerrar menú"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
-  <nav class="wrap" aria-label="Secciones">
-    <a href="#nike">Nike Dunk</a><a href="#audio">Forma y materia</a><a href="#coleccion">Colección 3D</a><a href="#brio">En plena caída</a>
-    <a href="../index.html#estudio">Servicios</a><a href="../index.html#contacto">Contacto</a>
-  </nav>
-</dialog>
 <dialog id="perfume" aria-label="Perfumería, Ámbar">
   <div class="fullBottle"></div>
   <button class="tool" aria-label="Cerrar imagen" data-close><svg><use href="#x"/></svg></button>

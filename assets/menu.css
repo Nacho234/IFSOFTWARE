@@ -1,0 +1,138 @@
+/* Estilos comunes a todas las páginas del estudio, incluida la galería. */
+#openMenu {
+  display:grid;
+  align-content:center;
+  justify-items:end;
+  gap:clamp(7px,.77vw,13px);
+  width:clamp(44px,3.4vw,76px);
+  height:44px;
+  background:transparent;
+  color:inherit;
+  border:0;
+  padding:0;
+  margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+#openMenu i {
+  display:block;
+  width:clamp(32px,2.8vw,60px);
+  height:2px;
+  background:currentColor;
+  transform-origin:right;
+  transition:transform .5s cubic-bezier(.19,1,.22,1);
+}
+html:has(#menu[open]) {overflow:hidden;scrollbar-gutter:auto}
+#menu {
+  --if-ease:cubic-bezier(.19,1,.22,1);
+  --inset:clamp(20px,4.15vw,130px);
+  position:fixed;
+  inset:0;
+  display:none;
+  flex-direction:column;
+  color-scheme:light;
+  background:#f1f1ed;
+  color:#080808;
+  width:100%;
+  max-width:none;
+  height:100vh;
+  height:100dvh;
+  max-height:none;
+  border:0;
+  margin:0;
+  padding:max(0px,env(safe-area-inset-top)) max(var(--inset),env(safe-area-inset-right)) max(3dvh,env(safe-area-inset-bottom)) max(var(--inset),env(safe-area-inset-left));
+  overflow:auto;
+  overscroll-behavior:contain;
+  font:400 clamp(17px,1.5vw,32px)/1.1 Ar,Arial,sans-serif;
+  letter-spacing:-.044em;
+  text-align:left;
+  -webkit-font-smoothing:antialiased;
+}
+#menu[open] {display:flex;animation:if-curtain .57s var(--if-ease) both}
+#menu::backdrop {background:#08080896;backdrop-filter:none}
+#menu .if-menu-top {
+  display:flex;
+  flex:none;
+  align-items:center;
+  justify-content:space-between;
+  height:clamp(62px,11dvh,120px);
+  outline:none;
+}
+#menu a,#menu button {
+  display:flex;
+  align-items:center;
+  color:inherit;
+  background:transparent;
+  border:0;
+  padding:0;
+  margin:0;
+  min-height:44px;
+  -webkit-tap-highlight-color:transparent;
+}
+#menu a:focus-visible,#menu button:focus-visible {outline:2px solid #bd390d;outline-offset:2px}
+#menu svg {width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+#menu .if-menu-logo {gap:.68em;letter-spacing:-.044em}
+#menu .if-menu-logo svg {
+  width:clamp(38px,3.7vw,82px);
+  height:auto;
+  aspect-ratio:56/42;
+  fill:currentColor;
+  stroke:none;
+}
+#menu [data-close] {
+  width:clamp(44px,3.6vw,76px);
+  aspect-ratio:1;
+  justify-content:center;
+  font-size:clamp(25px,2.1vw,42px);
+  border-radius:50%;
+  transition:background .28s,color .28s,transform .6s var(--if-ease);
+}
+#menu nav {
+  display:block;
+  width:100%;
+  margin:auto 0;
+  padding:0;
+  flex:none;
+}
+#menu nav a {
+  position:relative;
+  display:grid;
+  grid-template-columns:clamp(37px,5vw,130px) 1fr auto;
+  min-height:max(52px,14.4dvh);
+  border-top:1px solid #08080843;
+  font:400 min(7vw,9.5dvh)/1.04 Ar,Arial,sans-serif;
+  letter-spacing:-.064em;
+  white-space:nowrap;
+}
+#menu nav a:last-child {border-bottom:1px solid #08080843}
+#menu nav a:after {content:none}
+#menu .if-menu-number {
+  color:#635f58;
+  font:400 clamp(12px,1vw,20px)/1 Mono,monospace;
+  letter-spacing:.015em;
+}
+#menu nav svg {
+  width:.51em;
+  height:.51em;
+  margin-right:.08em;
+  transition:transform .55s var(--if-ease),color .3s;
+}
+#menu .if-menu-label {transition:translate .62s var(--if-ease)}
+#menu[open] .if-menu-label {animation:if-menu-item .72s var(--if-ease) calc(65ms + var(--i) * 48ms) backwards}
+@keyframes if-curtain {from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+@keyframes if-menu-item {from{opacity:0;transform:translateY(.38em);clip-path:inset(0 0 95%)}to{opacity:1;transform:none;clip-path:inset(-18%)}}
+@media(hover:hover) {
+  #openMenu:hover i:last-child {transform:scaleX(.6)}
+  #menu [data-close]:hover {background:#080808;color:#f1f1ed;transform:rotate(90deg)}
+  #menu nav a:hover .if-menu-label {translate:1.2vw}
+  #menu nav a:hover svg {transform:translate(13%,-13%);color:#e94718}
+}
+@media(max-width:760px) {
+  #menu nav a {font-size:min(11.1vw,8.5dvh);min-height:max(56px,13.8dvh);grid-template-columns:9vw 1fr auto}
+}
+@media(max-height:490px) {
+  #menu .if-menu-top {height:52px}
+  #menu nav a {font-size:min(7vw,9.3dvh);min-height:max(44px,14.8dvh)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #menu[open],#menu[open] *,#openMenu i {animation:none!important;transition:none!important}
+}

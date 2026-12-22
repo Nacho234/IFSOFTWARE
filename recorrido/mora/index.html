@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffaec6">
+  <meta name="description" content="Helado artesanal de barrio en Buenos Aires. Conocé los sabores de Mora, nuestras mezclas y los horarios de cada heladería.">
+  <title>Mora — Helado de verdad</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23810016'/%3E%3Ctext x='10' y='46' fill='%23ffebb4' font-family='serif' font-size='46' font-weight='bold' font-style='italic'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="mora.css">
+  <script defer src="mora.js"></script>
+<script defer src="../volver.js"></script></head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mora-mark" viewBox="0 0 302 107">
+    <g fill="currentColor" fill-rule="evenodd" stroke="none">
+      <path d="M8 72C13 63 18 63 26 64C38 65 42 58 52 25C49 20 40 26 43 38C47 52 28 59 21 48C10 26 39 7 66 10Q80 10 80 28L79 45L98 18C108 3 136 7 132 26L119 68C117 76 123 74 132 64L139 74Q133 93 110 96C91 98 86 87 92 68L102 38L76 81Q72 89 64 85C56 83 59 65 59 49C53 80 43 101 23 102C4 104 -3 86 8 72Z"/>
+      <path d="M129 52C141 24 181 22 186 49Q191 56 204 40L209 50Q201 65 185 64C178 99 123 106 124 73Q124 62 129 52ZM153 55C142 85 154 85 162 67C171 44 163 36 153 55Z"/>
+      <path d="M185 81L196 47Q197 44 191 46L190 39Q215 22 218 42C234 21 248 32 242 50C237 61 223 59 223 50Q216 55 210 77C205 99 180 99 185 81Z"/>
+      <path d="M279 33C292 28 300 33 296 46L288 68Q284 80 297 69L301 76C293 92 271 98 263 83C249 99 218 95 227 65C233 43 258 23 279 33ZM255 60C245 83 261 78 268 58C273 40 264 40 255 60Z"/>
+    </g>
+  </symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="fruit" viewBox="0 0 92 82">
+    <path d="M31 50Q51 22 51 10Q67 32 65 50M50 13c7-5 10-7 14-7M53 12Q66-2 87 10Q75 23 53 12ZM55 12l25-2m-4-2-6 3 5 4M49 11l3-5"/>
+    <path d="M31 51C9 43 4 73 23 76C40 79 51 54 31 51ZM66 48C51 42 44 58 51 69C61 84 85 72 81 55Q79 45 66 48Z"/>
+    <path d="M24 49Q27 54 33 55M62 50q4 2 8-1M19 60q-2 4 0 7M55 54q-3 3-2 7"/>
+  </symbol>
+</svg>
+<main>
+  <section class="hero" id="inicio">
+    <header>
+      <a class="brand" href="#inicio" aria-label="Mora, inicio"><svg aria-hidden="true" viewBox="0 0 302 107"><use href="#mora-mark"/></svg></a>
+      <button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menú"><i></i><i></i></button>
+      <nav id="links" aria-label="Secciones"><a href="#sabores">Sabores</a><a href="#mezclas">Mezclas</a><a href="#nosotros">Nosotros</a><a href="#locales">Heladerías</a></nav>
+    </header>
+    <div class="stage">
+      <div class="headline">
+        <h1><span>Helado</span> <span>de</span> <span>verdad.</span></h1>
+        <a class="cta" href="#sabores">Conocé los sabores <svg aria-hidden="true"><use href="#go"/></svg></a>
+      </div>
+      <div class="art">
+        <div id="splash"><img src="../media/mora.webp" alt="Pote de helado de crema con cerezas" fetchpriority="high" draggable="false"></div>
+        <a class="stamp" href="#nosotros" aria-label="Conocé Mora"><svg aria-hidden="true"><use href="#fruit"/></svg></a>
+      </div>
+      <div class="switcher">
+        <button data-slide="-1" aria-label="Sabor anterior"><svg aria-hidden="true"><use href="#go"/></svg></button>
+        <span id="featured" aria-live="polite">Crema y cereza</span>
+        <button data-slide="1" aria-label="Siguiente sabor"><svg aria-hidden="true"><use href="#go"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="flavors" id="sabores">
+    <h2>Los favoritos</h2>
+    <div class="scoops" role="region" aria-label="Sabores favoritos" tabindex="0">
+      <article><img src="2.webp" loading="lazy" alt=""><h3>Pistacho</h3><p>Pistacho tostado y una pizca de sal.</p></article>
+      <article><img src="3.webp" loading="lazy" alt=""><h3>Frambuesa</h3><p>Fruta de la Patagonia, al agua.</p></article>
+      <article><img src="4.webp" loading="lazy" alt=""><h3>Dulce de leche</h3><p>Con trozos de chocolate semiamargo.</p></article>
+    </div>
+    <details class="flavor-list">
+      <summary>Los 12 sabores de Mora <svg aria-hidden="true"><use href="#go"/></svg></summary>
+      <ul>
+        <li>Crema y cereza</li><li>Pistacho</li><li>Frambuesa</li><li>Dulce de leche</li>
+        <li>Chocolate amargo</li><li>Limón</li><li>Banana split</li><li>Sambayón</li>
+        <li>Tramontana</li><li>Crema americana</li><li>Menta granizada</li><li>Maracuyá</li>
+      </ul>
+    </details>
+  </section>
+  <section class="recipe" id="mezclas" aria-labelledby="pair-title">
+    <div class="dish">
+      <div class="plate">
+        <img id="first" src="2.webp" alt="" loading="lazy">
+        <img id="second" src="3.webp" alt="" loading="lazy">
+      </div>
+      <div class="script" aria-hidden="true">¡Probá esta dupla!
+        <svg viewBox="0 0 135 64"><path d="M4 8C52 45 92 38 117 13Q123 6 98 10M118 12L110 32"/></svg>
+      </div>
+    </div>
+    <div class="pair-info">
+      <span class="over">Las mezclas de la casa</span>
+      <h2 id="pair-title">Mitad y <br>mitad.</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="combination">Pistacho + Frambuesa</h3>
+        <p id="notes">Una base cremosa y el toque ácido de la fruta. La favorita para las tardes de calor.</p>
+      </div>
+      <button class="cta" id="again">Otra mezcla <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+    </div>
+  </section>
+  <section id="nosotros">
+    <div class="story">
+      <div class="seal"><svg aria-hidden="true"><use href="#fruit"/></svg>Buenos Aires&nbsp; · &nbsp;Desde 1998</div>
+      <h2>De la cocina <br>al barrio.</h2>
+      <p>En 1998 teníamos una máquina en el fondo de casa y un solo gusto, crema con cerezas. Los domingos venían los vecinos con sus propios potes.</p>
+      <p>Hoy las cerezas llegan de Río Negro. Las cocinamos de a poco y las mezclamos con espátula para que en cada cucharada aparezca un pedacito de fruta.</p>
+      <a class="line" href="#locales">Dónde encontrarnos <svg aria-hidden="true"><use href="#go"/></svg></a>
+    </div>
+    <div class="shop-photo"><img src="obrador.webp" loading="lazy" alt="Espátula mezclando helado de crema con salsa de cerezas en el obrador"></div>
+  </section>
+  <section id="locales">
+    <div class="locations-title">
+      <span class="over">Buenos Aires, Argentina</span><h2>Heladerías</h2>
+      <div class="album">
+        <img loading="lazy" src="5.webp" alt="La heladería de Palermo con su toldo a rayas">
+        <img loading="lazy" src="6.webp" alt="Cucuruchos de pistacho y frambuesa">
+      </div>
+    </div>
+    <div class="stores">
+      <details open>
+        <summary>Palermo <span class="status"></span> <svg aria-hidden="true"><use href="#cross"/></svg></summary>
+        <p>Gorriti 4780, CABA<br>Todos los días de 12 a 24 h</p>
+      </details>
+      <details>
+        <summary>Villa Crespo <span class="status"></span> <svg aria-hidden="true"><use href="#cross"/></svg></summary>
+        <p>Vera 629, CABA<br>Todos los días de 12 a 23 h</p>
+      </details>
+      <details>
+        <summary>Belgrano <span class="status"></span> <svg aria-hidden="true"><use href="#cross"/></svg></summary>
+        <p>Juramento 1975, CABA<br>Todos los días de 12 a 24 h</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer>
+  <a href="#inicio" class="brand" aria-label="Volver al inicio"><svg aria-hidden="true" viewBox="0 0 302 107"><use href="#mora-mark"/></svg></a>
+  <nav aria-label="Pie"><a href="#sabores">Sabores</a><a href="#locales">Locales</a><a href="#inicio">Arriba ↑</a></nav>
+  <div class="credits"><span>Heladería ficticia · Sitio de demostración</span><a href="../index.html#sitios">Volver a IFSOFTWARE ↗</a></div>
+</footer>
+</body>
+</html>

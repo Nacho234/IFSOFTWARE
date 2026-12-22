@@ -11,23 +11,20 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pressed=(buttons,i)=>buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
 const stages=all('[data-stage]');
 const shoe=stages[0], palette=all('.palette button'), dial=$('.turn input');
-const ears=$('.ears'), slider=$('.split input'), finishes=all('.finishes button'), views=all('.views button');
 const brio=$('#brio'), chapters=all('.chapters button'), pin=$('.pin');
 const scenes={}, loaded=new Set(), ratios=new Map();
 const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
 let color=0,grab=null,angle=0,yaw=0,velocity=0,incline=0,tilt=0;
-let material=0,finish=0,split=.61,divider=.61;
-let chapter=0,story=0,storyTarget=0,scroll=0,detail=false,zoom=0;
+let chapter=0,story=0,storyTarget=0,scroll=0;
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
 
-$('#openMenu').onclick=()=>$('#menu').showModal();
-for (const dialog of all('dialog')) {
-  for(const b of dialog.querySelectorAll('[data-close],a'))b.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',wake);
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-}
-$('[aria-controls=perfume]').onclick=()=>$('#perfume').showModal();
+// El visor vuelve a dibujar al cerrar el menú global o la imagen del perfume.
+document.addEventListener('close',wake,true);
+const perfume=$('#perfume');
+perfume.querySelector('[data-close]').onclick=()=>perfume.close();
+perfume.addEventListener('click',e=>{if(e.target===perfume)perfume.close()});
+$('[aria-controls=perfume]').onclick=()=>perfume.showModal();
 
 createTrails(word.querySelector('.streaks'));
 // Keep the same entrance on devices without WebGL. Wait for the new image
@@ -101,30 +98,6 @@ window.addEventListener('pointermove',e=>{
 });
 document.documentElement.addEventListener('pointerleave',()=>{mouse.tx=mouse.ty=0});
 
-function showSplit(v){
-  split=v;
-  ears.style.setProperty('--split',v*100+'%');
-  slider.value=Math.round(v*100);
-  slider.setAttribute('aria-valuetext',slider.value+' % de acabado');
-}
-function setView(i){
-  detail=i===2;
-  ears.classList.toggle('detail',detail);
-  divider=[0,.61,1][i];pressed(views,i);wake();
-}
-views.forEach((b,i)=>b.onclick=()=>setView(i));
-slider.oninput=()=>{
-  divider=Number(slider.value)/100;showSplit(divider);
-  detail=false;ears.classList.remove('detail');
-  pressed(views,divider===0?0:1);wake();
-};
-finishes.forEach((b,i)=>b.onclick=()=>{
-  pressed(finishes,i);material=i;
-  $('#finishName').textContent=b.getAttribute('aria-label');
-  if(divider<.35)setView(1);
-  wake();
-});
-
 const grid=$('.grid'), modes=all('.collectionTitle button');
 const artwork=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){
@@ -141,7 +114,7 @@ const entrance=new IntersectionObserver(entries=>{
     e.target.classList.add('arrive');entrance.unobserve(e.target);
   }
 });
-all('.audioInfo,.collectionTitle,.grid,.brioInfo').forEach(el=>entrance.observe(el));
+all('.collectionTitle,.grid,.brioInfo').forEach(el=>entrance.observe(el));
 modes.forEach((b,i)=>b.onclick=()=>{
   pressed(modes,i);grid.classList.toggle('list',i===1);
   updateStory();
@@ -201,11 +174,7 @@ async function load(el){
       scenes.shoe=await createShoe(env);
       if(color!==0)scenes.shoe.setColor(color,1,true);
     }else if(key==='audio'){
-      // Let the first frame land before generating the materials below the fold.
-      if(!scroll&&shoe.getBoundingClientRect().top>=0){
-        await new Promise(resolve=>setTimeout(resolve,950));
-      }
-      scenes.audio=createHeadphones(env);
+      scenes.audio=await createHeadphones(el,renderer,wake,reduced);
     }else{
       await document.fonts.load('100px BBC');
       scenes.brio=createBrio(env);
@@ -231,7 +200,7 @@ function renderProduct(el,dt,t){
     word.style.rotate=reduced.matches?'none':'y '+(x*3.2).toFixed(2)+'deg';
     scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches,stageWidth/w);
   }
-  if(key==='audio')scenes.audio.render(renderer,w/h,split,finish,t,x,y,zoom);
+  if(key==='audio')scenes.audio.render(renderer,w,h,dt,t,x,y);
   if(key==='brio')scenes.brio.render(renderer,w/h,story,t,x,y);
 }
 function switchTo(next,t){
@@ -281,9 +250,6 @@ function draw(now){
   if(!grab)incline=follow(incline,0,2.4);
   tilt=follow(tilt,incline,17);
   mouse.x=follow(mouse.x,mouse.tx,5);mouse.y=follow(mouse.y,mouse.ty,5);
-  finish=follow(finish,material,8);
-  zoom=follow(zoom,detail?1:0,6);
-  if(Math.abs(split-divider)>.00005)showSplit(follow(split,divider,9));
   story=follow(story,storyTarget,12);
   try{
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
@@ -317,6 +283,8 @@ function init(){
   const observer=new IntersectionObserver(entries=>{
     for(const item of entries){
       ratios.set(item.target,item.intersectionRatio);
+      // Keep the headset mesh and its textures out of the shoe's initial load.
+      if(item.target.dataset.stage==='audio'&&item.intersectionRatio>0)load(item.target);
       if(!item.isIntersecting){
         item.target.querySelector('.still')?.remove();
         item.target.classList.remove('frozen');
@@ -324,7 +292,10 @@ function init(){
     }
     wake();
   },{threshold:Array.from({length:21},(_,i)=>i/20)});
-  for(const el of stages){proximity.observe(el);observer.observe(el)}
+  for(const el of stages){
+    if(el.dataset.stage!=='audio')proximity.observe(el);
+    observer.observe(el);
+  }
   document.addEventListener('visibilitychange',()=>{last=0;wake()});
   addEventListener('pageshow',updateStory);
   updateStory();

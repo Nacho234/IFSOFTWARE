@@ -171,7 +171,6 @@
 
   const menu=$('#menu'),brief=$('#brief');
   $('#start').onclick=()=>brief.showModal();
-  $('#openMenu').onclick=()=>menu.showModal();
   $$('[data-brief]').forEach(btn=>btn.onclick=()=>{
     if(menu.open) menu.close();
     const svc=btn.dataset.brief;
@@ -183,13 +182,10 @@
     }
     brief.showModal();
   });
-  for(const dialog of [menu,brief]){
-    dialog.querySelector('[data-close]').onclick=()=>dialog.close();
-    dialog.addEventListener('click',e=>{
-      if(e.target===dialog && e.clientX<dialog.getBoundingClientRect().left) dialog.close();
-    });
-  }
-  $$('#menu a').forEach(a=>a.onclick=()=>menu.close());
+  brief.querySelector('[data-close]').onclick=()=>brief.close();
+  brief.addEventListener('click',e=>{
+    if(e.target===brief && e.clientX<brief.getBoundingClientRect().left) brief.close();
+  });
 
   const form=$('#brief form'),msg=$('#aviso'),manual=$('#manual');
   function message(){

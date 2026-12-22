@@ -1,0 +1,48 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d0b"><meta name="robots" content="noindex"><title>Kiri — Barra japonesa en Palermo</title><link rel="icon" href="data:,"><link rel="preload" as="image" href="1.webp"><link rel="stylesheet" href="../mesa.css"><script defer src="../mesa.js"></script><link rel="stylesheet" href="../detalle.css"><script defer src="../detalle.js"></script><script defer src="../volver.js"></script></head>
+<body class="kiri" id="arriba">
+<header>
+<a href="#arriba" class="mark" aria-label="Kiri"><svg class="seal" viewBox="0 0 52 52" fill="none" stroke="currentColor"><rect x="1" y="1" width="50" height="50"/><path d="M6 17L23 31 34 18 28 34 41 10 36 35 19 40 24 35Z M6 17L30 30 23 31 19 40 17 26M28 34L38 35 45 30 41 35 24 35Z"/></svg>KIRI</a>
+<nav><a href="#barra">Experiencia</a><a href="#pases">Los pasos</a><a href="#carta">Menú</a><a href="#visita">Ubicación</a></nav>
+<button class="booking primary">Reservar <span>↗</span></button>
+</header>
+<main>
+<section class="hero">
+<div class="photography"><img src="1.webp" alt="Nigiri de atún rojo terminado con ciboulette" fetchpriority="high"><img src="4.webp" alt="Selección de sashimi y nigiri" loading="lazy"><img src="3.webp" alt="La barra de Kiri" loading="lazy"></div>
+<div class="heroText"><small>Barra japonesa</small><h1>Omakase</h1><p>12 lugares por noche en Palermo.</p><button class="booking link">Reservar una mesa <span>↗</span></button></div>
+<div class="slideCtrl"><button aria-label="Foto anterior">↑</button><span aria-live="polite">01</span><i></i>03<button aria-label="Foto siguiente">↓</button></div>
+</section>
+<section class="kIntro reveal"><span class="sunDisk" aria-hidden="true"></span><small>Kiri &nbsp; / &nbsp; Palermo</small><h2>Una barra. <em>Doce lugares.</em></h2><p>El menú cambia con la pesca del día. Cada noche, el chef elige un recorrido distinto.</p></section>
+<section id="pases" class="tasting">
+  <div class="tasteWide"><img src="4.webp" alt="" loading="lazy"></div>
+  <div class="tasteSide reveal"><small>En la barra &nbsp; / &nbsp; <span id="courseNo">01</span> — 04</small>
+  <h2 id="courseName">Sashimi</h2><p id="courseInfo" aria-live="polite"></p>
+  <div class="stepSet"><button aria-label="Paso anterior">←</button><div id="pips"></div><button aria-label="Paso siguiente">→</button></div></div>
+  <div class="courseSlips"><button>Sashimi</button><button>Nigiri</button><button>El corte</button><button>La barra</button></div>
+</section>
+<section class="story" id="barra">
+<figure class="reveal"><img src="2.webp" loading="lazy" alt="El chef corta el atún sobre una tabla de madera"></figure>
+<div class="reveal"><small>01 &nbsp; / &nbsp; La barra</small><h2>En manos<br><em>del chef</em></h2>
+<p>Acercá tu silla a la barra. El chef prepara cada pieza frente a vos y te la sirve en el momento justo, con pescado de nuestra costa y arroz apenas tibio.</p>
+</div></section>
+<section class="experiences"><div class="reveal"><small>Dos recorridos</small><h2>El menú</h2><p>El valor es por persona. Las bebidas se eligen en la barra.</p></div><div class="reveal"><div id="carta">
+<details open name="courses"><summary>Omakase clásico <span>12 pasos</span></summary><h3>$ 89.000</h3><p>Apertura de temporada, dos cortes de sashimi, siete nigiri, un temaki y postre de sésamo negro.</p><button class="link booking" data-plan="0">Elegir clásico ↗</button></details>
+<details name="courses"><summary>Omakase de temporada <span>16 pasos</span></summary><h3>$ 112.000</h3><p>Dos bocados de bienvenida, dos sashimi, ocho nigiri, un plato caliente, un temaki y dos postres.</p><button class="link booking" data-plan="1">Elegir temporada ↗</button></details>
+</div></div>
+</section>
+<section id="kiriBook" class="banner reveal"><img loading="lazy" src="3.webp" alt="Barra de madera iluminada por lámparas de papel"><div><h2>Tu lugar en la barra</h2><button class="booking frame">Elegir fecha <span>↗</span></button></div></section>
+<section class="visit reveal" id="visita"><div><small>Ubicación</small><h3>Palermo, CABA</h3><p>Ciudad de Buenos Aires</p></div><div><small>Horarios</small><h3>De martes a sábado</h3><p>Turnos a las 20 y a las 22 h</p></div><button class="booking primary">Reservar <span>↗</span></button></section>
+</main>
+<footer><a href="#arriba">KIRI ↑</a><span>Proyecto de demostración</span><a href="../index.html#sitios">Volver a IFSOFTWARE ↗</a></footer>
+<dialog id="book" aria-labelledby="bookTitle">
+<button aria-label="Cerrar" class="close" type="button">×</button><small>KIRI &nbsp; / &nbsp; Buenos Aires</small>
+<h2 id="bookTitle">Reservá tu lugar</h2>
+<form id="booking">
+<label id="planField">Experiencia<select id="plan"><option>Omakase clásico</option><option>Omakase de temporada</option></select></label>
+<div class="pair"><label>Fecha<input id="date" type="date" required></label><label>Comensales<select id="guests"></select></label></div>
+<p id="planEstimate"></p><fieldset><legend>Elegí un horario</legend><div id="times"></div></fieldset>
+<label>Nombre de la reserva<input id="firstName" maxlength="45" required autocomplete="given-name" placeholder="Tu nombre"></label>
+<button class="primary" type="submit">Confirmar reserva <span>↗</span></button>
+</form>
+<div id="finished" hidden><p id="summary"></p><div class="pair"><button class="primary" id="edit">Cambiar</button><button id="cancel">Anular reserva</button></div></div>
+<p class="demo" aria-live="polite">Es una simulación. Tu reserva queda solo en este navegador.</p>
+</dialog></body></html>
