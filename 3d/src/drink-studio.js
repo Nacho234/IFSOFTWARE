@@ -1,4 +1,3 @@
-import { citrus } from './citrus.js';
 import * as T from 'three';
 
 // The wedge is a quarter ellipsoid cut at y=0 and z=0. Work in its own
@@ -80,7 +79,7 @@ function backdrop(scene,print){
   const uniforms={frame:{value:new T.Vector2()},time:{value:0},impact:{value:0},finish:{value:0},
     glow:{value:new T.Vector2()},mark:{value:print},offset:{value:new T.Vector2()}};
   const mat=new T.ShaderMaterial({
-    depthWrite:false,depthTest:false,uniforms,
+    depthWrite:false,depthTest:true,uniforms,
     vertexShader:`
       varying vec2 tile;
       void main(){
@@ -105,6 +104,9 @@ function backdrop(scene,print){
         float roll=.052+.02*impact+.016*sweep;
         local=mat2(1.,-roll,roll,1.)*local/width;
         vec2 coord=local*vec2(1.,3.1975);
+        // Keep the entire derivative quad around the fade for mip selection.
+        // Outside it the logo contributes zero, including its bevel.
+        if(any(greaterThan(abs(coord),vec2(1.033)+fwidth(coord))))return vec3(0.);
         vec2 uv=(vec2(2037.5,1933.)-coord.yx*vec2(265.5,1424.))/4096.;
         float clip=1.-smoothstep(1.,1.032,max(abs(coord.x),abs(coord.y)));
         vec2 span=vec2(.00079,.00105);
@@ -148,7 +150,8 @@ function backdrop(scene,print){
       }`
   });
   const light=new T.Mesh(new T.PlaneGeometry(2,2),mat);
-  light.name='Luz de fondo';light.frustumCulled=false;light.renderOrder=-20;scene.add(light);
+  // Draw at far depth after opaque products, before the refraction capture.
+  light.name='Luz de fondo';light.frustumCulled=false;light.renderOrder=9;scene.add(light);
   return (camera,clock,a,b,position,x,y)=>{
     const half=11*Math.tan(camera.fov*Math.PI/360)/camera.zoom;
     uniforms.frame.value.set(half*camera.aspect,half);
@@ -306,7 +309,7 @@ function aluminium(can,lid,{micro,keyDir,toCan}){
   }
 }
 
-export function lightDrink(scene,can,fruit,film,lid){
+export function lightDrink(scene,can,fruit,lid){
   const uniforms={
     keyDir:{value:new T.Vector3()},micro:{value:microtexture()},lightPan:{value:0},splashLight:{value:null},
     toWedge:{value:new T.Matrix4()},toCan:{value:new T.Matrix4()},wedgeLight:{value:0}
@@ -315,7 +318,6 @@ export function lightDrink(scene,can,fruit,film,lid){
   const backdropFrame=backdrop(scene,lacquer.map);
   const grainFrame=filmGrain(scene,uniforms.micro);
   varnish(lacquer,uniforms);
-  citrus(fruit,film,uniforms);
   aluminium(can,lid,uniforms);
   const key=new T.DirectionalLight(0xffefdf,1.2);
   const edge=new T.DirectionalLight(0xff703a,3.1);

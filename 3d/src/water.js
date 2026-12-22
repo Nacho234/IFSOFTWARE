@@ -80,13 +80,19 @@ export function caustics(water,group,uniforms,splashLight,initialRenderer){
         float c=dot(origin.xz,origin.xz)-1.;
         float disc=b*b-a*c;
         float depth=(-b-sqrt(max(0.,disc)))/a;
-        vec3 hit=origin+depth*d;
         float w=smoothstep(0.,.19,disc)*smoothstep(0.,.18,depth)*(1.-smoothstep(1.1,2.2,depth));
         w*=smoothstep(.08,.87,abs(dot(incident,N)));
+        // Only unwrap rays that contribute light to the can.
+        if(w<=0.){
+          gl_Position=vec4(2.,2.,2.,1.);
+          gl_PointSize=1.;
+          flux=vec2(0.);
+          return;
+        }
+        vec3 hit=origin+depth*d;
         flux=vec2(1.-side,side)*w*rise;
         gl_PointSize=5.8+clamp(depth,0.,2.)*1.6;
         gl_Position=vec4(atan(hit.x,hit.z)*.5,hit.y*.5,0.,1.);
-        if(w<=0.)gl_Position=vec4(2.,2.,2.,1.);
       }`,
     fragmentShader:/* glsl */`
       varying vec2 flux;

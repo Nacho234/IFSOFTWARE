@@ -142,9 +142,10 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 #perfume::backdrop{background:#000e}
 .fullBottle{position:absolute;inset:0;background-position:95% 46%;background-size:auto 124%;background-repeat:no-repeat;mask-image:linear-gradient(90deg,transparent,black 13%,black 89%,transparent)}
 /* Full-screen Coca-Cola shot. Leave room for the fixed mobile header. */
-#brio{height:calc(100svh + 144px);scroll-margin-top:calc(0px - var(--if-bar,0px))}
-.pin{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
-.pin .stage{position:absolute;inset:calc(var(--if-bar,0px) + var(--edge,0px)) 0 0;container-type:size}
+html[data-drink-focus]{overflow-y:hidden;overscroll-behavior-y:none;scrollbar-gutter:stable}
+#brio{height:100svh;height:100dvh;scroll-margin-top:calc(0px - var(--if-bar,0px))}
+.pin{position:relative;height:100%;overflow:hidden;background:#000}
+.pin .stage{position:absolute;inset:var(--if-bar,0px) 0 0;container-type:size;transform-origin:50% 100%}
 .pin .poster{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(100cqh,143cqw);height:auto;aspect-ratio:1}
 @container (aspect-ratio < 4/5){
  .pin .poster{top:calc(50% + 8cqw)}

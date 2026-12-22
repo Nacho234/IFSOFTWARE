@@ -79,6 +79,82 @@ Object.assign(gltf,{nodes,meshes,accessors,bufferViews:views});
 assert.equal(meshes.length,7);
 assert(meshes.some(m=>m.name==='rocio_tapa'));
 
+// El cuerpo presenta una superficie cerrada hacia el frente de la toma.
+// El centro cóncavo de la base queda detrás de su borde. La anilla, el aro
+// y la tapa conservan su malla completa para admitir reflejos rasantes.
+const blocks=new Map([[lidView,packed]]);
+function unpack(view){
+  const e=view.extensions.EXT_meshopt_compression;
+  const out=Buffer.alloc(view.byteLength);
+  // No aplicar el filtro OCTAHEDRAL. Conservamos las normales codificadas.
+  MeshoptDecoder.decodeGltfBuffer(out,e.count,e.byteStride,bin.subarray(e.byteOffset,e.byteOffset+e.byteLength),e.mode);
+  return out;
+}
+function repack(view,bytes){
+  const e=view.extensions.EXT_meshopt_compression;
+  view.byteLength=bytes.length;
+  e.count=bytes.length/e.byteStride;
+  const out=MeshoptEncoder.encodeGltfBuffer(bytes,e.count,e.byteStride,e.mode);
+  e.byteLength=out.length;
+  blocks.set(view,out);
+}
+const shared=views[accessors[meshes[0].primitives[0].indices].bufferView];
+const indexBytes=unpack(shared),kept=[];
+let cursorIdx=0;
+for(const mesh of meshes){
+  const primitive=mesh.primitives[0],ia=accessors[primitive.indices];
+  if(views[ia.bufferView]!==shared)continue;
+  assert.equal(ia.componentType,5123);
+  const ids=new Uint16Array(indexBytes.buffer,indexBytes.byteOffset+ia.byteOffset,ia.count);
+  let draw=ids;
+  if(['cuerpo','base','rocio_tapa'].includes(mesh.name)){
+    const node=nodes.find(n=>n.mesh===meshes.indexOf(mesh));
+    const pos=accessors[primitive.attributes.POSITION];
+    assert(pos.normalized&&pos.componentType===5122&&pos.byteOffset===0);
+    const xyz=unpack(views[pos.bufferView]);
+    const points=Array.from({length:pos.count},(_,id)=>[0,1,2].map(k=>
+      node.translation[k]+node.scale[k]*Math.max(-1,xyz.readInt16LE(id*8+k*2)/32767)));
+    const remap=new Int32Array(pos.count).fill(-1);
+    const vertices=[],indices=[];
+    for(let i=0;i<ids.length;i+=3){
+      const a=points[ids[i]],b=points[ids[i+1]],c=points[ids[i+2]];
+      if(mesh.name==='base'&&[a,b,c].every(([x,,z])=>Math.hypot(x,z)<.68))continue;
+      const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+      const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+      // Cota máxima de la cara contra la cámara, con el margen del rocío.
+      const upper=3.7*Math.abs(nx)+Math.max(-1.2*ny,7.2*ny)+Math.max(7.4*nz,11.7*nz);
+      if(upper+.15*Math.hypot(nx,ny,nz)<nx*a[0]+ny*a[1]+nz*a[2])continue;
+      for(let k=i;k<i+3;k++){
+        const id=ids[k];
+        if(remap[id]<0)remap[id]=vertices.push(id)-1;
+        indices.push(remap[id]);
+      }
+    }
+    draw=Uint16Array.from(indices);
+    for(const attr of Object.values(primitive.attributes)){
+      const a=accessors[attr],view=views[a.bufferView],stride=view.byteStride;
+      const source=attr===primitive.attributes.POSITION?xyz:unpack(view);
+      const target=Buffer.alloc(stride*vertices.length);
+      assert(a.byteOffset===0&&source.length===stride*a.count);
+      vertices.forEach((id,k)=>source.copy(target,k*stride,id*stride,(id+1)*stride));
+      if(a.min&&a.max){
+        for(let k=0;k<a.min.length;k++){
+          const channel=vertices.map(id=>source.readInt16LE(id*stride+k*2));
+          a.min[k]=Math.min(...channel);a.max[k]=Math.max(...channel);
+        }
+      }
+      a.count=vertices.length;
+      repack(view,target);
+    }
+  }
+  ia.count=draw.length;
+  ia.byteOffset=cursorIdx;
+  kept.push(Buffer.from(draw.buffer,draw.byteOffset,draw.byteLength));
+  cursorIdx+=draw.byteLength;
+}
+repack(shared,Buffer.concat(kept));
+
 const align=n=>Math.ceil(n/4)*4;
 const chunks=[];
 let length=0,virtual=0;
@@ -92,7 +168,7 @@ for(const view of views){
   const source=ext||view;
   assert.equal(source.buffer,0);
   const offset=source.byteOffset??0;
-  const block=view===lidView?packed:bin.subarray(offset,offset+source.byteLength);
+  const block=blocks.get(view)??bin.subarray(offset,offset+source.byteLength);
   assert.equal(block.length,source.byteLength);
   source.byteOffset=length;
   chunks.push(block,Buffer.alloc(align(block.length)-block.length));
@@ -100,15 +176,36 @@ for(const view of views){
 }
 // Datos de instancia en coordenadas locales de la lata, antes de la
 // escala del padre. La orientación horizontal se recupera con atan2(x,z).
+// Durante toda la toma, incluso en los extremos del puntero, la cámara
+// en coordenadas de la lata queda dentro de |x|<3.7, -1.2<y<7.2, z>7.4.
+// Límites holgados para la escala 1.055 y los giros ZXY de brio.js.
+// Los cuadrados de condensación son FrontSide. Solo se descartan si el
+// producto n·(cámara-centro) es negativo en TODA esa caja, con margen.
+// Revisar estos límites al cambiar la trayectoria o habilitar el giro libre.
+function visibleDew(bytes){
+  let write=0;
+  for(let i=0;i<bytes.length;i+=12){
+    const x=bytes.readInt16LE(i)/16000,y=bytes.readInt16LE(i+2)/16000,z=bytes.readInt16LE(i+4)/16000;
+    const tilt=bytes.readInt16LE(i+10)/30000;
+    const radial=Math.cos(tilt)/Math.hypot(x,z);
+    const nx=x*radial,ny=-Math.sin(tilt),nz=z*radial;
+    const upper=3.7*Math.abs(nx)+Math.max(-1.2*ny,7.2*ny)+7.4*nz;
+    if(nz<0 && upper+.15<nx*x+ny*y+nz*z)continue;
+    if(write!==i)bytes.copy(bytes,write,i,i+12);
+    write+=12;
+  }
+  return bytes.subarray(0,write);
+}
 const drops=extractDrops(raw);
-const dew=Buffer.alloc(12*drops.length);
+const instances=Buffer.alloc(12*drops.length);
 let cursor=0;
 for(const {x,y,z,rx,ry,tilt} of drops){
   for(const value of [x*16000,y*16000,z*16000,rx*500000,ry*500000,tilt*30000]){
     assert(Number.isFinite(value));
-    cursor=dew.writeInt16LE(Math.round(value),cursor);
+    cursor=instances.writeInt16LE(Math.round(value),cursor);
   }
 }
+const dew=visibleDew(instances);
 gltf.extras={...gltf.extras,dewView:views.length};
 views.push({buffer:0,byteOffset:length,byteLength:dew.length});
 chunks.push(dew);
@@ -124,4 +221,4 @@ binHeader.writeUInt32LE(length,0);
 const result=Buffer.concat([header,json,Buffer.alloc(align(json.length)-json.length,32),binHeader,...chunks]);
 assert.equal(header.readUInt32LE(8),result.length);
 fs.writeFileSync(output,result);
-console.log({meshes:meshes.length,drops:drops.length,original:file.length,bytes:result.length});
+console.log({meshes:meshes.length,drops:dew.length/12,original:file.length,bytes:result.length});

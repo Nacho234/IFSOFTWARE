@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { waterOptics, fineSpray, caustics } from './water.js';
 import { lightDrink,wedgeShadow } from './drink-studio.js';
+import { citrus } from './citrus.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const { PI,sin,cos,max,min,pow,floor }=Math, tau=PI*2;
@@ -164,7 +165,7 @@ async function liquidGeometry(decoder,buffer){
   return geometry;
 }
 
-export async function createBrio(envTexture,initialRenderer){
+export async function createBrio(envTexture,initialRenderer,onCanReady){
   const decoderPath='./media/jbl/meshopt.js';
   const decoder=import(decoderPath).then(module=>module.MeshoptDecoder);
   const loader=decoder.then(meshopt=>new GLTFLoader().setMeshoptDecoder(meshopt));
@@ -172,26 +173,36 @@ export async function createBrio(envTexture,initialRenderer){
     const [reader,bytes]=await Promise.all([loader,asset('./media/'+name+'.bin')]);
     return reader.parseAsync(bytes,'');
   };
-  const [cola,orange,water,lid]=await Promise.all([
-    read('lata-web'),read('naranja-web'),
-    Promise.all([decoder,asset('./media/splash.bin')]).then(([meshopt,bytes])=>liquidGeometry(meshopt,bytes)),
-    new T.TextureLoader().loadAsync('./media/lata-lid.webp').catch(()=>null)
-  ]);
-  const can=cola.scene.getObjectByName('lata_cocacola');
-  const fruit=orange.scene.getObjectByName('naranja_sanguina');
-  const dew=await cola.parser.getDependency('bufferView',cola.parser.json.extras.dewView);
-  can.scale.setScalar(1.055);
-  const glass=juice();
-  can.getObjectByName('rocio_tapa').material=glass;
+  const glass=juice(),fruit=new T.Group();
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(25.8,1,.1,30);
   scene.environment=envTexture;
   camera.position.z=11;
-  const light=lightDrink(scene,can,fruit,glass,lid);
-  can.add(condensation(dew,can.getObjectByName('cuerpo').material.map,light.uniforms));
+  const product={scene,camera,render};
+  let can,light,cascade;
+  // Draw the opening frame as soon as the label, lid and dew are ready.
+  // All three downloads still run in parallel. Never advance a partial shot.
+  const opening=Promise.all([
+    read('lata-web'),new T.TextureLoader().loadAsync('./media/lata-lid.webp').catch(()=>null)
+  ]).then(async ([cola,lid])=>{
+    const dew=await cola.parser.getDependency('bufferView',cola.parser.json.extras.dewView);
+    can=cola.scene.getObjectByName('lata_cocacola');
+    can.scale.setScalar(1.055);
+    can.getObjectByName('rocio_tapa').material=glass;
+    light=lightDrink(scene,can,fruit,lid);
+    can.add(condensation(dew,can.getObjectByName('cuerpo').material.map,light.uniforms));
+    scene.add(can);
+    onCanReady?.(product);
+  });
+  const [,orange,water]=await Promise.all([
+    opening,read('naranja-web'),
+    Promise.all([decoder,asset('./media/splash.bin')]).then(([meshopt,bytes])=>liquidGeometry(meshopt,bytes))
+  ]);
+  fruit.add(...orange.scene.getObjectByName('naranja_sanguina').children);
+  citrus(fruit,glass,light.uniforms);
   let seed=39322;const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
 
-  const cascade=splash(rand,water,light.uniforms,initialRenderer);
-  scene.add(can,cascade.group,fruit);
+  cascade=splash(rand,water,light.uniforms,initialRenderer);
+  scene.add(cascade.group,fruit);
   if(initialRenderer?.extensions.has('KHR_parallel_shader_compile')){
     initialRenderer.compile(cascade.group,camera,scene);
     initialRenderer.compile(fruit,camera,scene);
@@ -247,11 +258,11 @@ export async function createBrio(envTexture,initialRenderer){
       fruit.position.y+=hold*(.02-.05*sin(t+.6));
     }
     light.update(camera,p,t,entry,a,b,motionX,motionY);
-    cascade.update(p,t,motionX,motionY,aspect,can.matrix);
-    cascade.illuminate(renderer,camera);
+    cascade?.update(p,t,motionX,motionY,aspect,can.matrix);
+    cascade?.illuminate(renderer,camera);
     renderer.render(scene,camera);
   }
-  return {scene,camera,render};
+  return product;
 }
 
 // Surface and individual droplets share the scroll clock.

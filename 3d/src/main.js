@@ -4,6 +4,7 @@ import { createShoe, wrap } from './shoe.js';
 import { createTrails } from './trails.js';
 import { createHeadphones } from './headphones.js';
 import { createBrio } from './brio.js';
+import { drinkScroll } from './drink-scroll.js';
 
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const limit=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
@@ -18,7 +19,8 @@ const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
 let color=0,grab=null,angle=0,yaw=0,incline=0,tilt=0,returning=null;
 let material=0;
-let story=0,playhead=0,playing=false,scroll=0;
+let scroll=0,drinkReady=false;
+const shot=drinkScroll(brio,pin,reduced,wake);
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
 
 // El visor vuelve a dibujar al cerrar el menú global o la imagen del perfume.
@@ -156,30 +158,10 @@ grid.onpointermove=e=>{
   marker.style.transform='translate(-50%,-50%) translate('+ (e.clientX-r.left)+'px,'+(e.clientY-r.top)+'px)';
 };
 
-// A single native scroll past the anchor starts the entire shot. Leave
-// wheel, touch and keyboard navigation untouched, including the footer.
-function cueDrink(){
-  const top=brio.getBoundingClientRect().top;
-  if(top<=-1)playing=true;
-  else if(top>=-.5)playing=false;
-  if(top>=innerHeight)playhead=0;
-  // A long flick can bring the footer into view. Keep the whole shot
-  // between it and the fixed navigation, even on a short screen.
-  const inset=Math.max(0,Math.round(-pin.getBoundingClientRect().top))+'px';
-  if(pin.style.getPropertyValue('--edge')!==inset)pin.style.setProperty('--edge',inset);
-}
-function advanceDrink(dt){
-  const crest=.5;
-  if(reduced.matches)return crest;
-  playhead=limit(playhead+dt*(playing?1/4.8:-1/2.4));
-  // One continuous speed curve. Peak speed occurs just after contact,
-  // leaving most of the shot for the liquid to unfurl and settle.
-  return crest*(1-(1-playhead)**3*(1+3*playhead));
-}
 function updateStory(){
   grid.classList.remove('hovering');
   scroll=limit(-$('#nike').getBoundingClientRect().top/innerHeight);
-  cueDrink();
+  shot.update();
   wake();
 }
 addEventListener('scroll',updateStory,{passive:true});
@@ -193,6 +175,7 @@ function fallback(el,error){
   el.closest('section').dataset.fallback='';
   el.classList.remove('live','frozen');
   if(el===drink){
+    shot.release();
     const poster=el.querySelector('.poster');
     poster.src=poster.dataset.poster=grid.querySelector('[href="#brio"] img').dataset.poster;
   }
@@ -210,7 +193,13 @@ async function load(el){
     }else if(key==='audio'){
       scenes.audio=await createHeadphones(env,renderer);
     }else{
-      scenes.brio=await createBrio(env,renderer);
+      scenes.brio=await createBrio(env,renderer,opening=>{
+        if(!reduced.matches&&!brio.hasAttribute('data-fallback')){
+          scenes.brio=opening;
+          wake();
+        }
+      });
+      drinkReady=true;
     }
     wake();
   }catch(error){fallback(el,error)}
@@ -252,7 +241,7 @@ function renderProduct(el,dt,t){
     scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches,stageWidth/w);
   }
   if(key==='audio')scenes.audio.render(renderer,w/h,material,ratios.get(audio)>=.5,dt,reduced.matches);
-  if(key==='brio')scenes.brio.render(renderer,w/h,story,t,x,y);
+  if(key==='brio')scenes.brio.render(renderer,w/h,drinkReady?shot.advance(dt):0,t,x,y);
 }
 function switchTo(next,t){
   if(active===next)return;
@@ -308,7 +297,6 @@ function draw(now){
     tilt=follow(tilt,incline,17);
   }
   mouse.x=follow(mouse.x,mouse.tx,5);mouse.y=follow(mouse.y,mouse.ty,5);
-  if(next===drink)story=advanceDrink(dt);
   try{
     const firstShoeFrame=next===shoe&&active!==shoe;
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
@@ -323,6 +311,7 @@ function init(){
     renderer.domElement.setAttribute('aria-hidden','true');
     env=studioEnvironment(renderer);
     renderer.domElement.addEventListener('webglcontextlost',()=>{
+      shot.release();
       if(frame)cancelAnimationFrame(frame);frame=0;
       for(const el of stages)el.classList.remove('live','frozen');
     });
