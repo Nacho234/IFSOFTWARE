@@ -59,7 +59,6 @@
 
   <link rel="stylesheet" href="noir.css">
   <link rel="stylesheet" href="entrada.css">
-  <link rel="stylesheet" href="materia.css">
 </head>
 <body>
 <div id="if-intro" hidden>
@@ -181,34 +180,24 @@
  <div class="n-kicker micro"><i class="spark"></i> SITIOS WEB &nbsp; / &nbsp; DISEÑO RESPONSIVE</div>
  <div class="n1-copy">
   <h2 id="n1-heading">Tu web en<br><em>cada pantalla.</em></h2>
-  <p>Mirá cómo se adapta el mismo diseño a la computadora y al celular.</p>
+  <p>Recorré el catálogo de <a href="https://tonaleg.com.ar/" target="_blank" rel="noopener noreferrer" aria-label="Visitar Tonaleg en una pestaña nueva">Tonaleg<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></a> en la computadora y en el celular.</p>
   <div class="n1-choice" role="group" aria-label="Elegir el formato de la vista previa">
    <button type="button" aria-pressed="true"><svg viewBox="0 0 28 24"><path d="M14 17H2V4h20v5M8 21h6m-3-4v4"/><rect x="17" y="11" width="9" height="11" rx="1.5"/></svg>Ambos</button>
    <button type="button" aria-pressed="false"><svg viewBox="0 0 26 24"><rect x="2" y="4" width="22" height="14" rx="2"/><path d="M9 21.5h8M13 18v3.5"/></svg>Escritorio</button>
    <button type="button" aria-pressed="false"><svg viewBox="0 0 16 24"><rect x="1.5" y="1.5" width="13" height="21" rx="2.5"/><path d="M7 19.5h2"/></svg>Celular</button>
    <i></i>
   </div>
-  <button type="button" class="mf-tilt" hidden>Activar inclinación del teléfono</button>
  </div>
- <img id="mf-reference" data-source="assets/flor.webp" decoding="async" alt="" hidden draggable="false">
  <div class="n1-stage">
   <div class="n1-light"></div>
   <div class="n1-machine n1-notebook">
    <div class="n1-lid">
     <div class="n1-screen">
-     <div class="md-viewport" role="region" aria-label="Materia digital en escritorio"><div class="md-page md-bloom">
-<div class="mf-label"><span><i></i> IF &nbsp; / &nbsp; LABORATORIO<span class="mf-suffix">INTERACTIVO</span></span><span>3D</span></div>
-<div class="mf-flower">
- <div class="mf-guide" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i></div>
- <canvas class="mf-model" width="480" height="480" role="img" aria-label="Flor en relieve con una onda de luz violeta, rosa y azul que recorre los pétalos"></canvas>
-</div>
-<div class="mf-copy">
- <h3>Materia<br><em>digital.</em></h3>
- <p>La luz recorre cada pétalo.<br><span>Mové el cursor para guiarla.</span></p>
-</div>
-</div></div>
-     <div class="n1-eye"></div>
+     <video muted loop playsinline preload="none" disablepictureinpicture width="1440" height="900"
+      data-poster="assets/tonaleg-escritorio.webp" data-src="assets/tonaleg-escritorio.mp4"
+      aria-label="Recorrido por la portada y los productos de Tonaleg en computadora"></video>
     </div>
+    <div class="n1-eye"></div>
    </div>
    <div class="n1-base"><div></div></div><div class="n1-floor"></div>
   </div>
@@ -218,21 +207,14 @@
     <div class="n1-screen">
      <div class="n1-status"><span>9:41</span><svg viewBox="0 0 60 12" fill="currentColor"><rect x="0" y="7" width="3" height="4"/><rect x="5" y="5" width="3" height="6"/><rect x="10" y="3" width="3" height="8"/><rect x="15" y="1" width="3" height="10"/><path d="M21 4Q29 -3 37 4L29 12Z"/><rect x="41" y="1.5" width="16" height="9" rx="2"/><rect x="58" y="4" width="1.5" height="4" rx=".75"/></svg></div>
      <div class="n1-eye"></div>
-     <div class="md-viewport" role="region" aria-label="Materia digital en celular"><div class="md-page md-bloom">
-<div class="mf-label"><span><i></i> IF &nbsp; / &nbsp; LABORATORIO<span class="mf-suffix">INTERACTIVO</span></span><span>3D</span></div>
-<div class="mf-flower">
- <div class="mf-guide" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i></div>
- <canvas class="mf-model" width="480" height="480" role="img" aria-label="Flor en relieve con una onda de luz violeta, rosa y azul que recorre los pétalos"></canvas>
-</div>
-<div class="mf-copy">
- <h3>Materia<br><em>digital.</em></h3>
- <p>La luz recorre cada pétalo.<br><span>Mové el cursor para guiarla.</span></p>
-</div>
-</div></div>
+     <video muted loop playsinline preload="none" disablepictureinpicture width="390" height="844"
+      data-poster="assets/tonaleg-movil.webp" data-src="assets/tonaleg-movil.mp4"
+      aria-label="Recorrido por la portada y los productos de Tonaleg en celular"></video>
      <div class="n1-home"></div>
     </div>
    </div>
   </div>
+  <button class="n1-play" type="button" hidden>Ver recorrido</button>
  </div>
  <div class="n1-scale" aria-live="polite"><i></i><span>1440 × 900 &nbsp; / &nbsp; 390 × 844</span><i></i></div>
 </section>
@@ -372,31 +354,6 @@
 <script defer src="collection.js"></script>
 <script defer src="noir.js"></script>
 <script defer src="pantallas.js"></script>
-<script>
-(()=>{
-  const flor=document.getElementById("mf-reference");
-  // La flor se solicita aproximadamente una pantalla antes de mostrarse.
-  function load(){
-    if(location.protocol==='file:'){
-      const local=document.createElement('script');
-      local.src='textura.js';document.head.appendChild(local);
-    }else flor.src=flor.dataset.source;
-  }
-  if(!('IntersectionObserver' in window)||location.hash==='#pantallas')load();
-  else{
-    const distance=Math.min(1280,Math.max(720,Math.round(innerHeight*1.3)));
-    const near=new IntersectionObserver(es=>{
-      if(es.some(e=>e.isIntersecting)){near.disconnect();load()}
-    },{rootMargin:distance+'px 0px'});
-    const observe=()=>near.observe(document.getElementById('pantallas'));
-    if(document.documentElement.classList.contains('if-loading')){
-      window.addEventListener('if:reveal',observe,{once:true});
-    }else observe();
-  }
-})();
-</script>
-<script defer src="flor.js"></script>
-<script defer src="materia.js"></script>
 <script defer src="pagos.js"></script>
 <script defer src="preguntas.js"></script>
 <script defer src="prueba.js"></script>

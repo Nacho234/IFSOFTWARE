@@ -14,11 +14,13 @@ Con la tecla P o el interruptor «Incluir Pantallas» al pie del menú podés qu
 
 En index.html están las secciones y el formulario. Los estilos y fuentes se definen en noir.css. Los movimientos de la portada y el contacto están en noir.js. Las interacciones nuevas se encuentran en pantallas.js, pagos.js y preguntas.js. prueba.js contiene las entradas con scroll, el gesto de deslizar y el interruptor de comparación.
 
-Materia digital ocupa una única pantalla en ambos dispositivos. La textura original cubre una malla con relieve. Los pétalos se mueven y el color fluye automáticamente. El cursor inclina la flor dentro de límites suaves. flor.js define el relieve y la animación. materia.js controla las dos vistas. Si el sistema indica que se prefiere menos movimiento, se conserva la vista violeta estática.
+## Tu web en cada pantalla
 
-La dirección del mouse se calcula desde cada flor hasta el puntero en cualquier parte de la ventana. En pantallas táctiles se activa una inclinación automática. Cuando hay datos del sensor, se toma la posición inicial como referencia. En navegadores que requieren permiso aparece la opción «Activar inclinación del teléfono». Para probar el sensor en un teléfono, serví la página por HTTPS. Los datos se usan solo en la pestaña y no se guardan.
+Los recorridos de Tonaleg muestran el mismo sitio en computadora y celular. Podés comparar las dos versiones o elegir un dispositivo. El recorrido continúa desde el mismo punto al cambiar de vista. El enlace «Tonaleg» abre el sitio real en otra pestaña.
 
-Si reemplazás assets/flor.webp, ejecutá node textura-local.cjs desde la raíz para regenerar la copia que permite abrir index.html desde el disco. En la web, la textura se descarga al acercarte a Pantallas. Las imágenes de la portada y de la flor usan WebP sin pérdida a su resolución original. La copia textura.js se usa sólo al abrir index.html desde el disco y se excluye de Vercel.
+La sección solicita las portadas y los metadatos al acercarse a los dispositivos. Los videos se reproducen en bucle, sin sonido, mientras se ven en pantalla. Se pausan al salir de la sección o cambiar de pestaña. Si el navegador bloquea el inicio automático, aparece «Ver recorrido». Con movimiento reducido, la página muestra las portadas sin descargar los videos.
+
+Para actualizar la muestra, reemplazá los MP4 y las portadas WebP en assets. Conservá los nombres tonaleg-escritorio y tonaleg-movil, la proporción de 1440 × 900 y 390 × 844 respectivamente y la misma duración en ambos videos.
 
 ## Entrada y rendimiento
 
