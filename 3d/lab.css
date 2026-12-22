@@ -1,0 +1,295 @@
+/* Estudio 3D — IFSOFTWARE */
+body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
+.lab section{position:relative;isolation:isolate}
+.lab svg:not(.sprite){aspect-ratio:1;width:1em;fill:none;stroke:currentColor;stroke-width:1.45}
+.lab .brand svg{aspect-ratio:56/42;width:clamp(40px,3.65vw,78px);stroke:none}
+.lab .top{height:clamp(70px,10svh,128px);z-index:4}
+.lab .top .brand{gap:clamp(10px,1vw,24px);font-size:clamp(15px,1.37vw,26px);letter-spacing:-.047em}
+.lab .micro{font:400 clamp(11px,.88vw,20px)/1.3 Mono,monospace;letter-spacing:.125em}
+.lab .micro,.lab .views button{text-transform:uppercase}
+.lab .tag{display:flex;align-items:center;gap:1em}
+.lab .tag::before,.chapters button::before{content:"";background:var(--accent);width:.66em;aspect-ratio:1;border-radius:50%}
+.lab h2{font-size:min(8.5vw,14vh);line-height:.91;letter-spacing:-.079em}
+.lab em{font:400 1.12em/.9 Paperi,Georgia,serif;letter-spacing:-.052em;word-spacing:.1em}
+.lab .tool{width:48px;height:48px}
+.lab .tool svg{width:26px}
+#nike{height:100svh;min-height:420px;overflow:hidden;background:black;perspective:175vw}
+.word{position:absolute;inset:42% 0 auto;text-align:center;pointer-events:none;transform:translateY(-50%) skewX(-14deg)}
+.word div{isolation:isolate;font:400 min(37.7vw,62svh)/.84 BBC,Impact,sans-serif;letter-spacing:-.012em;transform:scale(1.53,1.17);color:#f6f5f0;user-select:none}
+.word div::before{content:'NIKE';display:block;position:absolute;inset:0;color:#e8e7e2;
+ text-shadow:.001em .001em #8f908d,.003em .003em #6d6c68,.005em .005em #5c5c58ed,
+  .007em .007em #454543c0,.009em .009em #3a3a3988,.011em .011em #3030316e,.013em .013em #29292a55,
+  .015em .015em #29292b38,.017em .017em #33333424}
+.word span{display:block;position:relative;background:
+ radial-gradient(ellipse 18% 59% at 49% 58%,#16161791,transparent),
+ linear-gradient(161deg,#fff 31%,#eeeee9 43%,#fffffc 57%,#ebebe6 68%,#b9bab7 79%);
+ background-clip:text;-webkit-background-clip:text;color:transparent}
+/* The exposure is in the same local space as NIKE. Its matte, bevel
+   and face stay locked together when the word tilts or changes size. */
+.word .streaks{position:absolute;z-index:-1;top:0;left:50%;translate:-50% 0;width:1.84em;height:100%;overflow:hidden;
+ --matte:url('media/nike-trails.webp');-webkit-mask:var(--matte) center/100% 100% no-repeat;mask:var(--matte) center/100% 100% no-repeat}
+.word .streaks i{position:absolute;inset:0}
+.word .streaks .film{width:133.33333%;background:url('media/light-film.webp') 0 0/25% 100% repeat-x}
+.word .streaks .sweep{width:45%;transform:translateX(115%);
+ background:linear-gradient(104deg,transparent 13%,#d3dbeb12 34%,#e5eaf553 45%,#fffffad1 52%,#fafaf630 59%,transparent 83%)}
+.word .streaks .drift{background:linear-gradient(175deg,transparent 21%,#e6e6ed14 26%,#fefef97a 30%,#fafaf72b 33%,transparent 38%,
+  transparent 55%,#d8e0f622 61%,#fcfcfd7d 68%,transparent 76%)}
+.stage{position:relative;isolation:isolate}
+.stage canvas,.poster{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.poster{object-fit:contain;user-select:none}
+.lab canvas{display:block}
+.stage.live .poster,.stage.live .still,.stage.frozen .poster{opacity:0}
+.shoe{position:absolute;inset:1.3% 6% 6%;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;z-index:1}
+.shoe:active{cursor:grabbing}
+.shoe{filter:drop-shadow(.95vw 1.16vw 1.26vw rgb(0 0 0 / .64))}
+#nike .poster{object-fit:contain}
+.lab #audio .ears:not(.detail) .split span{transform:translate(-50%,-50%) scale(.96)}
+@media(hover:hover){.lab #audio .ears:not(.detail) .split:hover span{transform:translate(-50%,-50%) scale(1.08)}}
+.lab #audio .split span{transition:transform .4s var(--ease)}
+.lab .grid button,.lab .collectionTitle button,.lab .palette button,.lab .finishes button{-webkit-tap-highlight-color:transparent}
+.palette{position:absolute;z-index:3;right:var(--pad);top:55%;transform:translate(12%,-50%);display:flex;flex-direction:column;gap:clamp(4px,.65vw,19px)}
+.palette button,.finishes button{--diam:clamp(28px,2.76vw,68px);display:grid;place-items:center;position:relative;width:max(44px,var(--diam) * 1.34);aspect-ratio:1;border-radius:50%;transition:transform .52s var(--ease)}
+.palette button::after,.finishes button::after{content:"";display:block;width:var(--diam);height:var(--diam);border:1px solid #fff4;border-radius:50%;background:var(--shade);box-shadow:inset -2px -2px 8px #0004,inset 0 1px 5px #fff1}
+/* Three swatches rendered from the Dunk leather, in variant order. */
+.palette button::after{
+ background:var(--shade) url('media/cuero.webp') var(--cut,1%) 50% / 312% 104% no-repeat border-box;
+ border-color:#ffffff32;box-shadow:inset 0 1px 1px #ffffff21,inset 0 -2px 3px #0004;
+ transition:filter .42s var(--ease)
+}
+.palette [data-color=Rojo]{--cut:50%}
+.palette [data-color=Verde]{--cut:99%}
+.palette button:is(:hover,:focus-visible)::after{filter:brightness(1.15)}
+.palette button::before,.finishes button::before{content:"";position:absolute;border-radius:50%;width:calc(var(--diam) + 10px);aspect-ratio:1;border:1px solid;transform:scale(.76);opacity:0;transition:transform .5s var(--ease),opacity .35s}
+:is(.finishes,.palette) button[aria-pressed=true]::before{opacity:1;transform:scale(1)}
+:is(.finishes,.palette) button:hover{transform:scale(1.09)}
+.shoeInfo{position:absolute;z-index:2;bottom:4.2%;left:var(--pad);display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.shoeInfo> :is(.turn,.arrows){pointer-events:auto}
+.shoeInfo h1{font:400 clamp(31px,3.16vw,78px)/1 Ar,sans-serif;text-transform:none;color:inherit;letter-spacing:-.07em;transform:none;margin-top:.29em}
+.lab .turn{display:grid;position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);width:min(34vw,760px);text-align:center;gap:5px;font-size:clamp(10px,.78vw,16px);cursor:ew-resize}
+.turn input{width:100%;height:38px;appearance:none;cursor:inherit;background:linear-gradient(#fff5,#fff5) center/100% 1px no-repeat,repeating-linear-gradient(90deg,#fff5 0 1px,transparent 1px 2%) center/100% 6px no-repeat,repeating-linear-gradient(90deg,#fff6 0 1px,transparent 1px 10%) center/100% 12px no-repeat}
+.turn input::-webkit-slider-thumb{appearance:none;width:9px;height:9px;background:white;border-radius:50%}
+.turn input::-moz-range-thumb{border:none;width:9px;height:9px;background:white;border-radius:50%}
+.arrows{display:flex;gap:clamp(10px,1vw,24px)}
+.arrows button,.hovermark{border:1px solid #fff8;display:grid;place-items:center;width:clamp(46px,4.3vw,93px);aspect-ratio:1;border-radius:50%;transition:background .4s var(--ease),color .36s,transform .46s var(--ease)}
+.lab .arrows svg{width:43%;stroke-width:1.15}
+.arrows button:first-child svg{transform:rotate(180deg)}
+.arrows button:hover{color:black;background:var(--paper);transform:scale(1.08)}
+#nike[data-fallback] .turn,#audio[data-fallback] :is(.finishes,.split,.views),#brio[data-fallback] :is(.chapters,.more){display:none}
+#nike[data-fallback] .shoe{cursor:default}
+#brio[data-fallback]{height:100svh}
+#nike[data-fallback] img{height:auto;top:50%;transform:translateY(-50%);max-height:100%}
+/* Audio */
+#audio{display:grid;grid-template-columns:61% 39%;grid-template-rows:1fr auto;align-items:center;height:100svh;min-height:535px;background:radial-gradient(ellipse at 32% 50%,#202020 0%,#0a0a0a 36%,#030303 65%);overflow:hidden}
+.ears{height:100%;position:relative;--split:61%;isolation:isolate}
+.ears .stage{position:absolute;inset:0}
+.split{position:absolute;inset:5.5% 0 2%;z-index:2;display:block;pointer-events:none}
+.split input{position:absolute;inset:0;width:100%;height:100%;opacity:0;appearance:none;cursor:ew-resize;pointer-events:auto;touch-action:pan-y;margin:0}
+.split input::-webkit-slider-thumb{appearance:none;width:1px;height:44px}
+.split span{position:absolute;top:52%;left:var(--split);display:grid;place-items:center;width:clamp(42px,3.9vw,72px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);color:black;box-shadow:0 2px 15px #0007}
+.split input:focus-visible+span{outline:2px solid white;outline-offset:4px}
+.split::before{content:"";position:absolute;width:1px;left:var(--split);top:0;bottom:0;background:linear-gradient(#fff0,#fffc 6%,#fff9 94%,#fff0)}
+.lab .split svg{width:50%;stroke-width:1.4}
+.ears.detail .split span{left:calc(100% - 26px)}
+.ears.detail .split:before{opacity:0}
+.ears.detail .split span{opacity:0}
+.ears.detail .split input:focus-visible+span,.ears.detail .split:hover span{opacity:1}
+.audioInfo,.brioInfo{position:relative;padding:3vh 0 0 2vw}
+.lab .audioInfo h2{font-size:min(8.1vw,13.6svh);margin-top:.49em}
+.lab .audioInfo em{font-size:1.075em}
+.finishes{margin-top:min(4vw,7vh);width:75%}
+.finishes p:first-child{display:flex;align-items:center;gap:1.8em}
+.finishes p:first-child::after{content:"";height:1px;background:#fff3;flex:1}
+.finishes>div{display:flex;align-items:center;gap:7%;margin:min(1.25vw,2.4vh) 0 min(1vw,1.8vh) -.75vw}
+.finishes button{--diam:min(5.8vw,10.5vh);--shade:conic-gradient(from 228deg,#505050,#ebebeb,#b1b1b1,#292928,#f5f5f3,#828282,#383838,#c8c8c8,#505050)}
+.finishes button:nth-child(2){--shade:radial-gradient(ellipse at 26% 27%,#8f8f90 0%,#303032 12%,#101012 26%,#000 56%,#555 77%,#101011)}
+.finishes button:nth-child(3){--shade:conic-gradient(from 228deg,#8d6440,#e7d1a7,#c5ab80,#604225,#fff6dc,#b6976b,#6b4b2b,#efe2c1,#8d6440)}
+.lab .views{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:4vw;padding:0 0 2.5vh}
+.views button{display:flex;align-items:center;gap:1.2em;min-height:46px;position:relative;color:#a09f9e;transition:color .3s}
+.views button:not(:last-child){flex:1}
+.views button:not(:last-child)::after{content:"";height:1px;background:#fff4;flex:1}
+.views button:is(:hover,[aria-pressed=true]){color:white}
+.views button::before{content:"";width:.62em;aspect-ratio:1;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .3s}
+.views button[aria-pressed=true]::before{opacity:1}
+/* Colección */
+#coleccion{background:#010101;overflow:hidden}
+.collectionTitle,.collectionTitle>div{display:flex;align-items:center;justify-content:space-between}
+.collectionTitle{min-height:max(25svh,14vw);padding-block:4vw}
+.lab .collectionTitle h2{font-size:8.2vw;word-spacing:.08em}
+.collectionTitle>div span{border-right:1px solid #fff5;padding-right:2.4vw;margin-right:1.6vw}
+.collectionTitle button{width:max(44px,3.5vw);height:max(44px,3.5vw);display:grid;place-items:center}
+.lab .collectionTitle svg{width:43%}
+.collectionTitle button:is(:hover,[aria-pressed=true]){color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#303030;position:relative;border-block:1px solid #2a2a2a}
+.grid>:is(a,button){display:block;position:relative;isolation:isolate;overflow:hidden;text-align:left;background:radial-gradient(ellipse at 50% 40%,#2a2928,#080808 70%);height:max(72svh,41vw)}
+.grid>:is(a,button):focus-visible{outline-offset:-4px}
+.grid img,.grid>:is(a,button)::after{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;transition:transform 1.15s var(--ease),filter .75s;filter:brightness(.87)}
+.grid>:first-child img{object-position:51% center;transform:rotate(-9deg) scale(1.33)}
+.bottleArt{position:absolute;inset:0;z-index:-2;background-position:91% center;background-size:auto 100%;background-repeat:no-repeat;transform:rotate(11deg) scale(1.4);transition:transform 1.15s var(--ease)}
+.grid.ready .bottleArt,.fullBottle{background-image:url('media/ambar.png')}
+.grid>:nth-child(3) img{object-position:52% 48%;transform:scale(1.36)}
+.grid>:nth-child(4) img{object-position:36% center;transform:translateX(3%) rotate(-11deg) scale(1.55)}
+.grid>:is(a,button)::after{content:"";z-index:-1;background:linear-gradient(#0000 52%,#0008 79%,#020202f5)}
+.grid>:is(a,button):is(:hover,:focus-visible) img{transform:scale(1.18);filter:brightness(1.15)}
+.grid>:nth-child(2):is(:hover,:focus-visible) .bottleArt{transform:scale(1.29) rotate(5deg)}
+.grid span{font:400 3.05vw/1 Ar,sans-serif;letter-spacing:-.068em;position:absolute;bottom:6%;left:9%}
+.grid small{font:400 .37em/1 Mono,monospace;letter-spacing:.1em;display:flex;align-items:center;gap:1.15em;margin-bottom:1.14em}
+.grid small::after{content:"";display:block;height:1px;width:2.8em;background:#fffa}
+.lab .grid span svg{width:.73em;display:inline-block;stroke-width:1.7}
+.hovermark{display:none;position:absolute;top:0;left:0;z-index:3;background:var(--accent);color:black;border:none;pointer-events:none}
+@media(hover:hover) and (pointer:fine){.grid.hovering:hover .hovermark{display:grid}.grid.hovering>:is(a,button){cursor:none}}
+.grid.list{grid-template-columns:1fr}
+.grid.list>:is(a,button){background:radial-gradient(ellipse at 70% 50%,#191919,#050505 57%)}
+.grid.list>:is(a,button){height:clamp(115px,12vw,265px)}
+.grid.list img{width:36%;left:55%;object-fit:contain;transform:scale(1.2)}
+.grid.list .bottleArt,.grid.list>:nth-child(2):is(:hover,:focus-visible) .bottleArt{inset:0 auto 0 73%;width:auto;height:100%;aspect-ratio:.845;transform:translateX(-50%);background-size:auto 123%;background-position:94% 47%;mask-image:linear-gradient(90deg,transparent,black 17%,black 82%,transparent)}
+.grid.list span{display:flex;align-items:center;bottom:auto;left:var(--pad);top:50%;transform:translateY(-50%);gap:1em;font-size:clamp(30px,4vw,90px)}
+.grid.list small{margin:0}
+#perfume{width:min(90vw,75dvh);height:min(99vw,82.5dvh);margin:auto;overflow:hidden;max-height:90dvh;background:#030303}
+#perfume button{position:absolute;right:8px;top:8px;color:white;background:#0009}
+#perfume::backdrop{background:#000e}
+.fullBottle{position:absolute;inset:0;background-position:95% 46%;background-size:auto 124%;background-repeat:no-repeat;mask-image:linear-gradient(90deg,transparent,black 13%,black 89%,transparent)}
+/* Brío */
+#brio{height:275svh}
+.pin{position:sticky;top:0;display:grid;grid-template-columns:60% 40%;height:100svh;min-height:425px;align-items:center;overflow:hidden;background:black}
+.pin .stage{position:absolute;inset:0 39% 0 0;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.brioInfo{grid-column:2;padding-left:0}
+.lab .brioInfo h2{font-size:min(8.15vw,14vh);margin:.43em 0 .77em}
+.lab .brioInfo em{font-size:1.19em}
+.chapters{display:grid;position:relative;border-left:1px solid #fff3;justify-items:start}
+.chapters button{position:relative;display:flex;align-items:center;color:#a3a3a2;font:400 clamp(13px,1.32vw,24px)/1 Mono,monospace;min-height:clamp(46px,4.5vw,90px);padding-left:2.35em;transition:color .38s}
+.chapters button::before{position:absolute;left:-.35em;opacity:0;transition:opacity .5s}
+.chapters button[aria-pressed=true]::before{opacity:1}
+.chapters button:is(:hover,[aria-pressed=true]){color:white}
+.lab .more{position:absolute;right:var(--pad);bottom:5%;display:flex;align-items:center;gap:1em;min-height:44px}
+.lab .more svg{width:1.68em;transform:rotate(90deg)}
+.lab footer{min-height:75px}
+.lab #menu nav a{font-size:min(5.7vw,7.8svh);min-height:max(46px,12.2svh)}
+@media(prefers-reduced-motion:no-preference){
+ .lab .arrive{animation:reveal 1s var(--ease) both}
+ .grid.arrive>*:nth-child(-n+4){animation:rise .82s var(--ease) backwards}
+ .grid.arrive>*:nth-child(2){animation-delay:70ms}
+ .grid.arrive>*:nth-child(3){animation-delay:140ms}
+ .grid.arrive>*:nth-child(4){animation-delay:210ms}
+ @keyframes reveal{from{opacity:0;translate:0 4.5vh}}
+ @keyframes rise{from{clip-path:inset(0 0 66% 0);opacity:.22}to{clip-path:inset(0)}}
+}
+@media(max-aspect-ratio:11/10){
+ .shoe{inset:12% 0 14%}
+ .word{top:42%}
+ .word div{font-size:40vw;transform:scale(1.51,1.35)}
+ .palette{top:auto;bottom:16%;left:0;right:0;flex-direction:row;justify-content:center;transform:none;gap:10px}
+ .grid{grid-template-columns:1fr 1fr}
+ .grid>:is(a,button){height:55vw}
+ .grid span{font-size:5vw}
+ .collectionTitle{min-height:22vw}
+}
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
+ .lab{--pad:5%}
+ #nike{min-height:540px}
+ .lab .top{height:70px}
+ .lab .micro{font-size:10px}
+ .lab .top .brand{font-size:14px}
+ .lab .brand svg{width:37px}
+ .word{top:33%}
+ .word div{font-size:39.5vw;transform:scale(1.55,1.91)}
+ .shoe{inset:12% -2.5% 18%}
+ .palette{bottom:22%;gap:3vw}
+ .shoeInfo{bottom:max(3.7%,env(safe-area-inset-bottom));padding-bottom:5px}
+ .shoeInfo h1{font-size:clamp(27px,7vw,42px)}
+ .lab .turn{bottom:max(66px,8svh);width:56vw;font-size:9px;gap:0}
+ .turn input{height:32px}
+ .arrows button{width:44px}
+ #audio{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto auto;min-height:550px;height:min(100svh,148vw + 148px);background:radial-gradient(ellipse at 42% 30%,#242424 0%,#030303 57%)}
+ .audioInfo{display:grid;grid-template-columns:53% 47%;padding:1vh var(--pad) 2.6vh;align-items:center}
+ .lab .audioInfo h2{font-size:10.3vw;margin-top:.42em}
+ .audioInfo .tag{grid-column:1/-1}
+ .finishes{margin:0 0 0 auto;width:94%}
+ .finishes>div{gap:1vw;margin:6px 0 7px -2vw}
+ .finishes button{--diam:7.4vw;min-width:40px}
+ .finishes p{font-size:13px}
+ .lab .views{gap:2vw;padding-bottom:1vh}
+ .views button{gap:.7em}
+ .views button:not(:last-child)::after{margin-right:.2em}
+ .collectionTitle{min-height:31vw}
+ .lab .collectionTitle h2{font-size:9.45vw}
+ .collectionTitle>div span{display:none}
+ .collectionTitle button{width:40px}
+ .grid>:is(a,button){height:69vw}
+ .grid small{font-size:10px}
+ .grid span{font-size:6.1vw}
+ .grid.list span{font-size:6.8vw;gap:.5em}
+ .grid.list small::after{display:none}
+ .grid.list img{left:66%;width:32%}
+ .grid.list .bottleArt,.grid.list>:nth-child(2):is(:hover,:focus-visible) .bottleArt{left:82%}
+ .pin{display:flex;align-items:stretch;flex-direction:column;justify-content:flex-end;min-height:480px}
+ .pin .stage{position:relative;flex:1;inset:auto;mask-image:linear-gradient(black 92%,transparent)}
+ .brioInfo{display:grid;grid-template-columns:59% 41%;align-items:center;padding:0 var(--pad) clamp(66px,10svh,92px)}
+ .brioInfo .tag{grid-column:1/-1}
+ .lab .brioInfo h2{font-size:11.5vw;margin:0}
+ .chapters{margin-left:3vw}
+ .chapters button{font-size:12px;min-height:42px;padding-left:1.35em}
+ .lab .more{bottom:1.6%}
+ .lab #menu nav a{font-size:min(9.6vw,7svh)}
+}
+@media(max-height:660px) and (orientation:portrait){
+ .palette{bottom:24%}
+ .lab .turn{bottom:60px}
+ .shoe{inset:10% 0 23%}
+ .word{top:32%}
+}
+@media(max-width:370px){
+ .brioInfo{grid-template-columns:56% 44%}
+ .chapters button{font-size:11px;padding-left:1em;white-space:nowrap}
+ .finishes p{font-size:12px}
+ .lab .views{font-size:9px}
+ .lab .collectionTitle h2{font-size:9vw}
+}
+@media(min-width:620px) and (max-aspect-ratio:11/10){
+ .shoe{inset:14% 3% 24%}
+ .palette{bottom:18.5%}
+ .lab .turn{bottom:max(72px,8svh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #nike,.pin,#audio{min-height:340px}
+ .lab .top{height:54px}
+ .lab .brand svg{width:32px}
+ .lab .top .brand{font-size:12px}
+ .shoeInfo h1{font-size:24px}
+ .lab .micro{font-size:9px}
+ .palette{gap:1px;right:2%}
+ .shoe{inset:3% 12% 10%}
+ .arrows button{width:40px}
+ .finishes{margin-top:4vh}
+ .finishes>div{margin-block:1vh}
+ .finishes button{--diam:8vh}
+ .lab .views{padding:0}
+ .lab .brioInfo h2{margin:.25em 0 .35em}
+ .chapters button{min-height:35px}
+ .lab .more{bottom:1%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lab .word{will-change:translate}
+ .word div{animation:zoomword 1.24s var(--ease) backwards}
+ .shoe{animation:shoeIn 1.26s var(--ease) backwards}
+ .word .streaks .film{animation:lightFilm 1.24s linear infinite paused}
+ .word .streaks .sweep{animation:rimLight 2.42s cubic-bezier(.26,.17,.77,.83) -1.5s infinite paused}
+ .word .streaks .drift{animation:rimDrift 3.75s ease-in-out -2.1s infinite alternate paused}
+ .word .streaks.on-screen i{animation-play-state:running}
+ @keyframes lightFilm{from{transform:translateX(-25%)}to{transform:translateX(0)}}
+ @keyframes rimLight{
+  from{transform:translateX(-100%)}
+  to{transform:translateX(223%)}
+ }
+ @keyframes rimDrift{
+  from{transform:translateY(-24%) scaleY(1.15)}
+  to{transform:translateY(24%) scaleY(1.46)}
+ }
+ @keyframes zoomword{from{opacity:0;translate:-5vw;filter:blur(12px)}}
+ @keyframes shoeIn{from{opacity:0;translate:13% -5%;rotate:11deg}}
+}
+@media(prefers-reduced-motion:reduce){
+ html:has(.lab){scroll-behavior:auto}
+ .lab *,.lab *::after,.lab *::before{transition:none!important;animation:none!important}
+ .word{rotate:none!important}
+ #brio{height:100svh}
+}
