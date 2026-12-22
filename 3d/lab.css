@@ -45,10 +45,10 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .shoe{filter:drop-shadow(.95vw 1.16vw 1.26vw rgb(0 0 0 / .64))}
 #nike .poster,#nike .departing{object-fit:contain}
 #nike .arriving{display:none}
-.lab .grid button,.lab .collectionTitle button,.lab .palette button{-webkit-tap-highlight-color:transparent}
+.lab .grid button,.lab .collectionTitle button,.lab .palette button,.lab .finishes button{-webkit-tap-highlight-color:transparent}
 .palette{position:absolute;z-index:3;right:var(--pad);top:55%;transform:translate(12%,-50%);display:flex;flex-direction:column;gap:clamp(4px,.65vw,19px)}
-.palette button{--diam:clamp(28px,2.76vw,68px);display:grid;place-items:center;position:relative;width:max(44px,var(--diam) * 1.34);aspect-ratio:1;border-radius:50%;transition:transform .52s var(--ease)}
-.palette button::after{content:"";display:block;width:var(--diam);height:var(--diam);border:1px solid #fff4;border-radius:50%;background:var(--shade);box-shadow:inset -2px -2px 8px #0004,inset 0 1px 5px #fff1}
+.palette button,.finishes button{--diam:clamp(28px,2.76vw,68px);display:grid;place-items:center;position:relative;width:max(44px,var(--diam) * 1.34);aspect-ratio:1;border-radius:50%;transition:transform .52s var(--ease)}
+.palette button::after,.finishes button::after{content:"";display:block;width:var(--diam);height:var(--diam);border:1px solid #fff4;border-radius:50%;background:var(--shade);box-shadow:inset -2px -2px 8px #0004,inset 0 1px 5px #fff1}
 /* Three swatches rendered from the Dunk leather, in variant order. */
 .palette button::after{
  background:var(--shade) url('media/cuero.webp') var(--cut,1%) 50% / 312% 104% no-repeat border-box;
@@ -58,9 +58,9 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .palette [data-color=Rojo]{--cut:50%}
 .palette [data-color=Verde]{--cut:99%}
 .palette button:is(:hover,:focus-visible)::after{filter:brightness(1.15)}
-.palette button::before{content:"";position:absolute;border-radius:50%;width:calc(var(--diam) + 10px);aspect-ratio:1;border:1px solid;transform:scale(.76);opacity:0;transition:transform .5s var(--ease),opacity .35s}
-.palette button[aria-pressed=true]::before{opacity:1;transform:scale(1)}
-.palette button:hover{transform:scale(1.09)}
+.palette button::before,.finishes button::before{content:"";position:absolute;border-radius:50%;width:calc(var(--diam) + 10px);aspect-ratio:1;border:1px solid;transform:scale(.76);opacity:0;transition:transform .5s var(--ease),opacity .35s}
+:is(.finishes,.palette) button[aria-pressed=true]::before{opacity:1;transform:scale(1)}
+:is(.finishes,.palette) button:hover{transform:scale(1.09)}
 .shoeInfo{position:absolute;z-index:2;bottom:4.2%;left:var(--pad);display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 .shoeInfo> :is(.turn,.arrows){pointer-events:auto}
 .shoeInfo h1{font:400 clamp(31px,3.16vw,78px)/1 Ar,sans-serif;text-transform:none;color:inherit;letter-spacing:-.07em;transform:none;margin-top:.29em}
@@ -73,66 +73,38 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .lab .arrows svg{width:43%;stroke-width:1.15}
 .arrows button:first-child svg{transform:rotate(180deg)}
 .arrows button:hover{color:black;background:var(--paper);transform:scale(1.08)}
-#nike[data-fallback] .turn,#brio[data-fallback] :is(.chapters,.more){display:none}
+#nike[data-fallback] .turn,#audio[data-fallback] :is(.finishes,#audioDetail),#brio[data-fallback] :is(.chapters,.more){display:none}
 #nike[data-fallback] .shoe{cursor:default}
 #brio[data-fallback]{height:100svh}
 #nike[data-fallback] img{height:auto;top:50%;transform:translateY(-50%);max-height:100%}
- .brioInfo{position:relative;padding:3vh 0 0 2vw}
-/* Audio · JBL Tune 720BT */
-#audio{height:100svh;min-height:480px;overflow:hidden;background:#020101;--space:8.25%;--cx:68%;--cy:48%}
-#audio::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 56% 74% at var(--light-x,66%) 47%,rgb(55 23 8 / var(--light,.68)),#10070499 42%,#08040255 64%,transparent 94%)}
-#audio .stage{position:absolute;inset:0;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;-webkit-user-select:none}
-#audio .stage:active{cursor:grabbing}
-#audio .stage .poster{inset:var(--cy) auto auto var(--cx);transform:translate(-50%,-50%);width:min(51vw,77svh);height:auto;aspect-ratio:.8;mask-image:radial-gradient(ellipse 51% 52%,#000 77%,transparent)}
-#audio .stage .poster img{width:100%;height:100%;object-fit:cover;object-position:82% center}
-#audio .stage.live:not(.frozen) .poster{opacity:0}
-#audio .stage canvas:not(.still){animation:jblLight .52s both}
-@keyframes jblLight{from{opacity:0}}
-.jblTitle,.jblInside,.jblHint,.jblLoad{position:absolute;pointer-events:none}
-.jblTitle{left:var(--space);top:46.3%;translate:0 -50%}
-.lab .jblTitle h2{font:400 min(6.64vw,11.8svh)/1.03 Ar,Arial,sans-serif;letter-spacing:-.044em;white-space:nowrap}
-.jblTitle h2 span{display:block}
-.jblTitle h2 span:first-child{font-size:.5em;line-height:1.13;letter-spacing:-.025em;color:#ff4c10}
-.jblTitle p{font-size:min(2.23vw,3.98svh);letter-spacing:-.039em;margin-top:.63em;color:#b7b1ac}
-.jblInside{font:400 min(5.5vw,8.8svh)/1 Ar,Arial,sans-serif;letter-spacing:-.045em;left:6.7%;bottom:14%;opacity:0}
-.lab .jblAction{display:inline-flex;align-items:center;gap:.84em;padding:.76em 1.43em;min-height:48px;position:absolute;left:var(--space);top:calc(46.3% + min(10.5vw,18.7svh));background:#16100c88;border:1px solid #ffffff70;line-height:1.15;font:400 clamp(16px,1.19vw,26px)/1.15 Book,Arial,sans-serif;letter-spacing:-.02em;border-radius:99px;transition:background .42s,border-color .42s,color .42s;-webkit-tap-highlight-color:transparent}
-.lab .jblAction svg{width:1.12em;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round;transition:transform .65s var(--ease)}
-#audio[data-mode=open] .jblAction{left:auto;top:auto;bottom:6%;right:var(--space)}
-.jblAction:is(:hover,:focus-visible){background:var(--paper);color:#0b0908;border-color:var(--paper)}
-.jblAction:is(:hover,:focus-visible) svg{transform:rotate(-14deg)}
-.jblAction:disabled{pointer-events:none;opacity:0}
-.jblAction[aria-disabled=true]{pointer-events:none;outline:none}
-.jblHint{left:var(--cx);bottom:5.6%;translate:-50% 0;display:flex;align-items:center;gap:1.35em;white-space:nowrap;color:#d0c6bf;opacity:0}
-.jblHint::before,.jblHint::after{content:"";width:clamp(20px,3vw,86px);height:1px;background:linear-gradient(90deg,transparent,#fff8)}
-.jblHint::after{transform:rotate(180deg)}
-.jblLoad{bottom:7.5%;left:var(--space);color:#e9dfd5}
-.jblLoad::after{content:"";position:absolute;top:165%;left:0;right:0;height:1px;background:var(--accent);animation:jblLoad 1.4s ease-in-out infinite alternate;transform-origin:0}
-@keyframes jblLoad{from{transform:scaleX(.15)}}
-#audio[data-ready] .jblLoad,#audio[data-fallback] :is(.jblLoad,.jblAction,.jblHint,.jblInside){display:none}
-#audio[data-fallback] .stage{cursor:default}
-#audio:not([data-ready]):not([data-fallback]) .jblTitle{visibility:hidden}
-#audio[data-fallback] .jblTitle :is(p,span){opacity:1!important;translate:none!important}
-@media(max-aspect-ratio:1/1){
- #audio{--cx:50%;--cy:34%;--space:6%;min-height:540px}
- #audio::before{background:radial-gradient(ellipse 85% 53% at 53% 36%,rgb(53 23 10 / var(--light,.7)),#130904 49%,transparent 92%)}
- #audio .stage .poster{width:min(80vw,52svh)}
- .jblTitle{top:auto;bottom:calc(11% + 46px);translate:0}
- .lab .jblTitle h2{font-size:min(12.4vw,7.8svh)}
- .jblTitle p{font-size:clamp(17px,4.65vw,30px);margin-top:.46em}
- .jblHint{left:auto;right:var(--space);translate:none;height:48px;bottom:5.5%}
- .jblHint::before,.jblHint::after{display:none}
- .lab .jblHint{font-size:clamp(9px,2.45vw,13px);letter-spacing:.06em}
- .lab .jblAction{top:auto;bottom:5.5%;padding:.78em 1.15em;font-size:16px}
- #audio[data-mode=open] .jblAction{right:var(--space);bottom:5.5%}
- .jblInside{font-size:clamp(24px,7.2vw,54px);bottom:calc(5.5% + 24px);translate:0 50%}
+/* Audio */
+.finishes button{--diam:var(--swatch);--shade:radial-gradient(ellipse at 27% 23%,#77797c 0%,#303135 18%,#131417 45%,#07080a 67%,#303235 90%)}
+.finishes button:nth-child(2){--shade:radial-gradient(ellipse at 27% 23%,#99a7c1 0%,#5a6a89 19%,#364665 52%,#19263e 78%,#465875)}
+.audioScene{position:relative;display:grid;grid-template-columns:61% 39%;grid-template-rows:minmax(0,1fr);align-items:center;height:100svh;min-height:535px;background:radial-gradient(ellipse at 32% 50%,#202020 0%,#0a0a0a 36%,#030303 65%);overflow:hidden}
+.ears{height:100%;position:relative;isolation:isolate}
+.ears .stage{position:absolute;inset:0;overflow:hidden}
+#audio:not([data-fallback]) .has-webgl:not(.live):not(.frozen){opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .ears .stage:is(.live,.frozen){transition:opacity .42s ease-out}
 }
-@media(max-width:360px){
- .lab .jblAction{padding:.75em 1em;font-size:14px;gap:.55em}
+.ears .poster{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(86%,69svh);height:auto;aspect-ratio:.82;object-fit:cover;object-position:82% center;mask-image:radial-gradient(ellipse 54% 52%,black 75%,transparent)}
+.lab #audioTitle{white-space:nowrap;letter-spacing:-.065em}
+.lab #audioTitle span{color:#ff3300}
+.lab #audioTitle em{letter-spacing:-.045em}
+.audioInfo,.brioInfo{position:relative;padding:3vh 0 0 2vw}
+.lab .audioInfo h2{font-size:min(8.1vw,13.6svh);margin-top:.49em}
+.lab .audioInfo em{font-size:1.075em}
+.finishes{--swatch:min(5.4vw,9.5svh);display:grid;row-gap:min(1.1vw,2svh);width:75%;margin-top:min(4vw,7svh)}
+.finishes>div{display:flex;align-items:center;gap:1.5vw;margin-left:-.8vw}
+.finishes p:first-child{display:flex;align-items:center;gap:1em}
+.finishes p:first-child::after{content:"";height:1px;background:#fff3;flex:1}
+#audioDetail{position:absolute;right:5%;bottom:6%;width:clamp(44px,3.9vw,80px);background:#08080878;display:grid;place-items:center;border-radius:50%;aspect-ratio:1;border:1px solid #ffffff68;transition:transform .42s var(--ease),background .32s,color .32s,border-color .32s;-webkit-tap-highlight-color:transparent}
+.lab #audioDetail svg{width:46%}
+#audioDetail[aria-pressed=true] path:last-child{display:none}
+@media(hover:hover){
+ #audioDetail:hover{transform:scale(1.07);background:var(--paper);border-color:var(--paper);color:#080808}
 }
-@media(max-height:520px) and (orientation:landscape){
- #audio{min-height:340px}
- .lab .jblAction{min-height:42px;font-size:14px}
-}
+#audioDetail:active{transform:scale(.94)}
 /* Colección */
 #coleccion{background:#010101;overflow:hidden}
 .collectionTitle,.collectionTitle>div{display:flex;align-items:center;justify-content:space-between}
@@ -222,6 +194,13 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .lab .turn{bottom:max(66px,8svh);width:56vw;font-size:9px;gap:0}
  .turn input{height:32px}
  .arrows button{width:44px}
+ .audioScene{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;min-height:550px;height:min(100svh,152vw + 150px);background:radial-gradient(ellipse at 42% 30%,#242424 0%,#030303 57%)}
+ .audioInfo{display:grid;grid-template-columns:60% 40%;padding:1vh var(--pad) max(4svh,env(safe-area-inset-bottom));align-items:center}
+ .lab .audioInfo h2{font-size:10.3vw;margin-top:.42em}
+ .audioInfo .tag{grid-column:1/-1}
+ .finishes{--swatch:8vw;width:92%;margin:1.6vw 0 0 auto;font-size:clamp(12px,3.25vw,17px);row-gap:5px}
+ .finishes>div{gap:1.6vw;margin-left:-1.8vw}
+ #audioDetail{bottom:3%;right:var(--pad)}
  .collectionTitle{min-height:31vw}
  .lab .collectionTitle h2{font-size:9.45vw}
  .collectionTitle>div span{display:none}
@@ -260,7 +239,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .lab .turn{bottom:max(72px,8svh)}
 }
 @media(max-height:520px) and (orientation:landscape){
- #nike,.pin,#audio{min-height:340px}
+ #nike,.pin,.audioScene{min-height:340px}
  .lab .top{height:54px}
  .lab .brand svg{width:32px}
  .lab .top .brand{font-size:12px}
@@ -269,6 +248,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .palette{gap:1px;right:2%}
  .shoe{inset:3% 12% 10%}
  .arrows button{width:40px}
+ .finishes{--swatch:8svh;margin-top:4svh;row-gap:1svh;font-size:13px}
  .lab .brioInfo h2{margin:.25em 0 .35em}
  .chapters button{min-height:35px}
  .lab .more{bottom:1%}

@@ -10,13 +10,15 @@ const limit=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const pressed=(buttons,i)=>buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
 const stages=all('[data-stage]');
-const shoe=stages[0], palette=all('.palette button'), dial=$('.turn input');
+const shoe=stages[0], audio=$('[data-stage="audio"]'), palette=all('.palette button'), dial=$('.turn input');
+const finishes=all('.finishes button'),detailButton=$('#audioDetail');
 const brio=$('#brio'), chapters=all('.chapters button'), pin=$('.pin');
 const scenes={}, loaded=new Set(), ratios=new Map();
 const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
 let color=0,grab=null,angle=0,yaw=0,velocity=0,incline=0,tilt=0;
-let chapter=0,story=0,storyTarget=0,scroll=0;
+let material=0;
+let chapter=0,story=0,storyTarget=0,scroll=0,detail=false,zoom=0;
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
 
 // El visor vuelve a dibujar al cerrar el menú global o la imagen del perfume.
@@ -98,6 +100,17 @@ window.addEventListener('pointermove',e=>{
 });
 document.documentElement.addEventListener('pointerleave',()=>{mouse.tx=mouse.ty=0});
 
+detailButton.onclick=()=>{
+  detail=!detail;
+  detailButton.setAttribute('aria-pressed',String(detail));
+  wake();
+};
+finishes.forEach((b,i)=>b.onclick=()=>{
+  pressed(finishes,i);material=i;
+  $('#finishName').textContent=b.getAttribute('aria-label');
+  wake();
+});
+
 const grid=$('.grid'), modes=all('.collectionTitle button');
 const artwork=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){
@@ -114,7 +127,7 @@ const entrance=new IntersectionObserver(entries=>{
     e.target.classList.add('arrive');entrance.unobserve(e.target);
   }
 });
-all('.collectionTitle,.grid,.brioInfo').forEach(el=>entrance.observe(el));
+all('.audioInfo,.collectionTitle,.grid,.brioInfo').forEach(el=>entrance.observe(el));
 modes.forEach((b,i)=>b.onclick=()=>{
   pressed(modes,i);grid.classList.toggle('list',i===1);
   updateStory();
@@ -174,7 +187,7 @@ async function load(el){
       scenes.shoe=await createShoe(env);
       if(color!==0)scenes.shoe.setColor(color,1,true);
     }else if(key==='audio'){
-      scenes.audio=await createHeadphones(el,renderer,wake,reduced);
+      scenes.audio=await createHeadphones(env,renderer);
     }else{
       await document.fonts.load('100px BBC');
       scenes.brio=createBrio(env);
@@ -190,7 +203,11 @@ function renderProduct(el,dt,t){
   const stageWidth=el.clientWidth,h=el.clientHeight;
   const w=key==='shoe'?Math.max(stageWidth,innerWidth):stageWidth;
   if(!w||!h)return;
-  const dpr=Math.min(devicePixelRatio,1.9,Math.sqrt(2140000/(w*h)))*quality;
+  // Resolve thin JBL edges at extra samples on low-density displays, within
+  // the same pixel budget. Drop the extra samples first on slower devices.
+  const native=Math.min(devicePixelRatio,1.9);
+  const target=key==='audio'?Math.max(native,1.5*quality):native;
+  const dpr=Math.min(target,Math.sqrt(2140000/(w*h)))*quality;
   const width=Math.round(w*dpr),height=Math.round(h*dpr);
   const surface=renderer.domElement;
   if(surface.width!==width||surface.height!==height)renderer.setSize(width,height,false);
@@ -200,7 +217,7 @@ function renderProduct(el,dt,t){
     word.style.rotate=reduced.matches?'none':'y '+(x*3.2).toFixed(2)+'deg';
     scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches,stageWidth/w);
   }
-  if(key==='audio')scenes.audio.render(renderer,w,h,dt,t,x,y);
+  if(key==='audio')scenes.audio.render(renderer,w/h,material,ratios.get(audio)>=.5,zoom,dt,reduced.matches);
   if(key==='brio')scenes.brio.render(renderer,w/h,story,t,x,y);
 }
 function switchTo(next,t){
@@ -230,6 +247,8 @@ function draw(now){
     const visible=ratios.get(el)||0;
     if(visible>ratio&&scenes[el.dataset.stage]){next=el;ratio=visible}
   }
+  // Hand the shared renderer to the JBL as it comes into view.
+  if(scenes.audio&&ratios.get(audio)>=.2)next=audio;
   const ms=last?now-last:16;
   if(!next){last=0;return}
   const dt=Math.min(.07,ms*.001);
@@ -250,6 +269,7 @@ function draw(now){
   if(!grab)incline=follow(incline,0,2.4);
   tilt=follow(tilt,incline,17);
   mouse.x=follow(mouse.x,mouse.tx,5);mouse.y=follow(mouse.y,mouse.ty,5);
+  zoom=follow(zoom,detail?1:0,6);
   story=follow(story,storyTarget,12);
   try{
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
@@ -262,6 +282,7 @@ function init(){
     renderer.toneMapping=T.ACESFilmicToneMapping;
     renderer.domElement.setAttribute('aria-hidden','true');
     env=studioEnvironment(renderer);
+    audio.classList.add('has-webgl');
     renderer.domElement.addEventListener('webglcontextlost',()=>{
       if(frame)cancelAnimationFrame(frame);frame=0;
       for(const el of stages)el.classList.remove('live','frozen');
@@ -283,9 +304,12 @@ function init(){
   const observer=new IntersectionObserver(entries=>{
     for(const item of entries){
       ratios.set(item.target,item.intersectionRatio);
-      // Keep the headset mesh and its textures out of the shoe's initial load.
-      if(item.target.dataset.stage==='audio'&&item.intersectionRatio>0)load(item.target);
+      if(item.target===audio&&item.intersectionRatio>0)load(audio);
       if(!item.isIntersecting){
+        if(item.target===audio&&detail){
+          detail=false;zoom=0;
+          detailButton.setAttribute('aria-pressed','false');
+        }
         item.target.querySelector('.still')?.remove();
         item.target.classList.remove('frozen');
       }
@@ -293,7 +317,7 @@ function init(){
     wake();
   },{threshold:Array.from({length:21},(_,i)=>i/20)});
   for(const el of stages){
-    if(el.dataset.stage!=='audio')proximity.observe(el);
+    if(el!==audio)proximity.observe(el);
     observer.observe(el);
   }
   document.addEventListener('visibilitychange',()=>{last=0;wake()});

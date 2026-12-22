@@ -8,50 +8,93 @@ const finishes = {
   interno:  [[.017, .017, .018 ], .55, 'plast',  10,   .48, .24],
   cuero:    [[.0108,.0105,.0104], .42, 'cuero',  73,  1.45, .53],
   tela:     [[.015, .015, .0165], .86, 'tela',   58,  1.35, .27],
-  espuma:   [[.05,  .05,  .053 ], .97, 'espuma', 18,  1.50, .10],
   acero:    [[.58,  .58,  .59  ], .27, 'metal',  16,   .70, .10],
   tornillo: [[.10,  .10,  .105 ], .33, 'metal',   8,   .70, .10],
-  iman:     [[.52,  .52,  .53  ], .22, 'metal',  26,   .70, .10],
-  oro:      [[.83,  .58,  .26  ], .31, 'metal',   8,   .70, .10],
-  logo:     [[.39,  .40,  .42  ], .32, 'metal',  23,   .80, .23, .91],
-  cobre:    [[.80,  .33,  .13  ], .26, 'metal',   6,   .40, .10],
-  bateria:  [[.60,  .61,  .62  ], .42, 'lamina', 60,   .05, .30, .25],
-  kapton:   [[.80,  .47,  .01  ], .14, 'lamina', 40,   .13, .30, .30],
-  pet:      [[.42,  .425, .44  ], .17, 'lamina', 50,   .03, .00, .90],
-  fieltro:  [[.30,  .30,  .31  ], .85, 'tela',    9,  1.20, .20],
+  logo:     [[.39,  .40,  .42  ], .32, 'metal',  23,   .38, .13, .91],
   blanco:   [[.46,  .45,  .43  ], .45, 'plast',  12,   .12, .30],
-  rojo:     [[.48,  .012, .012 ], .38, 'plast',   9,   .12, .40],
-  azul:     [[.015, .07,  .38  ], .38, 'plast',   9,   .12, .40],
-  ceram:    [[.36,  .25,  .15  ], .42, 'plast',   7,   .25, .40],
-  chip:     [[.012, .012, .0135], .45, 'plast',   8,   .30, .40],
   hilo:     [[.035, .035, .038 ], .70, 'tela',    5,   .80, .20],
   letra:    [[.22,  .22,  .23  ], .78, 'tela',   58,  1.00, .19],
-  pcb:      [[.0145,.17,  .066 ], .34, 'plast',   9,   .30, .20],
-  pista:    [[.0145,.17,  .066 ], .34, 'plast',   9,   .30, .20],
 };
 
-const fingerprints = { negro:.035, tapa:.085, logo:.045, iman:.07 };
-const reflectance = { pcb:.4, pista:.4, chip:.5, pet:.42, tapa:.8, blanco:.6, tela:.66 };
-const specular = { negro:.78, tapa:.83, interno:.70, cuero:.86, tela:.38, letra:.45, espuma:.38 };
-const grainDepth = { cuero:1.45, tela:.50, letra:.27, espuma:.54, negro:.26, tapa:.20, interno:.22 };
-const boards = {
-  placa_D: ['placa', new T.Vector4(1000/54,.5,1000/54,.5)],
-  plaquita_I: ['plaquita', new T.Vector4(-1000/21,28.5/21,1000/42,16.5/42)],
-};
+const fingerprints = { negro:.018, tapa:.025, logo:.026 };
+const reflectance = { tapa:.8, blanco:.6, tela:.66 };
+const specular = { negro:.78, tapa:.83, interno:.70, cuero:.86, tela:.38, letra:.45 };
+const grainDepth = { cuero:1.45, tela:.50, letra:.27, negro:.26, tapa:.20, interno:.22 };
 
+// The covering gathers where it wraps around the cushion. Bake a small
+// periodic height field once, in millimetres. RG stores the two slopes,
+// B stores compression for the silhouette and contact shading.
+function cushionRelief(){
+  const width=1024,height=112,dx=280/width,dy=24/height;
+  const depth=new Float32Array(width*height);
+  let seed=373;
+  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  for(let i=0;i<86;i++){
+    const start=rand()*width, edge=rand()<.58?4:22;
+    const span=4+rand()*13, lean=(rand()-.5)*.7;
+    const radius=i<18?1.2+rand()*1.25:.32+.45*rand();
+    const strength=.09+rand()*.27;
+    for(let y=0;y<height;y++){
+      const x=(y+.5)*dy;
+      const d=Math.abs(edge-x)/span;
+      const amount=strength*T.MathUtils.smootherstep(x,4.5,7.3)
+        *(1-T.MathUtils.smootherstep(x,18.7,23))*(1-T.MathUtils.smootherstep(d,0,1));
+      if(!amount)continue;
+      const centre=start+(lean*(x-edge)+.37*Math.sin(.4*x+i))/dx;
+      const size=radius*(1-.38*d)/dx;
+      for(let k=Math.floor(centre-3*size);k<=centre+3*size;k++){
+        const r=(k-centre)/size;
+        depth[y*width+((k+width)%width)]+=amount*Math.exp(-.5*r*r);
+      }
+    }
+  }
+  const data=new Uint8ClampedArray(width*height*4);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const p=y*width+x;
+    const du=depth[y*width+(x+1)%width]-depth[y*width+(x+width-1)%width];
+    const dv=y>0&&y<height-1?depth[p+width]-depth[p-width]:0;
+    data[p*4]=128+120*du/dx;
+    data[p*4+1]=128+120*dv/dy;
+    data[p*4+2]=depth[p]*490;
+    data[p*4+3]=255;
+  }
+  const map=new T.DataTexture(new Uint8Array(data.buffer),width,height);
+  map.wrapS=T.RepeatWrapping;
+  map.generateMipmaps=true;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.magFilter=T.LinearFilter;
+  map.needsUpdate=true;
+  return map;
+}
+// One repeatable mould texture for all plastic parts. Filter its small
+// features at a distance so the pixel grid never becomes part of the grain.
+function mouldTexture(){
+  const n=256,data=new Uint8Array(n*n);
+  let seed=92171;
+  for(let i=0;i<data.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    data[i]=seed>>>24;
+  }
+  const texture=new T.DataTexture(data,n,n,T.RedFormat);
+  texture.wrapS=texture.wrapT=T.RepeatWrapping;
+  texture.generateMipmaps=true;
+  texture.minFilter=T.LinearMipmapLinearFilter;
+  texture.magFilter=T.LinearFilter;
+  texture.needsUpdate=true;
+  return texture;
+}
 async function loadMaps() {
   const loader = new T.TextureLoader().setPath('media/jbl/tex/');
-  const names = ['plast','metal','lamina','cuero','tela','espuma','huella',
-    'placa_c','placa_n','plaquita_c','plaquita_n'];
-  const textures = {};
+  const names = ['plast','metal','cuero','tela','huella'];
+  const textures = {folds:cushionRelief(),mould:mouldTexture()};
   const anisotropy = globalThis.matchMedia?.('(pointer:coarse)').matches ? 2 : 4;
+  textures.mould.anisotropy=anisotropy;
   await Promise.all(names.map(async name => {
     try {
       const texture = await loader.loadAsync(name + '.webp');
       texture.name = name;
       texture.wrapS = texture.wrapT = T.RepeatWrapping;
       texture.anisotropy = anisotropy;
-      if (name.endsWith('_c')) texture.colorSpace = T.SRGBColorSpace;
       textures[name] = texture;
     } catch {
       // Los materiales y la oclusión del GLB pueden seguir funcionando solos.
@@ -63,21 +106,42 @@ async function loadMaps() {
 
 // El archivo sólo incluye UV1 (oclusión). Las microtexturas del estudio
 // contienen normal en RG y rugosidad en B, proyectadas en el espacio local
-// de cada pieza. Conservar la escala de cuantización al animar el despiece.
+// de cada pieza. Conservan la escala de cuantización del modelo.
+const cushionUV = `
+  #ifdef JBL_PAD
+    uniform sampler2D jblFolds;
+    vec2 padUV(vec3 mm){
+      return vec2(atan(mm.z,mm.y*.818)*.15915494+.5+.359*step(0.,mm.x),
+                  (abs(mm.x)-37.)/24.);
+    }
+  #endif
+`;
 const vertexLayer = `
   #include <begin_vertex>
   jblPosition = vec3(position.x, -position.z, position.y) * jblScale;
   jblNormal = vec3(normal.x, -normal.z, normal.y);
+  #ifdef JBL_PAD
+    float tuck=textureLod(jblFolds,padUV(position*jblScale*1000.),1.).b;
+    transformed-=normal*(.00045*tuck/jblScale);
+  #endif
 `;
 const reliefLayer = `
   vec3 baseN = normalize(jblNormal);
+  #ifdef JBL_BADGE
+    // The subpixel bevel shares vertices with the flat letter faces. Let
+    // those faces follow the curved cap while retaining the actual rim.
+    vec3 dome = normalize(vec3(sign(baseN.x), 2.4*jblPosition.yz));
+    baseN = normalize(mix(baseN,dome,.72*smoothstep(.89,.972,abs(baseN.x))));
+    nonPerturbedNormal = normalize(normalMatrix * vec3(baseN.x,baseN.z,-baseN.y)) * faceDirection;
+  #endif
   vec3 weights = baseN * baseN;
   weights *= weights;
   weights /= dot(weights, vec3(1.));
   vec3 p = jblPosition * jblDetail.x;
-  vec3 xMap = texture2D(jblSurface, p.yz).rgb;
-  vec3 yMap = texture2D(jblSurface, p.xz).rgb;
-  vec3 zMap = texture2D(jblSurface, p.xy).rgb;
+  // Filter fine normal and roughness variations before lighting them.
+  vec3 xMap = texture2D(jblSurface, p.yz, .38).rgb;
+  vec3 yMap = texture2D(jblSurface, p.xz, .38).rgb;
+  vec3 zMap = texture2D(jblSurface, p.xy, .38).rgb;
   vec3 delta = vec3(0.,xMap.rg*2.-1.) * weights.x
              + vec3(yMap.r*2.-1.,0.,yMap.g*2.-1.) * weights.y
              + vec3(zMap.rg*2.-1.,0.) * weights.z;
@@ -88,34 +152,35 @@ const reliefLayer = `
   float grainHeight = dot(weights,vec3(xMap.b,yMap.b,zMap.b))-.5;
   roughnessFactor += grainHeight * jblDetail.z;
   diffuseColor.rgb *= clamp(1. - grainHeight * jblFinish.y,.58,1.24);
+  #ifdef JBL_MOULD
+    // Both coordinates and weights are local to the unposed part. The
+    // mould pattern repeats over 74 mm, even during zoom or rotation.
+    vec3 mouldUV=jblPosition*(1000./74.);
+    vec3 sampleGrain=vec3(texture2D(jblMould,mouldUV.yz,.45).r,
+                          texture2D(jblMould,mouldUV.xz+vec2(.37,.67),.45).r,
+                          texture2D(jblMould,mouldUV.xy+vec2(.81,.19),.45).r);
+    float stipple=dot(sampleGrain,weights)-.5;
+    diffuseColor.rgb*=1.+.155*stipple;
+    roughnessFactor+=.056*stipple;
+  #endif
   if (jblDetail.w > 0.) {
     roughnessFactor += (texture2D(jblPrint,jblPosition.yz*13.3).r-.5) * jblDetail.w;
   }
-  #ifdef JBL_BOARD
-    vec2 boardUV = jblPosition.yz * jblBoard.xz + jblBoard.yw;
-    vec3 ink = texture2D(jblInk, boardUV).rgb;
-    float front = step(.7, baseN.x * sign(jblBoard.x));
-    #ifdef JBL_CHIP
-      diffuseColor.rgb = mix(diffuseColor.rgb, ink, front * step(ink.g-ink.r,.015));
-    #else
-      diffuseColor.rgb = mix(vec3(.16,.17,.055), ink, front);
-      vec3 track = texture2D(jblTracks, boardUV).rgb;
-      roughnessFactor = mix(roughnessFactor, track.b, front);
-      if (front > .5) {
-        surfaceN = normalize(baseN + .8 * vec3(0., (track.r*2.-1.)*sign(jblBoard.x), track.g*2.-1.));
-      }
-    #endif
+  vec3 pieceN = vec3(surfaceN.x,surfaceN.z,-surfaceN.y);
+  #ifdef JBL_PAD
+    vec3 padP=jblPosition.xzy*vec3(1000.,1000.,-1000.);
+    vec3 fold=texture2D(jblFolds,padUV(padP)).rgb;
+    vec2 slope=(fold.rg-vec2(.50196))*.88;
+    vec3 crease=normalize(vec3(0.,-padP.z,padP.y))*slope.x+vec3(sign(padP.x)*slope.y,0.,0.);
+    pieceN=normalize(pieceN+crease-pieceN*dot(crease,pieceN));
+    diffuseColor.rgb*=1.-.37*fold.b;
+    roughnessFactor+=.09*fold.b;
   #endif
-  #ifdef JBL_MEMBRANE
-    float radius = length(jblPosition.yz) * 1000.;
-    float angle = atan(jblPosition.z, jblPosition.y);
-    float surround = smoothstep(8.6,10.2,radius) * (1.-smoothstep(16.8,18.6,radius));
-    surfaceN = normalize(baseN + vec3(0.,-sin(angle),cos(angle))
-      * sin(angle*54.+radius*.42) * .42 * surround);
-  #endif
-  normal = normalize(normalMatrix * vec3(surfaceN.x,surfaceN.z,-surfaceN.y)) * faceDirection;
-  vec3 variation = fwidth(normal);
-  roughnessFactor = clamp(roughnessFactor + min(.18,dot(variation,variation)*.29),.07,1.);
+  normal = normalize(normalMatrix * pieceN) * faceDirection;
+  // Three already filters geometric curvature. Only broaden highlights
+  // where the extra surface detail varies rapidly within a pixel.
+  vec3 variation = fwidth(normal - nonPerturbedNormal);
+  roughnessFactor = clamp(roughnessFactor + min(.15,dot(variation,variation)*.55),.07,1.);
 `;
 const contactLayer = `
   #include <aomap_fragment>
@@ -142,8 +207,9 @@ const contactLayer = `
 
 function surface(source, piece, maps) {
   const key = source.name;
+  const profile=finishes[key];
   const [color, roughness, map, mm, bump, variance, metalness = source.metalness] =
-    finishes[key] || [source.color.toArray(), source.roughness, 'plast', 9, .3, .2];
+    profile || [source.color.toArray(), source.roughness, 'plast', 9, .3, .2];
   const mat = new T.MeshPhysicalMaterial({
     name:key, color:new T.Color(...color), roughness, metalness, specularIntensity:specular[key] ?? 1,
     side:source.side, aoMap:source.aoMap, aoMapIntensity:source.aoMapIntensity,
@@ -152,57 +218,36 @@ function surface(source, piece, maps) {
     mat.roughness = .5;
     mat.color.setRGB(.36,.36,.37);
   }
-  if (key === 'kapton') {
-    mat.clearcoat = .7;
-    mat.clearcoatRoughness = .07;
-  }
-  if (key === 'pcb' || key === 'pista') {
-    mat.clearcoat = .25;
-    mat.clearcoatRoughness = .2;
-  }
-  if (key === 'pet') {
-    mat.iridescence = .3;
-    mat.iridescenceIOR = 1.38;
-    mat.iridescenceThicknessRange = [100,430];
-    mat.transparent = true;
-    mat.opacity = .78;
-    mat.defines.JBL_MEMBRANE = 1;
-  }
-
   const uniforms = {
     jblScale:{value:piece.scale.x},
     jblFinish:{value:new T.Vector3(reflectance[key] ?? 1,grainDepth[key] ?? 0,key==='tela' ? 1 : 0)},
     jblDetail:{value:new T.Vector4(1000/mm,bump,variance,maps.huella ? fingerprints[key] || 0 : 0)},
     jblSurface:{value:maps[map]}, jblPrint:{value:maps.huella || maps[map]},
   };
-  const board = boards[piece.name];
-  if (board && (key === 'pcb' || key === 'chip')) {
-    const [name, projection] = board;
-    if (maps[name+'_c'] && maps[name+'_n']) {
-      mat.defines.JBL_BOARD = 1;
-      if (key === 'chip') mat.defines.JBL_CHIP = 1;
-      uniforms.jblBoard = {value:projection};
-      uniforms.jblInk = {value:maps[name+'_c']};
-      uniforms.jblTracks = {value:maps[name+'_n']};
-    }
+  if(key==='cuero'&&piece.name.startsWith('almohadilla')){
+    mat.defines.JBL_PAD=1;
+    uniforms.jblFolds={value:maps.folds};
+  }
+  if(map==='plast'&&key!=='blanco'){
+    mat.defines.JBL_MOULD=1;
+    uniforms.jblMould={value:maps.mould};
   }
   const textured = Boolean(maps[map]);
-  mat.customProgramCacheKey = () => textured ? 'jbl-relief' : 'jbl-flat';
+  mat.customProgramCacheKey = () => textured ? 'jbl-local-relief' : 'jbl-local-flat';
   mat.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = `
-      varying vec3 jblPosition, jblNormal;
+    shader.vertexShader = cushionUV+`
+      centroid varying vec3 jblPosition, jblNormal;
       uniform float jblScale;
     ` + shader.vertexShader.replace('#include <begin_vertex>', vertexLayer);
-    shader.fragmentShader = `
-      varying vec3 jblPosition, jblNormal;
+    shader.fragmentShader = cushionUV+`
+      centroid varying vec3 jblPosition, jblNormal;
       uniform mat3 normalMatrix;
       uniform vec3 jblFinish;
       uniform vec4 jblDetail;
       uniform sampler2D jblSurface, jblPrint;
-      #ifdef JBL_BOARD
-        uniform vec4 jblBoard;
-        uniform sampler2D jblInk, jblTracks;
+      #ifdef JBL_MOULD
+        uniform sampler2D jblMould;
       #endif
     ` + shader.fragmentShader
       .replace('#include <normal_fragment_maps>', textured ? reliefLayer : '')
@@ -210,8 +255,7 @@ function surface(source, piece, maps) {
       .replace('#include <colorspace_fragment>', `
         #include <colorspace_fragment>
         vec3 c = clamp(gl_FragColor.rgb,0.,1.);
-        float grain = fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-        gl_FragColor.rgb = mix(c, c*c*(3.-2.*c),.49) + (grain-.5)*(.006+.014*sqrt(c.g));
+        gl_FragColor.rgb = mix(c, c*c*(3.-2.*c),.49);
       `);
   };
   return mat;

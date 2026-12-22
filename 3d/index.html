@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#030303">
   <title>Estudio 3D — IFSOFTWARE</title>
-  <meta name="description" content="Girá la Nike Dunk, desarmá los JBL Tune 720BT y dirigí una escena de producto en el estudio 3D de IFSOFTWARE.">
+  <meta name="description" content="Girá la Nike Dunk, explorá los JBL Tune 720BT desde tres ángulos y dirigí una escena de producto en el estudio 3D de IFSOFTWARE.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 42'%3E%3Cpath fill='white' d='M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z'/%3E%3C/svg%3E">
   <link rel="preload" href="../assets/BBC.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/nike_dunk.bin" as="fetch" crossorigin>
@@ -66,22 +66,31 @@
     </div>
     <span class="sr" id="colorLive" aria-live="polite"></span>
   </section>
-  <section id="audio" aria-label="JBL Tune 720BT">
-    <div class="stage" data-stage="audio" role="img" aria-label="Auriculares JBL Tune 720BT en 3D">
-      <div class="poster"><img loading="lazy" data-poster="media/jbl/portada.jpg" alt=""></div>
+  <section id="audio" aria-labelledby="audioTitle">
+   <div class="audioScene">
+    <div class="ears">
+      <div class="stage" data-stage="audio" role="img" aria-label="JBL Tune 720BT en 3D">
+        <img class="poster" loading="lazy" data-poster="media/jbl/portada.jpg" alt="">
+      </div>
+      <button type="button" id="audioDetail" aria-label="Detalle" title="Detalle" aria-pressed="false">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.25"/><path d="m15.3 15.3 5.5 5.5M7 10h6"/><path d="M10 7v6"/>
+        </svg>
+      </button>
     </div>
-    <div class="jblTitle">
-      <h2><span>JBL</span> <span>Tune 720BT</span></h2>
-      <p>Sentí cada detalle.</p>
+    <div class="audioInfo">
+      <p class="micro tag">Lab 3D &nbsp;/&nbsp; Audio</p>
+      <h2 id="audioTitle" aria-label="JBL Tune 720BT"><span>JBL</span> Tune<br><em>720BT</em></h2>
+      <div class="finishes">
+        <p class="micro">Color</p>
+        <div role="group" aria-label="Color de los auriculares">
+          <button aria-pressed="true" aria-label="Negro"></button>
+          <button aria-pressed="false" aria-label="Azul"></button>
+        </div>
+        <p id="finishName" aria-live="polite">Negro</p>
+      </div>
     </div>
-    <p class="jblInside" aria-hidden="true">Por dentro.</p>
-    <button type="button" class="jblAction" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
-      <span>Desarmar</span>
-    </button>
-    <span class="jblHint micro" aria-hidden="true">Arrastrá para girar</span>
-    <p class="micro jblLoad" role="status">Cargando modelo</p>
-    <p class="sr" id="jblStatus" aria-live="polite"></p>
+   </div>
   </section>
   <section id="coleccion" aria-labelledby="catalogTitle">
     <div class="wrap collectionTitle">
