@@ -2,7 +2,10 @@
 // restoration and resizing can position the section without playing it.
 export function drinkScroll(section,pin,reduced,wake){
   const root=document.documentElement;
+  const stage=pin.firstElementChild;
+  const touch=navigator.maxTouchPoints>0;
   let progress=0,direction=0,aligned=false;
+  let viewWidth=0,touchHeld=false;
   let lastY=scrollY,intent=0,expires=0,animation=0,timeout=0,near;
   const top=()=>section.getBoundingClientRect().top;
 
@@ -12,6 +15,11 @@ export function drinkScroll(section,pin,reduced,wake){
     clearTimeout(timeout);
     root.removeAttribute('data-drink-focus');
     direction=intent=0;
+    if(pin.hasAttribute('data-fixed')){
+      pin.removeAttribute('data-fixed');
+      // Restore the document position once, after browser chrome has settled.
+      if(Math.abs(top())>1)scrollTo({top:scrollY+top(),behavior:'instant'});
+    }
     lastY=scrollY;
   }
 
@@ -33,6 +41,7 @@ export function drinkScroll(section,pin,reduced,wake){
       }
       scrollTo({top:scrollY+top(),behavior:'instant'});
       aligned=true;
+      if(touch)pin.setAttribute('data-fixed','');
       wake();
     }
     // Never keep the browser locked on a failed or stalled asset request.
@@ -61,9 +70,21 @@ export function drinkScroll(section,pin,reduced,wake){
   let touchY=0;
   addEventListener('touchstart',e=>{
     touchY=e.touches[0].clientY;
+    touchHeld=true;
   },{passive:true});
+  function endTouch(e){
+    touchHeld=e.touches.length>0;
+    if(!touchHeld&&direction&&progress===(direction>0?1:0))release();
+  }
+  addEventListener('touchend',endTouch,{passive:true});
+  addEventListener('touchcancel',endTouch,{passive:true});
   function touchMove(e){
     if(e.touches.length!==1)return;
+    // Cancel even the very first sub-threshold motion of a second swipe.
+    if(direction){
+      if(near&&e.cancelable)e.preventDefault();
+      return;
+    }
     const y=e.touches[0].clientY;
     if(Math.abs(touchY-y)>4){gesture(touchY-y,e);touchY=y}
   }
@@ -80,11 +101,30 @@ export function drinkScroll(section,pin,reduced,wake){
   reduced.addEventListener('change',release);
 
   function update(){
+    if(touch&&viewWidth&&Math.abs(innerWidth-viewWidth)>8){
+      release();
+      viewWidth=0;
+      section.style.removeProperty('--drink-height');
+      pin.style.removeProperty('--if-bar');
+    }
+    if(touch&&direction&&aligned)return;
     const y=scrollY,delta=y-lastY;
     lastY=y;
     const distance=top();
     // Keep native scrolling passive everywhere else in the gallery.
     const close=distance<innerHeight&&!reduced.matches;
+    // Keep a single camera framing from entry to footer, independently
+    // of the address bar. Measure again on re-entry or orientation change.
+    if(touch&&close&&!viewWidth){
+      viewWidth=innerWidth;
+      const height=section.offsetHeight,bar=getComputedStyle(stage).top;
+      section.style.setProperty('--drink-height',height+'px');
+      pin.style.setProperty('--if-bar',bar);
+    }else if(touch&&!close&&viewWidth){
+      viewWidth=0;
+      section.style.removeProperty('--drink-height');
+      pin.style.removeProperty('--if-bar');
+    }
     if(close!==near){
       near=close;
       removeEventListener('wheel',wheel);
@@ -100,9 +140,8 @@ export function drinkScroll(section,pin,reduced,wake){
     }else if(aligned&&Math.abs(distance)>1){
       scrollTo({top:y+distance,behavior:'instant'});
     }
-    // Fit above the footer without reallocating the WebGL framebuffer and
-    // refraction texture on every pixel of scroll.
-    const stage=pin.firstElementChild;
+    // On phones the footer simply follows the shot at its original size.
+    if(touch)return;
     if(distance< -1){
       const scale=Math.max(0,1+distance/Math.max(1,stage.clientHeight));
       stage.style.transform='scale('+scale+')';
@@ -112,7 +151,7 @@ export function drinkScroll(section,pin,reduced,wake){
     if(reduced.matches)return .5;
     if(direction&&aligned){
       progress=Math.max(0,Math.min(1,progress+dt*(direction>0?1/4.8:-1/2.4)));
-      if(progress===(direction>0?1:0))release();
+      if(!touchHeld&&progress===(direction>0?1:0))release();
     }
     return .5*(1-(1-progress)**3*(1+3*progress));
   }
