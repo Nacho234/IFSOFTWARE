@@ -8,7 +8,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .lab .micro{font:400 clamp(11px,.88vw,20px)/1.3 Mono,monospace;letter-spacing:.125em}
 .lab .micro{text-transform:uppercase}
 .lab .tag{display:flex;align-items:center;gap:1em}
-.lab .tag::before,.chapters button::before{content:"";background:var(--accent);width:.66em;aspect-ratio:1;border-radius:50%}
+.lab .tag::before{content:"";background:var(--accent);width:.66em;aspect-ratio:1;border-radius:50%}
 .lab h2{font-size:min(8.5vw,14vh);line-height:.91;letter-spacing:-.079em}
 .lab em{font:400 1.12em/.9 Paperi,Georgia,serif;letter-spacing:-.052em;word-spacing:.1em}
 .lab .tool{width:48px;height:48px}
@@ -73,7 +73,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .lab .arrows svg{width:43%;stroke-width:1.15}
 .arrows button:first-child svg{transform:rotate(180deg)}
 .arrows button:hover{color:black;background:var(--paper);transform:scale(1.08)}
-#nike[data-fallback] .turn,#audio[data-fallback] .finishes,#brio[data-fallback] :is(.chapters,.more){display:none}
+#nike[data-fallback] .turn,#audio[data-fallback] .finishes{display:none}
 #nike[data-fallback] .shoe{cursor:default}
 #brio[data-fallback]{height:100svh}
 #nike[data-fallback] img{height:auto;top:50%;transform:translateY(-50%);max-height:100%}
@@ -94,7 +94,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .lab #audioTitle{white-space:nowrap;letter-spacing:-.065em}
 .lab #audioTitle span{color:#ff3300}
 .lab #audioTitle em{letter-spacing:-.045em}
-.audioInfo,.brioInfo{position:relative;padding:3vh 0 0 2vw}
+.audioInfo{position:relative;padding:3vh 0 0 2vw}
 .lab .audioInfo h2{font-size:min(8.1vw,13.6svh);margin-top:.49em}
 .lab .audioInfo em{font-size:1.075em}
 .finishes{--swatch:min(5.4vw,9.5svh);display:grid;row-gap:min(1.1vw,2svh);width:75%;margin-top:min(4vw,7svh)}
@@ -117,7 +117,8 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .grid>:first-child img{object-position:51% center;transform:rotate(-9deg) scale(1.33)}
 .bottleArt{position:absolute;inset:0;z-index:-2;background-position:91% center;background-size:auto 100%;background-repeat:no-repeat;transform:rotate(11deg) scale(1.4);transition:transform 1.15s var(--ease)}
 .grid.ready .bottleArt,.fullBottle{background-image:url('media/ambar.png')}
-.grid>:nth-child(3) img{object-position:52% 48%;transform:scale(1.36)}
+.grid>:nth-child(3) img{object-position:50% 48%;transform:translateY(-6%) scale(1.18)}
+.grid:not(.list)>:nth-child(3):is(:hover,:focus-visible) img{transform:translateY(-4%) scale(1.09)}
 .grid>:nth-child(4) img{object-position:75% center;transform:scale(1.24)}
 .grid.list>:nth-child(4) img{object-fit:cover;object-position:82% center;width:auto;height:100%;aspect-ratio:.78;left:73%;translate:-50%;transform:scale(1.03)}
 .grid>:is(a,button)::after{content:"";z-index:-1;background:linear-gradient(#0000 52%,#0008 79%,#020202f5)}
@@ -140,20 +141,23 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 #perfume button{position:absolute;right:8px;top:8px;color:white;background:#0009}
 #perfume::backdrop{background:#000e}
 .fullBottle{position:absolute;inset:0;background-position:95% 46%;background-size:auto 124%;background-repeat:no-repeat;mask-image:linear-gradient(90deg,transparent,black 13%,black 89%,transparent)}
-/* Brío */
-#brio{height:275svh}
-.pin{position:sticky;top:0;display:grid;grid-template-columns:60% 40%;height:100svh;min-height:425px;align-items:center;overflow:hidden;background:black}
-.pin .stage{position:absolute;inset:var(--if-bar,0px) 39% 0 0;mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.brioInfo{grid-column:2;padding-left:0}
-.lab .brioInfo h2{font-size:min(8.15vw,14vh);margin:.43em 0 .77em}
-.lab .brioInfo em{font-size:1.19em}
-.chapters{display:grid;position:relative;border-left:1px solid #fff3;justify-items:start}
-.chapters button{position:relative;display:flex;align-items:center;color:#a3a3a2;font:400 clamp(13px,1.32vw,24px)/1 Mono,monospace;min-height:clamp(46px,4.5vw,90px);padding-left:2.35em;transition:color .38s}
-.chapters button::before{position:absolute;left:-.35em;opacity:0;transition:opacity .5s}
-.chapters button[aria-pressed=true]::before{opacity:1}
-.chapters button:is(:hover,[aria-pressed=true]){color:white}
-.lab .more{position:absolute;right:var(--pad);bottom:5%;display:flex;align-items:center;gap:1em;min-height:44px}
-.lab .more svg{width:1.68em;transform:rotate(90deg)}
+/* Full-screen Coca-Cola shot. Leave room for the fixed mobile header. */
+#brio{height:calc(100svh + 144px);scroll-margin-top:calc(0px - var(--if-bar,0px))}
+.pin{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
+.pin .stage{position:absolute;inset:calc(var(--if-bar,0px) + var(--edge,0px)) 0 0;container-type:size}
+.pin .poster{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(100cqh,143cqw);height:auto;aspect-ratio:1}
+@container (aspect-ratio < 4/5){
+ .pin .poster{top:calc(50% + 8cqw)}
+}
+@container (aspect-ratio > 3/5) and (aspect-ratio < 9/10){
+ .pin .poster{width:min(91cqh,131cqw)}
+}
+#brio[data-fallback] .poster{width:min(100cqh,100cqw);top:50%}
+@media(prefers-reduced-motion:no-preference){
+ .pin .stage.live .poster{transition:opacity .38s ease-in}
+ .pin .stage.live canvas{animation:drinkIn .44s ease-out}
+ @keyframes drinkIn{from{opacity:0}to{opacity:1}}
+}
 .lab footer{min-height:75px}
 @media(prefers-reduced-motion:no-preference){
  .lab .arrive{animation:reveal 1s var(--ease) both}
@@ -208,14 +212,6 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .grid.list img{left:66%;width:32%}
  .grid.list>:nth-child(4) img{left:82%}
  .grid.list .bottleArt,.grid.list>:nth-child(2):is(:hover,:focus-visible) .bottleArt{left:82%}
- .pin{display:flex;align-items:stretch;flex-direction:column;justify-content:flex-end;min-height:480px;padding-top:var(--if-bar,0px)}
- .pin .stage{position:relative;flex:1;inset:auto;mask-image:linear-gradient(black 92%,transparent)}
- .brioInfo{display:grid;grid-template-columns:59% 41%;align-items:center;padding:0 var(--pad) clamp(66px,10svh,92px)}
- .brioInfo .tag{grid-column:1/-1}
- .lab .brioInfo h2{font-size:11.5vw;margin:0}
- .chapters{margin-left:3vw}
- .chapters button{font-size:12px;min-height:42px;padding-left:1.35em}
- .lab .more{bottom:1.6%}
 }
 @media(max-height:660px) and (orientation:portrait){
  .palette{bottom:24%}
@@ -224,8 +220,6 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .word{top:32%}
 }
 @media(max-width:370px){
- .brioInfo{grid-template-columns:56% 44%}
- .chapters button{font-size:11px;padding-left:1em;white-space:nowrap}
  .lab .collectionTitle h2{font-size:9vw}
 }
 @media(min-width:620px) and (max-aspect-ratio:11/10){
@@ -234,7 +228,7 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .lab .turn{bottom:max(72px,8svh)}
 }
 @media(max-height:520px) and (orientation:landscape){
- #nike,.pin,.audioScene{min-height:340px}
+ #nike,.audioScene{min-height:340px}
  .lab .top{height:54px}
  .lab .brand svg{width:32px}
  .lab .top .brand{font-size:12px}
@@ -244,9 +238,6 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
  .shoe{inset:3% 12% 10%}
  .arrows button{width:40px}
  .finishes{--swatch:8svh;margin-top:4svh;row-gap:1svh;font-size:13px}
- .lab .brioInfo h2{margin:.25em 0 .35em}
- .chapters button{min-height:35px}
- .lab .more{bottom:1%}
 }
 @media(prefers-reduced-motion:no-preference){
  .lab .word{will-change:translate}

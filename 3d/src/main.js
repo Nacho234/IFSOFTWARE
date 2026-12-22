@@ -12,13 +12,13 @@ const pressed=(buttons,i)=>buttons.forEach((b,j)=>b.setAttribute('aria-pressed',
 const stages=all('[data-stage]');
 const shoe=stages[0], audio=$('[data-stage="audio"]'), palette=all('.palette button'), dial=$('.turn input');
 const finishes=all('.finishes button');
-const brio=$('#brio'), chapters=all('.chapters button'), pin=$('.pin');
+const brio=$('#brio'), drink=$('[data-stage="brio"]'), pin=$('#brio .pin');
 const scenes={}, loaded=new Set(), ratios=new Map();
 const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
 let color=0,grab=null,angle=0,yaw=0,incline=0,tilt=0,returning=null;
 let material=0;
-let chapter=0,story=0,storyTarget=0,scroll=0;
+let story=0,playhead=0,playing=false,scroll=0;
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
 
 // El visor vuelve a dibujar al cerrar el menú global o la imagen del perfume.
@@ -138,10 +138,11 @@ artwork.observe(grid);
 all('img[data-poster]').forEach(image=>artwork.observe(image));
 const entrance=new IntersectionObserver(entries=>{
   for(const e of entries)if(e.isIntersecting){
+    if(e.target===grid&&canPrefetch())load(drink);
     e.target.classList.add('arrive');entrance.unobserve(e.target);
   }
 });
-all('.audioInfo,.collectionTitle,.grid,.brioInfo').forEach(el=>entrance.observe(el));
+all('.audioInfo,.collectionTitle,.grid').forEach(el=>entrance.observe(el));
 modes.forEach((b,i)=>b.onclick=()=>{
   pressed(modes,i);grid.classList.toggle('list',i===1);
   updateStory();
@@ -155,30 +156,32 @@ grid.onpointermove=e=>{
   marker.style.transform='translate(-50%,-50%) translate('+ (e.clientX-r.left)+'px,'+(e.clientY-r.top)+'px)';
 };
 
-function setChapter(i){
-  chapter=i;pressed(chapters,i);
-  $('.more span').textContent=i===2?'Volver arriba':'Deslizá';
-  $('.more svg').style.transform='rotate('+(i===2?-90:90)+'deg)';
+// A single native scroll past the anchor starts the entire shot. Leave
+// wheel, touch and keyboard navigation untouched, including the footer.
+function cueDrink(){
+  const top=brio.getBoundingClientRect().top;
+  if(top<=-1)playing=true;
+  else if(top>=-.5)playing=false;
+  if(top>=innerHeight)playhead=0;
+  // A long flick can bring the footer into view. Keep the whole shot
+  // between it and the fixed navigation, even on a short screen.
+  const inset=Math.max(0,Math.round(-pin.getBoundingClientRect().top))+'px';
+  if(pin.style.getPropertyValue('--edge')!==inset)pin.style.setProperty('--edge',inset);
+}
+function advanceDrink(dt){
+  const crest=.5;
+  if(reduced.matches)return crest;
+  playhead=limit(playhead+dt*(playing?1/4.8:-1/2.4));
+  // One continuous speed curve. Peak speed occurs just after contact,
+  // leaving most of the shot for the liquid to unfurl and settle.
+  return crest*(1-(1-playhead)**3*(1+3*playhead));
 }
 function updateStory(){
   grid.classList.remove('hovering');
   scroll=limit(-$('#nike').getBoundingClientRect().top/innerHeight);
-  if(!reduced.matches){
-    const box=brio.getBoundingClientRect();
-    storyTarget=limit(-box.top/Math.max(1,box.height-pin.clientHeight));
-    const current=Math.round(storyTarget*2);
-    if(current!==chapter)setChapter(current);
-  }
+  cueDrink();
   wake();
 }
-function moveTo(i){
-  if(i===3)return $('#nike').scrollIntoView();
-  if(reduced.matches){storyTarget=i*.5;setChapter(i);wake();return}
-  const r=brio.getBoundingClientRect();
-  window.scrollTo({top:scrollY+r.top+(r.height-pin.clientHeight)*.5*i,behavior:'smooth'});
-}
-chapters.forEach((b,i)=>b.onclick=()=>moveTo(i));
-$('.more').onclick=()=>moveTo(chapter+1);
 addEventListener('scroll',updateStory,{passive:true});
 addEventListener('resize',updateStory);
 reduced.addEventListener('change',()=>{mouse.tx=mouse.ty=0;updateStory()});
@@ -189,6 +192,10 @@ function wake(){
 function fallback(el,error){
   el.closest('section').dataset.fallback='';
   el.classList.remove('live','frozen');
+  if(el===drink){
+    const poster=el.querySelector('.poster');
+    poster.src=poster.dataset.poster=grid.querySelector('[href="#brio"] img').dataset.poster;
+  }
   scenes[el.dataset.stage]=null;
   console.warn('Vista estática de '+el.dataset.stage,error);
 }
@@ -203,17 +210,19 @@ async function load(el){
     }else if(key==='audio'){
       scenes.audio=await createHeadphones(env,renderer);
     }else{
-      await document.fonts.load('100px BBC');
-      scenes.brio=createBrio(env);
+      scenes.brio=await createBrio(env,renderer);
     }
     wake();
   }catch(error){fallback(el,error)}
 }
+function canPrefetch(){
+  const network=navigator.connection;
+  return !network?.saveData&&!['slow-2g','2g'].includes(network?.effectiveType);
+}
 // Give the Nike its first frame before warming the next product. A scroll
 // always takes priority; load() deduplicates that request with the idle one.
 function warmAudio(){
-  const network=navigator.connection;
-  if(loaded.has('audio')||network?.saveData||['slow-2g','2g'].includes(network?.effectiveType))return;
+  if(loaded.has('audio')||!canPrefetch())return;
   const start=()=>{
     if(active===shoe&&!document.hidden&&!grab)load(audio);
   };
@@ -299,7 +308,7 @@ function draw(now){
     tilt=follow(tilt,incline,17);
   }
   mouse.x=follow(mouse.x,mouse.tx,5);mouse.y=follow(mouse.y,mouse.ty,5);
-  story=follow(story,storyTarget,12);
+  if(next===drink)story=advanceDrink(dt);
   try{
     const firstShoeFrame=next===shoe&&active!==shoe;
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
@@ -328,13 +337,13 @@ function init(){
   }catch(error){
     stages.forEach(el=>fallback(el,error));return;
   }
-  if(location.hash==='#audio'){
+  if(location.hash==='#audio'||location.hash==='#brio'){
     // The intersection observer can run before the browser visits the URL
     // fragment. Settle a fresh deep link before deciding whether to fetch Nike.
     if(scrollY===0&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
-      $('#audio').scrollIntoView({behavior:'instant'});
+      $(location.hash).scrollIntoView({behavior:'instant'});
     }
-    load(audio);
+    load(location.hash==='#audio'?audio:drink);
   }
   const proximity=new IntersectionObserver(entries=>{
     for(const item of entries)if(item.isIntersecting){load(item.target);proximity.unobserve(item.target)}

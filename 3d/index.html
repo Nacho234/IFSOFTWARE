@@ -21,12 +21,12 @@
         requestAnimationFrame(()=>{resetTop();history.scrollRestoration=prior});
       },{once:true});
     }
-    // Al entrar directamente en Audio, priorizar el JBL sobre el calzado.
+    // Priorizar el producto de la sección enlazada.
     const preload=document.createElement('link');
     preload.rel='preload';
     preload.as='fetch';
     preload.crossOrigin='anonymous';
-    preload.href=location.hash==='#audio'
+    preload.href=location.hash==='#brio'?'media/lata-web.bin':location.hash==='#audio'
       ? (typeof DecompressionStream==='undefined'?'media/jbl/jbl_tune720bt.bin':'media/jbl-exterior.bin')
       : 'media/nike_dunk.bin';
     document.head.append(preload);
@@ -106,26 +106,16 @@
     <div class="grid">
       <a href="#nike"><img loading="lazy" alt="" src="media/negro.webp"><span><small>01</small>Calzado <svg><use href="#open"/></svg></span></a>
       <button aria-haspopup="dialog" aria-controls="perfume"><div aria-hidden="true" class="bottleArt"></div><span><small>02</small>Perfumería <svg><use href="#open"/></svg></span></button>
-      <a href="#brio"><img alt="" loading="lazy" data-poster="media/brio.webp"><span><small>03</small>Bebidas <svg><use href="#open"/></svg></span></a>
+      <a href="#brio"><img alt="" loading="lazy" data-poster="media/cola-impacto.webp"><span><small>03</small>Bebidas <svg><use href="#open"/></svg></span></a>
       <a href="#audio"><img alt="" loading="lazy" data-poster="media/jbl/portada.jpg"><span><small>04</small>Audio <svg><use href="#open"/></svg></span></a>
       <div class="hovermark" aria-hidden="true"><svg><use href="#open"/></svg></div>
     </div>
   </section>
-  <section id="brio" aria-labelledby="brioTitle">
+  <section id="brio" aria-label="Coca-Cola">
     <div class="pin">
-      <div class="stage" data-stage="brio" role="img" aria-label="Lata de Brío entre gotas de agua">
-        <img data-poster="media/brio.webp" alt="" class="poster" loading="lazy">
+      <div class="stage" data-stage="brio" role="img" aria-label="Lata de Coca-Cola con un gajo de naranja sanguina y una salpicadura de cola">
+        <img data-poster="media/cola-inicio.webp" alt="" class="poster" loading="lazy">
       </div>
-      <div class="brioInfo">
-        <p class="micro tag">Bebidas &nbsp;/&nbsp; 03</p>
-        <h2 id="brioTitle">En plena<br><em>caída.</em></h2>
-        <div class="chapters" role="group" aria-label="Escenas de Brío">
-          <button aria-pressed="true">01 &nbsp; La lata</button>
-          <button aria-pressed="false">02 &nbsp; El impacto</button>
-          <button aria-pressed="false">03 &nbsp; El sabor</button>
-        </div>
-      </div>
-      <button class="more micro"><svg><use href="#next"/></svg><span>Deslizá</span></button>
     </div>
   </section>
 </main>

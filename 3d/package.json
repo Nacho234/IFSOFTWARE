@@ -7,5 +7,5 @@
     "build": "esbuild src/main.js --bundle --minify --legal-comments=none --format=iife --target=es2021 --outfile=lab.js"
   },
   "dependencies": { "three": "0.180.0" },
-  "devDependencies": { "esbuild": "0.25.12" }
+  "devDependencies": { "esbuild": "0.25.12", "meshoptimizer": "0.25.0", "sharp": "0.35.5" }
 }
