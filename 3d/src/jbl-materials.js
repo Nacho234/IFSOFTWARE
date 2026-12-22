@@ -89,7 +89,16 @@ function cushionRelief(){
 }
 // Un valor de sombra por vértice del exterior, en el orden del GLB.
 // Si falta la precarga se conserva el atlas de oclusión original.
-async function loadSoftbox(model){
+async function loadSoftbox(){
+  try{
+    const response=await fetch('media/jbl-light.bin');
+    if(response.ok){
+      const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      return new Uint8Array(bytes);
+    }
+  }catch{ /* Soporte opcional de DecompressionStream. */ }
+}
+function attachSoftbox(model,data){
   const geometries=[];
   let total=0;
   model.traverse(mesh=>{
@@ -97,15 +106,7 @@ async function loadSoftbox(model){
     geometries.push(mesh.geometry);
     total+=mesh.geometry.attributes.position.count;
   });
-  let data;
-  try{
-    const response=await fetch('media/jbl-light.bin');
-    if(response.ok){
-      const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-      if(bytes.byteLength===total)data=new Uint8Array(bytes);
-    }
-  }catch{ /* Soporte opcional de DecompressionStream. */ }
-  if(!data)data=new Uint8Array(total);
+  if(data?.length!==total)data=new Uint8Array(total);
   let offset=0;
   for(const g of geometries){
     const next=offset+g.attributes.position.count;
@@ -283,8 +284,9 @@ function surface(source, piece, maps) {
   return mat;
 }
 
-export async function prepareJBL(model) {
-  const [maps] = await Promise.all([loadMaps(),loadSoftbox(model)]);
+export async function prepareJBL(pendingModel) {
+  const [model,maps,light] = await Promise.all([pendingModel,loadMaps(),loadSoftbox()]);
+  attachSoftbox(model,light);
   // Los lados derecho e izquierdo suelen compartir acabado, escala y AO.
   const materials = new Map();
   for (const piece of model.children) {

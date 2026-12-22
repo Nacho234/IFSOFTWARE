@@ -82,12 +82,15 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
 .finishes button:nth-child(2){--shade:radial-gradient(ellipse at 27% 23%,#99a7c1 0%,#5a6a89 19%,#364665 52%,#19263e 78%,#465875)}
 .audioScene{position:relative;display:grid;grid-template-columns:61% 39%;grid-template-rows:minmax(0,1fr);align-items:center;height:100svh;min-height:535px;background:#000;overflow:hidden}
 .ears{height:100%;position:relative;isolation:isolate}
-.ears .stage{position:absolute;inset:0;overflow:hidden}
-#audio:not([data-fallback]) .has-webgl:not(.live):not(.frozen){opacity:0}
-@media(prefers-reduced-motion:no-preference){
- .ears .stage:is(.live,.frozen){transition:opacity .42s ease-out}
+.ears .stage{position:absolute;inset:0;overflow:hidden;container-type:size}
+/* La imagen inicial replica el encuadre del 3D de productFrame. */
+.ears .poster{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:100%;width:min(100cqh,140cqw);height:auto;aspect-ratio:1;z-index:1}
+@media(max-width:760px),(pointer:coarse) and (max-width:960px) and (max-height:520px){
+ .ears .poster{width:min(87cqh,121.8cqw)}
 }
-.ears .poster{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(86%,69svh);height:auto;aspect-ratio:.82;object-fit:cover;object-position:82% center;mask-image:radial-gradient(ellipse 54% 52%,black 75%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ .ears .stage.live .poster{transition:opacity .28s ease-out}
+}
 .lab #audioTitle{white-space:nowrap;letter-spacing:-.065em}
 .lab #audioTitle span{color:#ff3300}
 .lab #audioTitle em{letter-spacing:-.045em}

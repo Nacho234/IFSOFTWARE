@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { isExterior } from './jbl-parts.js';
 
 export const openingPose=[-.049,.86,-.083];
 export function keyDirection(){
@@ -9,7 +10,7 @@ export function keyDirection(){
 export function exterior(model){
   // Keep the fabric and fittings, skip the hidden electronics and driver.
   for(const part of [...model.children]){
-    if(/^(diafragma|bobina|iman|placa|plaquita|bateria|espuma|bafle|tornillos)(_|$)/.test(part.name))model.remove(part);
+    if(!isExterior(part.name))model.remove(part);
   }
 }
 

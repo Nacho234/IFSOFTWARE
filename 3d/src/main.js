@@ -16,7 +16,7 @@ const brio=$('#brio'), chapters=all('.chapters button'), pin=$('.pin');
 const scenes={}, loaded=new Set(), ratios=new Map();
 const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
-let color=0,grab=null,angle=0,yaw=0,velocity=0,incline=0,tilt=0;
+let color=0,grab=null,angle=0,yaw=0,incline=0,tilt=0,returning=null;
 let material=0;
 let chapter=0,story=0,storyTarget=0,scroll=0;
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
@@ -68,32 +68,51 @@ function setColor(n,direction=1){
 palette.forEach((b,i)=>b.onclick=()=>{if(i!==color)setColor(i)});
 for(const b of all('[data-step]'))b.onclick=()=>setColor(color+Number(b.dataset.step),Number(b.dataset.step));
 function dialState(){
-  dial.value=Math.round(wrap(angle)*180/Math.PI);
+  const degrees=String(Math.round(wrap(angle)*180/Math.PI));
+  if(dial.value===degrees)return;
+  dial.value=degrees;
   dial.setAttribute('aria-valuetext',dial.value+' grados');
 }
+// Return from the displayed pose along the shortest arc, even after several
+// full turns. Only the drag offsets change; the natural hover keeps running.
+function returnShoe(){
+  if(returning||grab)return;
+  mouse.tx=mouse.ty=0;
+  const from=wrap(yaw);
+  returning={from,tilt,start:performance.now(),
+    duration:570+420*Math.sqrt(Math.max(Math.abs(from)/Math.PI,Math.abs(tilt)))};
+  wake();
+}
 dial.oninput=()=>{
+  returning=null;
   angle=Number(dial.value)*Math.PI/180;
-  velocity=incline=0;wake();
+  incline=0;wake();
 };
+for(const event of ['pointerup','pointercancel','lostpointercapture','keyup','blur']){
+  dial.addEventListener(event,returnShoe);
+}
 shoe.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||!scenes.shoe)return;
-  grab={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp};
-  shoe.setPointerCapture(e.pointerId);velocity=0;
+  if(!e.isPrimary||e.button!==0||!scenes.shoe||grab)return;
+  returning=null;
+  angle=wrap(yaw);incline=tilt;
+  grab={id:e.pointerId,x:e.clientX,y:e.clientY};
+  shoe.setPointerCapture(e.pointerId);
 });
 shoe.addEventListener('pointermove',e=>{
   if(!grab||grab.id!==e.pointerId)return;
   const delta=(e.clientX-grab.x)*Math.PI*2/Math.min(shoe.clientWidth,920);
-  velocity=limit(delta*1000/Math.max(12,e.timeStamp-grab.time),-5,5);
   angle+=delta;
   incline=limit(incline+(e.clientY-grab.y)*.004,-.5,.61);
-  grab.x=e.clientX;grab.y=e.clientY;grab.time=e.timeStamp;
+  grab.x=e.clientX;grab.y=e.clientY;
   dialState();wake();
 });
-shoe.addEventListener('lostpointercapture',e=>{
+function releaseShoe(e){
   if(!grab||e.pointerId!==grab.id)return;
-  if(e.timeStamp-grab.time>90||reduced.matches)velocity=0;
-  grab=null;wake();
-});
+  grab=null;
+  returnShoe();
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])shoe.addEventListener(event,releaseShoe);
+window.addEventListener('blur',()=>{if(grab){grab=null;returnShoe()}});
 window.addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||grab||reduced.matches)return;
   mouse.tx=e.clientX/innerWidth*2-1;mouse.ty=e.clientY/innerHeight*2-1;
@@ -190,6 +209,17 @@ async function load(el){
     wake();
   }catch(error){fallback(el,error)}
 }
+// Give the Nike its first frame before warming the next product. A scroll
+// always takes priority; load() deduplicates that request with the idle one.
+function warmAudio(){
+  const network=navigator.connection;
+  if(loaded.has('audio')||network?.saveData||['slow-2g','2g'].includes(network?.effectiveType))return;
+  const start=()=>{
+    if(active===shoe&&!document.hidden&&!grab)load(audio);
+  };
+  if(window.requestIdleCallback)window.requestIdleCallback(start,{timeout:800});
+  else setTimeout(start,120);
+}
 // Only one WebGL context. Hold the last frame of the outgoing product while
 // the next section takes over, including when the page is scrolled backwards.
 function renderProduct(el,dt,t){
@@ -257,16 +287,23 @@ function draw(now){
   if(!fixed)elapsed+=dt;
   const t=fixed?0:elapsed;
   const follow=(a,b,s)=>fixed?b:a+(b-a)*(1-Math.exp(-s*dt));
-  if(!grab&&Math.abs(velocity)>.012&&!fixed){
-    velocity*=Math.exp(-6*dt);angle+=velocity*dt;dialState();
+  if(returning){
+    const {start,duration,from,tilt:fromTilt}=returning;
+    const progress=fixed?1:T.MathUtils.smootherstep(now-start,0,duration);
+    angle=yaw=from*(1-progress);
+    incline=tilt=fromTilt*(1-progress);
+    if(progress===1)returning=null;
+    dialState();
+  }else{
+    yaw+=follow(0,wrap(angle-yaw),grab?27:12);
+    tilt=follow(tilt,incline,17);
   }
-  yaw+=follow(0,wrap(angle-yaw),grab?27:12);
-  if(!grab)incline=follow(incline,0,2.4);
-  tilt=follow(tilt,incline,17);
   mouse.x=follow(mouse.x,mouse.tx,5);mouse.y=follow(mouse.y,mouse.ty,5);
   story=follow(story,storyTarget,12);
   try{
+    const firstShoeFrame=next===shoe&&active!==shoe;
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
+    if(firstShoeFrame)warmAudio();
   }catch(error){fallback(next,error);active=null}
   if(!fixed)wake();
 }
@@ -276,7 +313,6 @@ function init(){
     renderer.toneMapping=T.ACESFilmicToneMapping;
     renderer.domElement.setAttribute('aria-hidden','true');
     env=studioEnvironment(renderer);
-    audio.classList.add('has-webgl');
     renderer.domElement.addEventListener('webglcontextlost',()=>{
       if(frame)cancelAnimationFrame(frame);frame=0;
       for(const el of stages)el.classList.remove('live','frozen');
@@ -291,6 +327,14 @@ function init(){
     });
   }catch(error){
     stages.forEach(el=>fallback(el,error));return;
+  }
+  if(location.hash==='#audio'){
+    // The intersection observer can run before the browser visits the URL
+    // fragment. Settle a fresh deep link before deciding whether to fetch Nike.
+    if(scrollY===0&&performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+      $('#audio').scrollIntoView({behavior:'instant'});
+    }
+    load(audio);
   }
   const proximity=new IntersectionObserver(entries=>{
     for(const item of entries)if(item.isIntersecting){load(item.target);proximity.unobserve(item.target)}

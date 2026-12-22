@@ -214,15 +214,31 @@ function productFrame(model,camera){
   };
 }
 
-export async function createHeadphones(env,renderer){
+async function loadModel(){
+  // The compact GLB contains the original Meshopt blocks for the visible parts.
+  // Keep the full model as a fallback for older browsers and partial deployments.
+  if(typeof DecompressionStream!=='undefined'){
+    try{
+      const res=await fetch('media/jbl-exterior.bin');
+      if(res.ok){
+        const bytes=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+        if(new DataView(bytes).getUint32(0,true)===0x46546c67)return bytes;
+      }
+    }catch{ /* Try the original GLB below. */ }
+  }
+  const res=await fetch('media/jbl/jbl_tune720bt.bin');
+  if(!res.ok)throw Error('No se pudo cargar el JBL');
+  return res.arrayBuffer();
+}
+async function loadHeadset(){
   const decoderPath='./media/jbl/meshopt.js';
-  const [decoder,binary]=await Promise.all([import(decoderPath),fetch('media/jbl/jbl_tune720bt.bin').then(res=>{
-    if(!res.ok)throw Error('No se pudo cargar el JBL');
-    return res.arrayBuffer();
-  })]);
+  const [decoder,binary]=await Promise.all([import(decoderPath),loadModel()]);
   const {scene:model}=await new GLTFLoader().setMeshoptDecoder(decoder.MeshoptDecoder).parseAsync(binary,'');
   exterior(model);
-  await prepareJBL(model);
+  return model;
+}
+export async function createHeadphones(env,renderer){
+  const model=await prepareJBL(loadHeadset());
   restingFit(model);
   const tintPhase={value:0},panelDrift={value:0};
   setup(model,tintPhase,panelDrift);
