@@ -4004,7 +4004,7 @@ void main() {
       }
     `}),c=new Mt(r,a);c.frustumCulled=!1,c.renderOrder=-1,i.add(c);let l=new C;return(h,u,d,f,g,_)=>{h.updateMatrixWorld(),l.copy(d).applyQuaternion(u.quaternion).add(u.position).project(h);let m=1-$t.smoothstep(h.aspect,.62,1.12);o.compact.value=m,o.frame.value.set(l.x*.56,l.y*.61,Math.min(1.3,h.aspect),Math.max(.0032,2.65/_)),o.clock.value=f,o.tint.value=$t.smoothstep(g,0,1),o.alpha.value=(1+.22*m)*(.93+.07*Math.sin(f*1.3))}}var Pv=`
   uniform float tintPhase;
-  #ifdef JBL_PLASTIC
+  #if defined(JBL_PLASTIC) || defined(JBL_BADGE)
     uniform float panelDrift;
   #endif
   #ifdef JBL_PALETTE
@@ -4075,13 +4075,25 @@ void main() {
     outgoingLight*=1.-.44*smoothstep(28.12-rimWidth,29.+rimWidth,radius);
   #endif
   #ifdef JBL_BADGE
-    // A broad reflection shared by all letters replaces pinpricks of
-    // specular light from the thin bevels as they cross pixel boundaries.
-    vec3 badgeRay=reflect(-normalize(vViewPosition),normal);
-    float stripe=.08*local.y+.016*local.z+.48*badgeRay.y+.26*badgeRay.x+.23;
-    outgoingLight+=vec3(.94,.97,1.)*(.006+.085*exp2(-5.*stripe*stripe))
-                    *smoothstep(.84,.98,abs(jblNormal.x));
-    outgoingLight*=.52+.48*smoothstep(.18,.93,abs(jblNormal.x));
+    // The polished lettering reflects a dark flag above a silver bounce
+    // card. Trace its edge on the continuous dome, not the tiny bevels.
+    vec3 domeN=normalize(normalMatrix*vec3(sign(local.x),.0024*local.yz));
+    vec3 eyeDir=normalize(vViewPosition);
+    vec3 badgeRay=reflect(-eyeDir,domeN);
+    float acrossLogo=-sign(local.x)*local.z;
+    // Ease the sweep near the tips so both finishes remain visible in profile.
+    float sweep=9.*badgeRay.y-1.5*badgeRay.z+2.35-3.*panelDrift;
+    float horizon=local.y+.12*acrossLogo+sweep*inversesqrt(1.+.032*sweep*sweep);
+    float feather=1.9+min(1.8,.55*fwidth(horizon));
+    float silver=(1.-smoothstep(-feather,feather,horizon))*exp2(-.003*horizon*horizon);
+    float face=smoothstep(.76,.98,abs(normalize(jblNormal).x));
+    float visible=smoothstep(.15,.70,dot(eyeDir,domeN))*(1.-.58*jblShadow);
+    #ifdef USE_AOMAP
+      visible*=.65+.35*ambientOcclusion;
+    #endif
+    vec3 foil=sqrt(6.8*diffuseColor.rgb);
+    outgoingLight*=.22+.14*face;
+    outgoingLight+=foil*(.011+.163*silver)*face*visible;
   #endif
   if(sheen>.001){
     vec3 eye=normalize(vViewPosition);
@@ -4100,7 +4112,7 @@ void main() {
   vec3 printRGB=mix(gl_FragColor.rgb,vec3(.471,.473,.476),.012+.018*mid);
   printRGB+=.09*(printRGB-.50)*mid;
   gl_FragColor.rgb=clamp(printRGB,0.,1.);
-`,Uv={shell:[[3092530,.53,.02],[4806257,.55,.02]],plate:[[2697515,.405,.06],[4345703,.44,.05]],leather:[[2105378,.455,0],[3161172,.49,0]],seam:[[1907743,.68,0],[2832724,.67,0]],logo:[[6777455,.32,.76],[7439522,.33,.73]],fabric:[[1842464,.84,0],[2570326,.83,0]],buttons:[[2302758,.46,.1],[3622497,.48,.11]]},Fv={plate:-.025,leather:.046,fabric:.065,logo:-.035};function Ov(i,e,t){let n=new Set;for(let s of i.children){let r=s.name.split("_")[0];s.traverse(o=>{if(!o.isMesh)return;let a=o.material;if(n.has(a))return;let c=a.name,l=c==="logo"?"logo":c==="hilo"?"seam":c==="cuero"?"leather":c==="tela"?"fabric":c==="tapa"?r==="tapa"?"plate":"buttons":c==="negro"?"shell":null;n.add(a);let h={tintPhase:e};if(a.defines.JBL_PLASTIC&&(h.panelDrift=t),l){let[[d,f,g],[_,m,p]]=Uv[l];a.color.setHex(d),a.roughness=f,a.metalness=g,a.defines.JBL_PALETTE=1,h.blueBase={value:new Le(_)},h.blueFinish={value:new oe(m,p)},h.finishDelay={value:Fv[l]??0}}["almohadilla","carcasa","marco"].includes(r)&&(a.defines.JBL_CUP=1),r==="tapa"&&(a.defines.JBL_CAP=1),c==="logo"&&(a.defines.JBL_BADGE=1);let u=a.onBeforeCompile;a.onBeforeCompile=(d,f)=>{u(d,f),Object.assign(d.uniforms,h),d.fragmentShader=Pv+d.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+`,Uv={shell:[[3092530,.53,.02],[4806257,.55,.02]],plate:[[2697515,.405,.06],[4345703,.44,.05]],leather:[[2105378,.455,0],[3161172,.49,0]],seam:[[1907743,.68,0],[2832724,.67,0]],logo:[[6777455,.32,.76],[7439522,.33,.73]],fabric:[[1842464,.84,0],[2570326,.83,0]],buttons:[[2302758,.46,.1],[3622497,.48,.11]]},Fv={plate:-.025,leather:.046,fabric:.065,logo:-.035};function Ov(i,e,t){let n=new Set;for(let s of i.children){let r=s.name.split("_")[0];s.traverse(o=>{if(!o.isMesh)return;let a=o.material;if(n.has(a))return;let c=a.name,l=c==="logo"?"logo":c==="hilo"?"seam":c==="cuero"?"leather":c==="tela"?"fabric":c==="tapa"?r==="tapa"?"plate":"buttons":c==="negro"?"shell":null;n.add(a);let h={tintPhase:e};if((a.defines.JBL_PLASTIC||c==="logo")&&(h.panelDrift=t),l){let[[d,f,g],[_,m,p]]=Uv[l];a.color.setHex(d),a.roughness=f,a.metalness=g,a.defines.JBL_PALETTE=1,h.blueBase={value:new Le(_)},h.blueFinish={value:new oe(m,p)},h.finishDelay={value:Fv[l]??0}}["almohadilla","carcasa","marco"].includes(r)&&(a.defines.JBL_CUP=1),r==="tapa"&&(a.defines.JBL_CAP=1),c==="logo"&&(a.defines.JBL_BADGE=1);let u=a.onBeforeCompile;a.onBeforeCompile=(d,f)=>{u(d,f),Object.assign(d.uniforms,h),d.fragmentShader=Pv+d.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
 `+Lv).replace("#include <opaque_fragment>",Dv+`
 #include <opaque_fragment>`).replace("#include <dithering_fragment>",Nv+`
 #include <dithering_fragment>`)}})}}function Bv(i,e){i.updateMatrixWorld(!0);let t=[],n=new C;i.traverse(h=>{if(!h.isMesh)return;let u=h.geometry.attributes.position,d=Math.max(1,Math.floor(u.count/175));for(let f=0;f<u.count;f+=d)t.push(new C().fromBufferAttribute(u,f).applyMatrix4(h.matrixWorld))}),e.position.z=.52;let s=2*Math.tan(e.fov*Math.PI/360),r=matchMedia("(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:520px)"),o=0,a=0,c=0,l=0;return(h,u,d,f)=>{let g=1/0,_=-1/0,m=1/0,p=-1/0;for(let E of t){n.copy(E).applyQuaternion(h.quaternion);let R=e.position.z-n.z,L=n.x/R,b=n.y/R;g=Math.min(g,L),_=Math.max(_,L),m=Math.min(m,b),p=Math.max(p,b)}let y=_-g,v=p-m,x=(r.matches?.87:1)*Math.min(.85/v,.88*u/Math.max(y,v*.74)),w=f||l!==u?1:1-Math.exp(-d*9);l=u,o+=(x-o)*w,o=Math.min(o,x*1.065),a+=((g+_)*.5-a)*w,c+=((m+p)*.5-c)*w,e.zoom=o*s,e.setViewOffset(u,1,a*o,-c*o,u,1)}}async function Lf(i,e){let t="./media/jbl/meshopt.js",[n,s]=await Promise.all([import(t),fetch("media/jbl/jbl_tune720bt.bin").then(B=>{if(!B.ok)throw Error("No se pudo cargar el JBL");return B.arrayBuffer()})]),{scene:r}=await new ir().setMeshoptDecoder(n.MeshoptDecoder).parseAsync(s,"");Cf(r),await Af(r),If(r);let o={value:0},a={value:0};Ov(r,o,a);let c=new ti;c.environment=i,c.environmentIntensity=.41;let l=new dt(25,1,.01,4),h=new bt;r.position.y=-.052,h.add(r);let u=Bv(r,l),d=Pf(c),f=new Lt(16774637,1.78),g=new Lt(15266303,2.45),_=new Lt(16759177,1.18),m=new Le(16759177),p=new Le(8437759),y=new qi(16316671,7363145,.22);f.position.copy(Rf()),f.target=h,h.add(f),g.position.set(2.8,2,-3.5),_.position.set(-3,-1.7,-3.6),c.add(h,g,y,_);let v=new Ft(0,0,0,"ZXY"),x=[new yt().setFromEuler(v.set(...Bh)),new yt().setFromEuler(v.set(-.64,1.13,.415)),new yt().setFromEuler(v.set(0,Math.PI/2,0))];await e.compileAsync?.(c,l);let w=7,E=3,R=w+E,L=x.length*R,b=new yt;h.rotation.order="ZXY";let S=0,I=0,N=!0;return{scene:c,render(B,V,W,z,Q,k){let ie=Q/1.95;o.value=k||N?W:o.value+$t.clamp(W-o.value,-ie,ie);let le=o.value,pe=4*le*(1-le);if(z&&!k&&(S=Math.min(L,S+Q)),k||S>=L)h.quaternion.copy(x[0]);else{let q=Math.floor(S/R),J=$t.smootherstep(S-q*R,w,R);h.quaternion.slerpQuaternions(x[q],x[(q+1)%x.length],J)}k||(I+=Q);let De=I*Math.PI/3,me=k?0:1;h.position.set(58e-5*Math.sin(.6*De)*me,.00245*Math.sin(De)*me,0),b.setFromEuler(v.set(.012*Math.sin(.8*De+.4)*me,.019*Math.sin(.6*De+.8)*me,.012*Math.sin(De-.44)*me)),h.quaternion.premultiply(b),u(h,V,Q,N||k),N=!1;let We=h.rotation.y-.86,Pe=Math.sin(.57*I);a.value=Pe,c.environmentRotation.set(.26+.045*Pe,1.27+.28*Math.sin(We)+.16*Pe+.27*pe,-.25),c.environmentIntensity=.41+.05*pe,g.position.set(2.75+.65*Pe,2.35+.56*Math.cos(.48*I),-3.5),_.color.lerpColors(m,p,le),_.intensity=1.18+.38*pe+.13*Math.sin(I*1.3),d(l,h,r.position,I,le,B.domElement.height),B.render(c,l)}}}var{PI:di,sin:it,cos:rn,max:bc,min:sr,pow:ui,floor:Sc}=Math,mo=di*2,ss=(i,e=0,t=1)=>(i=bc(0,sr(1,(i-e)/(t-e))),i*i*(3-2*i)),pn=(i,e,t,n=0,s=0,r=0)=>{let o=new Mt(e,t);return i.add(o),o.position.set(n,s,r),o},zh=i=>new $r(i.map(e=>new oe(...e)),112),Mc=(i,e=.25,t=.94)=>new ni({color:i,roughness:e,metalness:t});function zv(){let i=document.createElement("canvas");i.width=1536,i.height=640;let e=i.getContext("2d");e.font="300px BBC,Impact,Arial,sans-serif";let t="BR\xCDO",n=e.measureText(t);e.scale(1490/(n.actualBoundingBoxLeft+n.actualBoundingBoxRight),605/(n.actualBoundingBoxAscent+n.actualBoundingBoxDescent)),e.fillStyle="white",e.fillText(t,n.actualBoundingBoxLeft+6,n.actualBoundingBoxAscent+6);let s=new Br(i);return s.anisotropy=4,s}function kv(i){let n=new Uint8Array(2621440),s=(o,a,c,l,h=1)=>{for(let u=bc(0,Sc(a-l));u<sr(1280,a+l);u++){let d=(u-a)/l;for(let f=Sc(o-c);f<o+c;f++){let g=(f-o)/c,_=1-g*g-d*d;if(_<=0)continue;let m=u*2048+(f+2048)%2048;n[m]=bc(n[m],Sc(252*h*Math.sqrt(_)))}}};for(let o=0;o<10900;o++){let a=i()*2048,c=i()*1280,l=.64+ui(i(),6)*5.6;s(a,c,l,l*(1+.4*i()))}for(let o=0;o<95;o++){let a=i()*2048,c=(.12+i()*.82)*1280,l=2+6*i(),h=ui(i(),1.9)*220,u=i()*12;for(let d=0;d<h;d+=2){let f=l*(.41+.15*it(d*.17+u)+.1*it(d*.27)+.2*i());s(a+2.5*it(.08*d)+2*it(.032*d),c+d,f,4+.8*f,.65)}s(a,c,l,l*(1.1+i()*.5))}let r=new tn(n,2048,1280,Ks);return r.generateMipmaps=!0,r.wrapS=Ht,r.minFilter=Dt,r.magFilter=xt,r.needsUpdate=!0,r}var go=`

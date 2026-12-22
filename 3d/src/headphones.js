@@ -6,7 +6,7 @@ import { createSoundWaves } from './sound-waves.js';
 
 const finishUniforms = `
   uniform float tintPhase;
-  #ifdef JBL_PLASTIC
+  #if defined(JBL_PLASTIC) || defined(JBL_BADGE)
     uniform float panelDrift;
   #endif
   #ifdef JBL_PALETTE
@@ -83,13 +83,25 @@ const softbox = `
     outgoingLight*=1.-.44*smoothstep(28.12-rimWidth,29.+rimWidth,radius);
   #endif
   #ifdef JBL_BADGE
-    // A broad reflection shared by all letters replaces pinpricks of
-    // specular light from the thin bevels as they cross pixel boundaries.
-    vec3 badgeRay=reflect(-normalize(vViewPosition),normal);
-    float stripe=.08*local.y+.016*local.z+.48*badgeRay.y+.26*badgeRay.x+.23;
-    outgoingLight+=vec3(.94,.97,1.)*(.006+.085*exp2(-5.*stripe*stripe))
-                    *smoothstep(.84,.98,abs(jblNormal.x));
-    outgoingLight*=.52+.48*smoothstep(.18,.93,abs(jblNormal.x));
+    // The polished lettering reflects a dark flag above a silver bounce
+    // card. Trace its edge on the continuous dome, not the tiny bevels.
+    vec3 domeN=normalize(normalMatrix*vec3(sign(local.x),.0024*local.yz));
+    vec3 eyeDir=normalize(vViewPosition);
+    vec3 badgeRay=reflect(-eyeDir,domeN);
+    float acrossLogo=-sign(local.x)*local.z;
+    // Ease the sweep near the tips so both finishes remain visible in profile.
+    float sweep=9.*badgeRay.y-1.5*badgeRay.z+2.35-3.*panelDrift;
+    float horizon=local.y+.12*acrossLogo+sweep*inversesqrt(1.+.032*sweep*sweep);
+    float feather=1.9+min(1.8,.55*fwidth(horizon));
+    float silver=(1.-smoothstep(-feather,feather,horizon))*exp2(-.003*horizon*horizon);
+    float face=smoothstep(.76,.98,abs(normalize(jblNormal).x));
+    float visible=smoothstep(.15,.70,dot(eyeDir,domeN))*(1.-.58*jblShadow);
+    #ifdef USE_AOMAP
+      visible*=.65+.35*ambientOcclusion;
+    #endif
+    vec3 foil=sqrt(6.8*diffuseColor.rgb);
+    outgoingLight*=.22+.14*face;
+    outgoingLight+=foil*(.011+.163*silver)*face*visible;
   #endif
   if(sheen>.001){
     vec3 eye=normalize(vViewPosition);
@@ -136,7 +148,7 @@ function setup(scene,tintPhase,panelDrift){
         k==='tela'?'fabric':k==='tapa'?(name==='tapa'?'plate':'buttons'):k==='negro'?'shell':null;
       variants.add(mat);
       const uniforms={tintPhase};
-      if(mat.defines.JBL_PLASTIC)uniforms.panelDrift=panelDrift;
+      if(mat.defines.JBL_PLASTIC||k==='logo')uniforms.panelDrift=panelDrift;
       if(finish){
         const [[black,rough,metal],[blue,blueRough,blueMetal]]=palettes[finish];
         mat.color.setHex(black);
