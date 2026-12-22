@@ -319,9 +319,6 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 .n1-copy h2{font:400 6.54vw/.992 Ar,sans-serif;letter-spacing:-.078em;word-spacing:.08em;margin-left:-.05em}
 .n1-copy h2 em{font:400 1.065em/.985 Paperi,serif;letter-spacing:-.041em;white-space:nowrap}
 .n1-copy p{font-size:1.52vw;letter-spacing:-.032em;line-height:1.38;width:27.6vw;color:#c2c2be;margin-top:2.19vw;text-wrap:pretty}
-.n1-copy a{display:inline-flex;align-items:center;gap:.16em;color:var(--paper);pointer-events:auto;border-bottom:1px solid #fff5;line-height:1.1;transition:border-color .3s}
-.n1-copy a:is(:hover,:focus-visible){border-color:currentColor}
-.n1-copy a svg{width:.72em;height:.72em;fill:none;stroke:#ff673d;stroke-width:1.7}
 .n1-choice{display:flex;align-items:center;justify-content:space-between;position:relative;width:27.4vw;margin-top:3.5vw;border-bottom:1px solid #ffffff30;pointer-events:auto}
 .n1-choice button{font:400 1.18vw/1 Book,sans-serif;letter-spacing:-.026em;display:flex;align-items:center;gap:.62em;color:#999996;min-height:3.7vw;padding:.3vw .15vw 1.11vw;transition:color .45s}
 .n1-choice button:is([aria-pressed=true],:hover,:focus-visible){color:var(--paper)}

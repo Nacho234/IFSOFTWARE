@@ -16,11 +16,11 @@ En index.html están las secciones y el formulario. Los estilos y fuentes se def
 
 ## Tu web en cada pantalla
 
-Los recorridos de Tonaleg muestran el mismo sitio en computadora y celular. Podés comparar las dos versiones o elegir un dispositivo. El recorrido continúa desde el mismo punto al cambiar de vista. El enlace «Tonaleg» abre el sitio real en otra pestaña.
+Senda es una marca ficticia creada para esta demostración en video. En escritorio se abre la Patagonia y se exploran los Dolomitas. En el celular se recorre Islandia. Los dos videos avanzan de forma independiente y cada uno retoma su propia posición al volver a mostrarse.
 
 La sección solicita las portadas y los metadatos al acercarse a los dispositivos. Los videos se reproducen en bucle, sin sonido, mientras se ven en pantalla. Se pausan al salir de la sección o cambiar de pestaña. Si el navegador bloquea el inicio automático, aparece «Ver recorrido». Con movimiento reducido, la página muestra las portadas sin descargar los videos.
 
-Para actualizar la muestra, reemplazá los MP4 y las portadas WebP en assets. Conservá los nombres tonaleg-escritorio y tonaleg-movil, la proporción de 1440 × 900 y 390 × 844 respectivamente y la misma duración en ambos videos.
+Para actualizar la muestra, reemplazá los MP4 y las portadas WebP en assets. Conservá los nombres senda-escritorio y senda-movil, la proporción de 1440 × 900 y 390 × 844 respectivamente y los atributos de reproducción silenciosa en línea. Cada video puede tener una duración distinta.
 
 ## Entrada y rendimiento
 
@@ -34,4 +34,4 @@ El acabado fotográfico se aplica a la silueta de cada pieza en relojes/optics.j
 
 ## Alcance
 
-Los medios de pago son ejemplos visuales. El formulario permite copiar o compartir el mensaje. Falta definir el destino del contacto. Las licencias de fuentes y de Three.js están en assets/Licencias.txt.
+Los medios de pago son ejemplos visuales. El formulario permite copiar o compartir el mensaje. Falta definir el destino del contacto. Los créditos de las fotografías de Senda y las licencias de fuentes y de Three.js están en assets/Licencias.txt.

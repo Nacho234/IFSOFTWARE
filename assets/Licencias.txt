@@ -500,3 +500,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+Senda — Fotografías de la demo de viajes
+Licencia Unsplash · https://unsplash.com/license
+
+Marek Piwnicki · https://unsplash.com/photos/nIMegmE6arA
+Mattia Marinangeli · https://unsplash.com/photos/N-Z6AdJpVtg
+Landon Arnold · https://unsplash.com/photos/PMdiRXbAbhY
+Danny Rienecker · https://unsplash.com/photos/X73YcNpXtSU
+Tomas Trajan · https://unsplash.com/photos/F3-xUFtKNL4
+Spencer Everett · https://unsplash.com/photos/aMmF6EneGg8
+Lucas Marcomini · https://unsplash.com/photos/2FrEtvhvqYk
+Shai Pal · https://unsplash.com/photos/_DWU4FibLF0
+Tobias Reich · https://unsplash.com/photos/Evw7_g2qn_g
+Sarmat Batagov · https://unsplash.com/photos/FuGvsx78thA
+Wolfgang Moritzer · https://unsplash.com/photos/pn_Pp9P8P2U

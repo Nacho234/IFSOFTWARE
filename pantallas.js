@@ -7,14 +7,13 @@
   let selected=0;
   const stage=root.querySelector('.n1-stage'),play=stage.querySelector('.n1-play');
   const videos=[...stage.querySelectorAll('video')];
-  let nearby=false,visible=false,lead=videos[0];
+  let nearby=false,visible=false;
 
   function refresh(){
     const ready=(nearby||visible)&&!document.hidden&&!root.hidden;
     const animate=ready&&!proof&&!reduce.matches;
-    const time=lead.currentTime;
     play.hidden=true;
-    if(selected)lead=videos[selected-1];
+    // Cada recorrido conserva su propio punto al ocultarse y volver a mostrarse.
     for(const [index,video] of videos.entries()){
       const active=!selected||index===selected-1;
       video.closest('.n1-machine').inert=!active;
@@ -29,21 +28,12 @@
         continue;
       }
       if(!video.paused)continue;
-      if(Math.abs(video.currentTime-time)>.1)video.currentTime=time;
       video.play().catch(error=>{
         // Algunos celulares exigen un gesto aun con el video silenciado.
         if(error.name==='NotAllowedError'&&visible&&!document.hidden&&!reduce.matches)play.hidden=false;
       });
     }
   }
-  // Si una descarga se demoró, corregimos el desfase sin medir cada cuadro.
-  videos.forEach((video,index)=>video.addEventListener('timeupdate',()=>{
-    if(selected||video!==lead||video.paused||video.seeking||video.readyState<3)return;
-    const other=videos[1-index];
-    if(other.paused||other.seeking||other.readyState<3)return;
-    const delta=Math.abs(video.currentTime-other.currentTime);
-    if(delta>.12&&delta<video.duration-.12)other.currentTime=video.currentTime;
-  }));
   play.onclick=refresh;
   document.addEventListener('visibilitychange',refresh);
   reduce.addEventListener('change',refresh);
