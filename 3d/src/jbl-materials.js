@@ -3,23 +3,44 @@ import * as T from 'three';
 // Perfiles del Tune 720BT del estudio. Color lineal, rugosidad, relieve,
 // tamaño de repetición (mm), intensidad de normal, variación, metal opcional.
 const finishes = {
-  negro:    [[.014, .014, .015 ], .51, 'plast',  10,   .47, .25],
-  tapa:     [[.012, .012, .013 ], .46, 'plast',   9,   .35, .29],
-  interno:  [[.017, .017, .018 ], .55, 'plast',  10,   .48, .24],
-  cuero:    [[.0108,.0105,.0104], .42, 'cuero',  73,  1.45, .53],
+  negro:    [[.014, .014, .015 ], .51, 'satin', 32, .010, .032],
+  tapa:     [[.012, .012, .013 ], .46, 'satin', 32, .008, .027],
+  interno:  [[.017, .017, .018 ], .55, 'satin', 32, .010, .032],
+  cuero:    [[.0108,.0105,.0104], .42, 'cuero',  94,  1.35, .49],
   tela:     [[.015, .015, .0165], .86, 'tela',   58,  1.35, .27],
   acero:    [[.58,  .58,  .59  ], .27, 'metal',  16,   .70, .10],
   tornillo: [[.10,  .10,  .105 ], .33, 'metal',   8,   .70, .10],
   logo:     [[.39,  .40,  .42  ], .32, 'metal',  23,   .38, .13, .91],
-  blanco:   [[.46,  .45,  .43  ], .45, 'plast',  12,   .12, .30],
+  blanco:   [[.46,  .45,  .43  ], .45, null],
   hilo:     [[.035, .035, .038 ], .70, 'tela',    5,   .80, .20],
   letra:    [[.22,  .22,  .23  ], .78, 'tela',   58,  1.00, .19],
 };
 
-const fingerprints = { negro:.018, tapa:.025, logo:.026 };
+const fingerprints = { logo:.026 };
 const reflectance = { tapa:.8, blanco:.6, tela:.66 };
 const specular = { negro:.78, tapa:.83, interno:.70, cuero:.74, tela:.38, letra:.45 };
-const grainDepth = { cuero:1.45, tela:.50, letra:.27, negro:.26, tapa:.20, interno:.22 };
+const grainDepth = { cuero:1.45, tela:.50, letra:.27, negro:.11, tapa:.09, interno:.11 };
+
+// Un solo grano de 0,25 mm, fijo en cada pieza. Los mipmaps lo atenúan
+// a distancia. RG controla la normal y B la rugosidad del plástico.
+function satinGrain(){
+  const size=128,data=new Uint8Array(size*size*4);
+  let seed=92171;
+  for(let i=0;i<data.length;i+=4){
+    for(let c=0;c<3;c++){
+      seed=Math.imul(seed,1664525)+1013904223;
+      data[i+c]=seed>>>24;
+    }
+    data[i+3]=255;
+  }
+  const map=new T.DataTexture(data,size,size);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.generateMipmaps=true;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.magFilter=T.LinearFilter;
+  map.needsUpdate=true;
+  return map;
+}
 
 // The covering gathers where it wraps around the cushion. Bake a small
 // periodic height field once, in millimetres. RG stores the two slopes,
@@ -32,13 +53,13 @@ function cushionRelief(){
   for(let i=0;i<86;i++){
     const start=rand()*width, edge=rand()<.58?4:22;
     const span=4+rand()*13, lean=(rand()-.5)*.7;
-    const radius=i<18?1.2+rand()*1.25:.32+.45*rand();
-    const strength=.09+rand()*.27;
+    const radius=i<18?1.3+rand()*1.6:.39+.48*rand();
+    const strength=(i<18?.22:.11)+rand()*.28;
     for(let y=0;y<height;y++){
       const x=(y+.5)*dy;
       const d=Math.abs(edge-x)/span;
-      const amount=strength*T.MathUtils.smootherstep(x,4.5,7.3)
-        *(1-T.MathUtils.smootherstep(x,18.7,23))*(1-T.MathUtils.smootherstep(d,0,1));
+      const amount=strength*T.MathUtils.smootherstep(x,1.8,5.8)
+        *(1-T.MathUtils.smootherstep(x,19.7,23))*(1-T.MathUtils.smootherstep(d,0,1));
       if(!amount)continue;
       const centre=start+(lean*(x-edge)+.37*Math.sin(.4*x+i))/dx;
       const size=radius*(1-.38*d)/dx;
@@ -66,29 +87,37 @@ function cushionRelief(){
   map.needsUpdate=true;
   return map;
 }
-// One repeatable mould texture for all plastic parts. Filter its small
-// features at a distance so the pixel grid never becomes part of the grain.
-function mouldTexture(){
-  const n=256,data=new Uint8Array(n*n);
-  let seed=92171;
-  for(let i=0;i<data.length;i++){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    data[i]=seed>>>24;
+// Un valor de sombra por vértice del exterior, en el orden del GLB.
+// Si falta la precarga se conserva el atlas de oclusión original.
+async function loadSoftbox(model){
+  const geometries=[];
+  let total=0;
+  model.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    geometries.push(mesh.geometry);
+    total+=mesh.geometry.attributes.position.count;
+  });
+  let data;
+  try{
+    const response=await fetch('media/jbl-light.bin');
+    if(response.ok){
+      const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      if(bytes.byteLength===total)data=new Uint8Array(bytes);
+    }
+  }catch{ /* Soporte opcional de DecompressionStream. */ }
+  if(!data)data=new Uint8Array(total);
+  let offset=0;
+  for(const g of geometries){
+    const next=offset+g.attributes.position.count;
+    g.setAttribute('softOcclusion',new T.BufferAttribute(data.subarray(offset,next),1));
+    offset=next;
   }
-  const texture=new T.DataTexture(data,n,n,T.RedFormat);
-  texture.wrapS=texture.wrapT=T.RepeatWrapping;
-  texture.generateMipmaps=true;
-  texture.minFilter=T.LinearMipmapLinearFilter;
-  texture.magFilter=T.LinearFilter;
-  texture.needsUpdate=true;
-  return texture;
 }
 async function loadMaps() {
   const loader = new T.TextureLoader().setPath('media/jbl/tex/');
-  const names = ['plast','metal','cuero','tela','huella'];
-  const textures = {folds:cushionRelief(),mould:mouldTexture()};
+  const names = ['metal','cuero','tela','huella'];
+  const textures = {folds:cushionRelief(),satin:satinGrain()};
   const anisotropy = globalThis.matchMedia?.('(pointer:coarse)').matches ? 2 : 4;
-  textures.mould.anisotropy=anisotropy;
   await Promise.all(names.map(async name => {
     try {
       const texture = await loader.loadAsync(name + '.webp');
@@ -118,6 +147,7 @@ const cushionUV = `
 `;
 const vertexLayer = `
   #include <begin_vertex>
+  jblShadow=softOcclusion/63.;
   jblPosition = vec3(position.x, -position.z, position.y) * jblScale;
   jblNormal = vec3(normal.x, -normal.z, normal.y);
   #ifdef JBL_PAD
@@ -152,17 +182,6 @@ const reliefLayer = `
   float grainHeight = dot(weights,vec3(xMap.b,yMap.b,zMap.b))-.5;
   roughnessFactor += grainHeight * jblDetail.z;
   diffuseColor.rgb *= clamp(1. - grainHeight * jblFinish.y,.58,1.24);
-  #ifdef JBL_MOULD
-    // Both coordinates and weights are local to the unposed part. The
-    // mould pattern repeats over 74 mm, even during rotation.
-    vec3 mouldUV=jblPosition*(1000./74.);
-    vec3 sampleGrain=vec3(texture2D(jblMould,mouldUV.yz,.45).r,
-                          texture2D(jblMould,mouldUV.xz+vec2(.37,.67),.45).r,
-                          texture2D(jblMould,mouldUV.xy+vec2(.81,.19),.45).r);
-    float stipple=dot(sampleGrain,weights)-.5;
-    diffuseColor.rgb*=1.+.155*stipple;
-    roughnessFactor+=.056*stipple;
-  #endif
   if (jblDetail.w > 0.) {
     roughnessFactor += (texture2D(jblPrint,jblPosition.yz*13.3).r-.5) * jblDetail.w;
   }
@@ -190,7 +209,10 @@ const contactLayer = `
     reflectedLight.directDiffuse *= .78+.22*ambientOcclusion;
     reflectedLight.directSpecular *= .70+.30*ambientOcclusion;
   #endif
-  float bounce = jblFinish.x;
+  // La luz de recorte y el rebote siguen llegando donde se oculta el difusor.
+  reflectedLight.directDiffuse *= 1.-.64*jblShadow;
+  reflectedLight.directSpecular *= 1.-.40*jblShadow;
+  float bounce = jblFinish.x*(1.-.17*jblShadow);
   if (jblFinish.z > 0.) {
     // Abertura elíptica de la almohadilla (50 x 68 mm) sobre la tela.
     vec2 cup = jblPosition.yz * vec2(40.,29.412);
@@ -209,7 +231,7 @@ function surface(source, piece, maps) {
   const key = source.name;
   const profile=finishes[key];
   const [color, roughness, map, mm, bump, variance, metalness = source.metalness] =
-    profile || [source.color.toArray(), source.roughness, 'plast', 9, .3, .2];
+    profile || [source.color.toArray(), source.roughness, null];
   const mat = new T.MeshPhysicalMaterial({
     name:key, color:new T.Color(...color), roughness, metalness, specularIntensity:specular[key] ?? 1,
     side:source.side, aoMap:source.aoMap, aoMapIntensity:source.aoMapIntensity,
@@ -221,48 +243,48 @@ function surface(source, piece, maps) {
   const uniforms = {
     jblScale:{value:piece.scale.x},
     jblFinish:{value:new T.Vector3(reflectance[key] ?? 1,grainDepth[key] ?? 0,key==='tela' ? 1 : 0)},
-    jblDetail:{value:new T.Vector4(1000/mm,bump,variance,maps.huella ? fingerprints[key] || 0 : 0)},
-    jblSurface:{value:maps[map]}, jblPrint:{value:maps.huella || maps[map]},
   };
   if(key==='cuero'&&piece.name.startsWith('almohadilla')){
     mat.defines.JBL_PAD=1;
     uniforms.jblFolds={value:maps.folds};
   }
-  if(map==='plast'&&key!=='blanco'){
-    mat.defines.JBL_MOULD=1;
-    uniforms.jblMould={value:maps.mould};
+  if(map==='satin')mat.defines.JBL_PLASTIC=1;
+  const textured=Boolean(map && maps[map]);
+  if(textured){
+    uniforms.jblDetail={value:new T.Vector4(1000/mm,bump,variance,maps.huella ? fingerprints[key] || 0 : 0)};
+    uniforms.jblSurface={value:maps[map]};
+    uniforms.jblPrint={value:maps.huella || maps[map]};
   }
-  const textured = Boolean(maps[map]);
   mat.customProgramCacheKey = () => textured ? 'jbl-local-relief' : 'jbl-local-flat';
   mat.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = cushionUV+`
+      attribute float softOcclusion;
+      varying float jblShadow;
       centroid varying vec3 jblPosition, jblNormal;
       uniform float jblScale;
     ` + shader.vertexShader.replace('#include <begin_vertex>', vertexLayer);
     shader.fragmentShader = cushionUV+`
+      varying float jblShadow;
       centroid varying vec3 jblPosition, jblNormal;
       uniform mat3 normalMatrix;
       uniform vec3 jblFinish;
       uniform vec4 jblDetail;
       uniform sampler2D jblSurface, jblPrint;
-      #ifdef JBL_MOULD
-        uniform sampler2D jblMould;
-      #endif
     ` + shader.fragmentShader
       .replace('#include <normal_fragment_maps>', textured ? reliefLayer : '')
       .replace('#include <aomap_fragment>', contactLayer)
       .replace('#include <colorspace_fragment>', `
         #include <colorspace_fragment>
         vec3 c = clamp(gl_FragColor.rgb,0.,1.);
-        gl_FragColor.rgb = mix(c, c*c*(3.-2.*c),.49);
+        gl_FragColor.rgb = mix(c, c*c*(3.-2.*c),.235);
       `);
   };
   return mat;
 }
 
 export async function prepareJBL(model) {
-  const maps = await loadMaps();
+  const [maps] = await Promise.all([loadMaps(),loadSoftbox(model)]);
   // Los lados derecho e izquierdo suelen compartir acabado, escala y AO.
   const materials = new Map();
   for (const piece of model.children) {

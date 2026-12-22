@@ -1,10 +1,14 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { prepareJBL } from './jbl-materials.js';
+import { exterior, restingFit, keyDirection, openingPose } from './jbl-fit.js';
 import { createSoundWaves } from './sound-waves.js';
 
 const finishUniforms = `
   uniform float tintPhase;
+  #ifdef JBL_PLASTIC
+    uniform float panelDrift;
+  #endif
   #ifdef JBL_PALETTE
     uniform vec3 blueBase;
     uniform vec2 blueFinish;
@@ -33,9 +37,28 @@ const materialPass = `
     }
   #endif
 `;
-// A narrow studio softbox reflected in the actual micro-normal. Its
-// reflection breaks up in the grain and is softer on the cushions.
+// Two broad reflectors follow the moulded surfaces in view space.
+// The leather and fabric retain their own studio response.
 const softbox = `
+  #ifdef JBL_PLASTIC
+    vec3 view=normalize(vViewPosition);
+    vec3 reflected=reflect(-view,normal);
+    float facing=clamp(dot(normal,view),0.,1.);
+    float occlusion=1.-.75*jblShadow;
+    #ifdef USE_AOMAP
+      occlusion*=ambientOcclusion;
+    #endif
+    // Large soft key high on the left. A second, taller strip on the
+    // right picks up the shoulders of the band as the product turns.
+    vec3 offset=reflected-vec3(-.69+.14*panelDrift,.50,.49);
+    float softKey=exp2(-dot(offset*offset,vec3(2.,3.,2.2)));
+    vec3 edgeOffset=reflected-vec3(.89,.18+.18*panelDrift,-.3);
+    float edgeCard=exp2(-dot(edgeOffset*edgeOffset,vec3(5.,1.85,7.)));
+    float fresnel=1.-facing;
+    float satin=(.009+.022*softKey)*max(0.,dot(normal,vec3(-.46,.64,.615)));
+    satin+=edgeCard*(.016+.038*fresnel*fresnel);
+    outgoingLight+=mix(vec3(1.,.982,.96),vec3(.78,.88,1.),tintPhase)*satin*occlusion;
+  #endif
   // The cushions meet the shell at x = 61 mm. Contact shading stays on
   // the real junction, including when the earcup turns away from the key.
   #ifdef JBL_CUP
@@ -43,18 +66,19 @@ const softbox = `
     float gap=abs(abs(local.x)-61.16);
     outgoingLight*=.49+.51*smoothstep(.05-footprint,2.05+footprint,gap);
     #ifdef JBL_PAD
-      float seam=abs(abs(local.x)-40.36);
-      outgoingLight*=.8+.2*smoothstep(.2-footprint,1.1+footprint,seam);
+      float seam=abs(abs(local.x)-38.65);
+      float inner=1.-smoothstep(28.,32.,length(local.yz*vec2(.818,1.)));
+      outgoingLight*=1.-inner*.28*(1.-smoothstep(.18-footprint,1.3+footprint,seam));
     #endif
   #elif defined(JBL_CAP)
     float radius=length(local.yz);
     // A feathered reflector breaks up the almost flat face of the cap.
     // Its position follows the reflected ray as the cup tilts.
     vec3 mirror=reflect(-normalize(vViewPosition),normal);
-    float sweep=dot(mirror,vec3(-.11,.965,.238))+.015*local.y+.005*local.z-.28;
-    float card=exp2(-5.2*sweep*sweep);
-    outgoingLight*=.84+.18*card;
-    outgoingLight+=vec3(.91,.95,1.)*(.013+.007*tintPhase)*card*card;
+    float sweep=dot(mirror,vec3(-.11,.965,.238))+.015*local.y+.005*local.z-.37;
+    float card=exp2(-4.2*sweep*sweep);
+    outgoingLight*=.79+.26*card;
+    outgoingLight+=vec3(.93,.96,1.)*(.024+.003*tintPhase)*card*card*(1.-.68*jblShadow);
     float rimWidth=min(1.,.5*fwidth(radius));
     outgoingLight*=1.-.44*smoothstep(28.12-rimWidth,29.+rimWidth,radius);
   #endif
@@ -63,7 +87,7 @@ const softbox = `
     // specular light from the thin bevels as they cross pixel boundaries.
     vec3 badgeRay=reflect(-normalize(vViewPosition),normal);
     float stripe=.08*local.y+.016*local.z+.48*badgeRay.y+.26*badgeRay.x+.23;
-    outgoingLight+=vec3(.94,.97,1.)*(.012+.068*exp2(-4.*stripe*stripe))
+    outgoingLight+=vec3(.94,.97,1.)*(.006+.085*exp2(-5.*stripe*stripe))
                     *smoothstep(.84,.98,abs(jblNormal.x));
     outgoingLight*=.52+.48*smoothstep(.18,.93,abs(jblNormal.x));
   #endif
@@ -83,7 +107,7 @@ const softbox = `
 const neutralGrade = `
   float lum=clamp(dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)),0.,1.);
   float mid=4.*lum*(1.-lum);
-  vec3 printRGB=mix(gl_FragColor.rgb,vec3(.471,.473,.476),.030+.043*mid);
+  vec3 printRGB=mix(gl_FragColor.rgb,vec3(.471,.473,.476),.012+.018*mid);
   printRGB+=.09*(printRGB-.50)*mid;
   gl_FragColor.rgb=clamp(printRGB,0.,1.);
 `;
@@ -94,12 +118,12 @@ const palettes={
   plate: [[0x29292b,.405,.06],[0x424f67,.44,.05]],
   leather: [[0x202022,.455,0],[0x303c54,.49,0]],
   seam: [[0x1d1c1f,.68,0],[0x2b3954,.67,0]],
-  logo: [[0x818287,.305,.74],[0x8292b0,.315,.70]],
+  logo: [[0x676a6f,.32,.76],[0x7184a2,.33,.73]],
   fabric: [[0x1c1d20,.84,0],[0x273856,.83,0]],
   buttons: [[0x232326,.46,.10],[0x374661,.48,.11]],
 };
 const finishDelay={plate:-.025,leather:.046,fabric:.065,logo:-.035};
-function setup(scene,tintPhase){
+function setup(scene,tintPhase,panelDrift){
   const variants=new Set();
   for(const part of scene.children){
     const name=part.name.split('_')[0];
@@ -112,6 +136,7 @@ function setup(scene,tintPhase){
         k==='tela'?'fabric':k==='tapa'?(name==='tapa'?'plate':'buttons'):k==='negro'?'shell':null;
       variants.add(mat);
       const uniforms={tintPhase};
+      if(mat.defines.JBL_PLASTIC)uniforms.panelDrift=panelDrift;
       if(finish){
         const [[black,rough,metal],[blue,blueRough,blueMetal]]=palettes[finish];
         mat.color.setHex(black);
@@ -138,23 +163,6 @@ function setup(scene,tintPhase){
   }
 }
 
-// The GLB is spread to wearing width. Bring the cushions into their resting
-// stance for the packshot, keeping each cup rigid below the band joints.
-function restingFit(model){
-  const width=.82;
-  for(const part of model.children){
-    if(/^(vincha|acolchado|fleje)$/.test(part.name)){
-      part.scale.x*=width;
-    }else if(/_[DI]$/.test(part.name)){
-      const side=part.name.endsWith('_D')?1:-1;
-      const joint=new T.Vector3(.075*side,.077,0);
-      part.rotation.z=-.157*side;
-      part.position.copy(joint).applyQuaternion(part.quaternion).negate().add(joint);
-      part.position.x+=joint.x*(width-1);
-    }
-  }
-}
-
 // Sample the silhouette once. Frame the projected shape instead of orbiting
 // around the empty centre of the headband, especially on narrow screens.
 function productFrame(model,camera){
@@ -170,6 +178,7 @@ function productFrame(model,camera){
   });
   camera.position.z=.52;
   const aperture=2*Math.tan(camera.fov*Math.PI/360);
+  const phone=matchMedia('(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:520px)');
   let scale=0,cx=0,cy=0,lastAspect=0;
   return (root,aspect,dt,reset)=>{
     let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity;
@@ -181,7 +190,7 @@ function productFrame(model,camera){
       bottom=Math.min(bottom,y);top=Math.max(top,y);
     }
     const width=right-left,height=top-bottom;
-    const fit=Math.min(.85/height,.88*aspect/Math.max(width,height*.74));
+    const fit=(phone.matches ? .87 : 1)*Math.min(.85/height,.88*aspect/Math.max(width,height*.74));
     const alpha=reset||lastAspect!==aspect?1:1-Math.exp(-dt*9);
     lastAspect=aspect;
     scale+=(fit-scale)*alpha;
@@ -200,40 +209,40 @@ export async function createHeadphones(env,renderer){
     return res.arrayBuffer();
   })]);
   const {scene:model}=await new GLTFLoader().setMeshoptDecoder(decoder.MeshoptDecoder).parseAsync(binary,'');
-  // Keep the fabric and fittings, skip the hidden electronics and driver.
-  for(const part of [...model.children]){
-    if(/^(diafragma|bobina|iman|placa|plaquita|bateria|espuma|bafle|tornillos)(_|$)/.test(part.name))model.remove(part);
-  }
+  exterior(model);
   await prepareJBL(model);
   restingFit(model);
-  const tintPhase={value:0};
-  setup(model,tintPhase);
+  const tintPhase={value:0},panelDrift={value:0};
+  setup(model,tintPhase,panelDrift);
   const scene=new T.Scene();
   scene.environment=env;
-  scene.environmentIntensity=.49;
+  scene.environmentIntensity=.41;
   const camera=new T.PerspectiveCamera(25,1,.01,4);
   const root=new T.Group();
   model.position.y=-.052;
   root.add(model);
   const frame=productFrame(model,camera);
   const waves=createSoundWaves(scene);
-  const key=new T.DirectionalLight(0xfff3e4,1.68);
-  const kicker=new T.DirectionalLight(0xe8f1ff,2.85);
+  const key=new T.DirectionalLight(0xfff5ed,1.78);
+  const kicker=new T.DirectionalLight(0xe8f1ff,2.45);
   const edge=new T.DirectionalLight(0xffb989,1.18);
   const amber=new T.Color(0xffb989),ice=new T.Color(0x80bfff);
   const fill=new T.HemisphereLight(0xf8f8ff,0x705a49,.22);
-  key.position.set(-4,6,3);
+  // La luz se mueve con el modelo para conservar la penumbra precalculada.
+  key.position.copy(keyDirection());
+  key.target=root;
+  root.add(key);
   kicker.position.set(2.8,2,-3.5);
   edge.position.set(-3,-1.7,-3.6);
-  scene.add(root,key,kicker,fill,edge);
-  await renderer.compileAsync?.(scene,camera);
+  scene.add(root,kicker,fill,edge);
   // One pass from the opening three-quarter view back to that same angle.
   const angles=new T.Euler(0,0,0,'ZXY');
   const shots=[
-    new T.Quaternion().setFromEuler(angles.set(-.049,.86,-.083)),
+    new T.Quaternion().setFromEuler(angles.set(...openingPose)),
     new T.Quaternion().setFromEuler(angles.set(-.64,1.13,.415)),
     new T.Quaternion().setFromEuler(angles.set(0,Math.PI/2,0))
   ];
+  await renderer.compileAsync?.(scene,camera);
   const hold=7,turn=3,shotDuration=hold+turn;
   const duration=shots.length*shotDuration;
   const sway=new T.Quaternion();
@@ -270,8 +279,11 @@ export async function createHeadphones(env,renderer){
       frame(root,aspect,dt,reset||fixed);
       reset=false;
       const arc=root.rotation.y-.86;
-      scene.environmentRotation.set(.26,1.27+.28*Math.sin(arc)+.27*wash,-.25);
-      scene.environmentIntensity=.49+.05*wash;
+      const pass=Math.sin(.57*hover);
+      panelDrift.value=pass;
+      scene.environmentRotation.set(.26+.045*pass,1.27+.28*Math.sin(arc)+.16*pass+.27*wash,-.25);
+      scene.environmentIntensity=.41+.05*wash;
+      kicker.position.set(2.75+.65*pass,2.35+.56*Math.cos(.48*hover),-3.5);
       edge.color.lerpColors(amber,ice,tint);
       edge.intensity=1.18+.38*wash+.13*Math.sin(hover*1.3);
       waves(camera,root,model.position,hover,tint,renderer.domElement.height);

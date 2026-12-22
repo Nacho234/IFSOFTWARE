@@ -19,4 +19,6 @@ Las sombras de contacto de la Dunk están en media/contact.bin. Para recalcularl
 
 El GLB de los auriculares se copia sin cambios en media/jbl/jbl_tune720bt.bin para el servidor local. Se carga al llegar a Audio, junto con el decodificador Meshopt y los mapas de media/jbl/tex. La vista estática de respaldo usa media/jbl/portada.jpg. El modelo conserva las unidades en metros. En la escena, la vincha y las copas se acomodan en posición de descanso sin modificar el archivo original. Las texturas y el decodificador están acreditados en media/jbl/LICENSE.txt.
 
+El ajuste de los terminales de la vincha está en `src/jbl-fit.js`. La luz principal sigue el giro del auricular. Su sombra se calcula de antemano sobre el modelo ajustado y se guarda en `media/jbl-light.bin`. Si cambia la geometría, el encastre o la dirección de esa luz, ejecutá `node src/bake-jbl.mjs media/jbl/jbl_tune720bt.bin media/jbl-light.bin` desde la carpeta `3d` con las dependencias instaladas. El servidor debe entregar este archivo como datos binarios. Si no se puede leer, el auricular sigue usando la oclusión incluida en el GLB.
+
 Los originales se conservan en las carpetas de origen. Ámbar es la imagen de perfumería de la propuesta de diseño y aparece solamente dentro de la colección.
