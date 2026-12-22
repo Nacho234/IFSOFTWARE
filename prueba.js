@@ -1,7 +1,7 @@
 (()=>{
  'use strict';
  const $=s=>document.querySelector(s);
- const box=$('#pantallas'),toggle=$('#switch-section'),link=$('#menu a[href="#pantallas"]');
+ const box=$('#pantallas'),toggle=$('#switch-section');
  const motion=matchMedia('(prefers-reduced-motion:reduce)');
  const preview=document.documentElement.classList.contains('proof');
  const brief=$('#brief');
@@ -11,7 +11,7 @@
    const below=$('#pagos');
    const onNext=!hide&&Math.abs(below.getBoundingClientRect().top)<innerHeight*.25;
    const top=below.getBoundingClientRect().top;
-   box.hidden=link.hidden=hide;
+   box.hidden=hide;
    toggle.setAttribute('aria-checked',String(!hide));
    const dest=hide?below:box;
    if((hide&&hit)||onNext){

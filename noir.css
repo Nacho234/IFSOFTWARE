@@ -444,13 +444,11 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
 #menu .brand svg{aspect-ratio:56/42}
 #menu .brand{min-height:44px}
 #menu .brand:focus-visible{outline:1px solid #08080870;outline-offset:3px}
-#menu nav{margin:2vh auto 1vh}
-#menu nav a{font-size:min(4.75vw,6.72dvh);line-height:1.05;letter-spacing:-.064em;min-height:max(52px,10.25dvh)}
-#menu nav a .micro{letter-spacing:.06em}
-#menu nav a[hidden]{display:none}
+#menu nav{margin:auto;flex:none}
+#menu nav a{font-size:min(7vw,10dvh);line-height:1.05;letter-spacing:-.064em;min-height:max(52px,16dvh)}
 #menu nav a:focus-visible{outline-offset:0}
 #menu nav a:hover{padding-left:1.4vw}
-.demo-control{display:flex;gap:1.25em;align-items:center;justify-content:space-between;min-height:clamp(64px,10dvh,118px);margin-top:auto;flex:none}
+.demo-control{display:flex;gap:1.25em;align-items:center;justify-content:space-between;min-height:clamp(64px,10dvh,118px);flex:none}
 .demo-control .micro{font-size:clamp(10px,1vw,16px)}
 .demo-control button{display:flex;align-items:center;gap:1em;font:400 clamp(14px,1.25vw,23px)/1.2 Book,sans-serif;letter-spacing:-.03em;min-height:44px}
 .demo-control button i{width:2.7em;height:1.52em;background:#7e7e7d;border-radius:99px;position:relative;transition:background .35s}
@@ -507,8 +505,7 @@ h1{font-family:BBC,sans-serif;letter-spacing:-.012em}
  .n5-item button{display:grid;grid-template-columns:8.1vw 1fr 7vw;align-items:center}
  .n5-item button i{justify-self:end}
  .n5-text p{margin:0 2vw 5.2vw 8.1vw}
- #menu nav a{font-size:8vw;min-height:max(55px,9.45dvh)}
- #menu nav a .micro{font-size:clamp(10px,2.7vw,14px)}
+ #menu nav a{font-size:min(13vw,10dvh);min-height:max(55px,13dvh)}
  #menu .demo-control{gap:8px;flex-wrap:wrap;justify-content:space-between;padding-block:3vw}
  #menu .demo-control button{gap:.6em}
 }
