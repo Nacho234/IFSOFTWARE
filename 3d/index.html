@@ -26,9 +26,14 @@
     preload.rel='preload';
     preload.as='fetch';
     preload.crossOrigin='anonymous';
-    preload.href=location.hash==='#brio'?'media/lata-web.bin':location.hash==='#audio'
+    preload.href=location.hash==='#nace'?'media/disco/guia.bin':['#impacto','#brio'].includes(location.hash)?'media/lata-web.bin':location.hash==='#audio'
       ? (typeof DecompressionStream==='undefined'?'media/jbl/jbl_tune720bt.bin':'media/jbl-exterior.bin')
       : 'media/nike_dunk.bin';
+    if(location.hash==='#coleccion'){
+      preload.as='image';
+      preload.removeAttribute('crossorigin');
+      preload.href='media/proceso-materiales.webp';
+    }
     document.head.append(preload);
   </script>
   <link rel="stylesheet" href="../noir.css">
@@ -41,10 +46,8 @@
 <svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="if" viewBox="0 0 56 42"><path fill="currentColor" d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
-  <symbol id="open" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15"/></symbol>
-  <symbol id="x" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></symbol>
 </svg>
-<a class="skip" href="#coleccion">Ir a la colección</a>
+<a class="skip" href="#coleccion">Ir al proceso 3D</a>
 <main>
   <header class="wrap top">
       <a class="brand" href="../index.html" aria-label="IFSOFTWARE, inicio"><svg aria-hidden="true"><use href="#if"/></svg><span>Estudio independiente</span></a>
@@ -95,34 +98,85 @@
     </div>
    </div>
   </section>
-  <section id="coleccion" aria-labelledby="catalogTitle">
-    <div class="wrap collectionTitle">
-      <h2 id="catalogTitle">Colección <em>3D.</em></h2>
-      <div class="micro"><span>04 objetos</span>
-        <button aria-label="Ver en cuadrícula" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/></svg></button>
-        <button aria-label="Ver como lista" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 4h3m3 0h14M2 12h3m3 0h14M2 20h3m3 0h14"/></svg></button>
+  <section id="coleccion" class="process" aria-labelledby="processTitle">
+    <div class="processArt" role="img" aria-label="Lata de Coca-Cola con gotas de condensación">
+      <div class="processView" data-alt="Boceto a lápiz de la tapa y la anilla"><img width="1173" height="1341" data-poster="media/proceso-boceto.webp" alt="" draggable="false" decoding="async" fetchpriority="low"></div>
+      <div class="processView" data-alt="Malla tridimensional de la tapa de aluminio"><img width="1173" height="1341" data-poster="media/proceso-malla.webp" alt="" draggable="false" decoding="async" fetchpriority="low"></div>
+      <div class="processView current" data-alt="Lata de Coca-Cola con gotas de condensación"><img width="1173" height="1341" data-poster="media/proceso-materiales.webp" alt="" draggable="false" decoding="async"></div>
+      <div class="processView" data-alt="Reflejo de estudio sobre el esmalte rojo y el borde de la lata"><img width="1173" height="1341" data-poster="media/proceso-luz.webp" alt="" draggable="false" decoding="async"></div>
+    </div>
+    <div class="processIntro">
+      <p class="micro">Del boceto al 3D</p>
+      <h2 id="processTitle">Lo imaginás.<br><em>Lo creamos.</em></h2>
+    </div>
+    <div class="processControls">
+      <div class="processSteps" role="group" aria-label="Etapas del proceso">
+        <button type="button" aria-label="Boceto" aria-pressed="false" data-copy="Trazamos el perfil de la lata y las curvas de la tapa."><span><img width="308" height="352" data-poster="media/proceso-boceto-mini.webp" alt="" draggable="false" decoding="async"></span></button>
+        <button type="button" aria-label="Modelado" aria-pressed="false" data-copy="Le damos volumen al cuerpo, el borde y la anilla."><span><img width="308" height="352" data-poster="media/proceso-malla-mini.webp" alt="" draggable="false" decoding="async"></span></button>
+        <button type="button" aria-label="Materiales" aria-pressed="true" data-copy="Recreamos el brillo del aluminio y cada gota de agua."><span><img width="1173" height="1341" data-poster="media/proceso-materiales.webp" alt="" draggable="false" decoding="async"></span></button>
+        <button type="button" aria-label="Iluminación" aria-pressed="false" data-copy="Guiamos los reflejos para destacar la curva del metal."><span><img width="1173" height="1341" data-poster="media/proceso-luz.webp" alt="" draggable="false" decoding="async"></span></button>
+      </div>
+      <div class="processDetail">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="processIndex">03 / 04</p>
+          <h3>Materiales</h3>
+          <p class="processCopy">Recreamos el brillo del aluminio y cada gota de agua.</p>
+        </div>
+        <button class="processNext" type="button" aria-label="Siguiente etapa, Iluminación"><svg aria-hidden="true"><use href="#next"/></svg></button>
       </div>
     </div>
-    <div class="grid">
-      <a href="#nike"><img loading="lazy" alt="" src="media/negro.webp"><span><small>01</small>Calzado <svg><use href="#open"/></svg></span></a>
-      <button aria-haspopup="dialog" aria-controls="perfume"><div aria-hidden="true" class="bottleArt"></div><span><small>02</small>Perfumería <svg><use href="#open"/></svg></span></button>
-      <a href="#brio"><img alt="" loading="lazy" data-poster="media/cola-impacto.webp"><span><small>03</small>Bebidas <svg><use href="#open"/></svg></span></a>
-      <a href="#audio"><img alt="" loading="lazy" data-poster="media/jbl/portada.jpg"><span><small>04</small>Audio <svg><use href="#open"/></svg></span></a>
-      <div class="hovermark" aria-hidden="true"><svg><use href="#open"/></svg></div>
+  </section>
+  <section id="nace" aria-labelledby="buildTitle">
+    <div class="buildIntro">
+      <p class="micro"><span>Así se hace</span></p>
+      <h2 id="buildTitle"><span><b>Todo</b> <b>empieza</b></span> <em><b>con un</b> <b>círculo<i>.</i></b></em></h2>
+    </div>
+    <div class="buildTrack">
+      <div class="buildPin">
+        <div class="buildFilm">
+          <div class="buildShot">
+            <canvas width="1920" height="1080" role="img" aria-label="Un disco de aluminio se convierte en una lata de Coca-Cola sobre una mesa negra"></canvas>
+          </div>
+        </div>
+        <ol class="buildStory" aria-label="Cómo creamos la lata">
+          <li class="chapter">
+            <div class="micro"><span>01</span> Modelado</div>
+            <h3><span><b>El</b> <b>primer</b></span> <em><b>pliegue.</b></em></h3>
+            <p>Hundimos el centro del disco de aluminio para formar la base.</p>
+          </li>
+          <li class="chapter">
+            <div class="micro"><span>02</span> Volumen</div>
+            <h3><span><b>El</b> <b>metal</b></span> <em><b>se estira.</b></em></h3>
+            <p>Levantamos las paredes y recortamos el borde de la lata.</p>
+          </li>
+          <li class="chapter">
+            <div class="micro"><span>03</span> Identidad</div>
+            <h3><span><b>Ese</b> <b>rojo</b></span> <em><b>inconfundible.</b></em></h3>
+            <p>Ajustamos la firma blanca para que siga la curva del aluminio.</p>
+          </li>
+          <li class="chapter">
+            <div class="micro"><span>04</span> Simulación</div>
+            <h3><span><b>Sube</b> <b>la</b></span> <em><b>espuma.</b></em></h3>
+            <p>Simulamos cómo cae la Coca‑Cola y se forman las burbujas.</p>
+          </li>
+          <li class="chapter">
+            <div class="micro"><span>05</span> Detalle</div>
+            <h3><span><b>Se</b> <b>siente</b></span> <em><b>el frío.</b></em></h3>
+            <p>Cada gota sobre la lata atrapa un reflejo distinto.</p>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
-  <section id="brio" aria-label="Coca-Cola">
+  <h2 id="impacto">Ya tiene forma. <em>Ahora, el resultado<span>.</span></em></h2>
+  <section id="brio" aria-labelledby="impacto">
     <div class="pin">
       <div class="stage" data-stage="brio" role="img" aria-label="Lata de Coca-Cola con un gajo de naranja sanguina y una salpicadura de agua">
-        <img data-poster="media/cola-inicio.webp" alt="" class="poster" loading="lazy">
+        <img data-poster="media/cola-impacto.webp" alt="" class="poster" loading="lazy">
       </div>
     </div>
   </section>
 </main>
 <footer class="wrap micro"><a href="#nike" class="line">Volver arriba ↑</a><a href="../index.html#contacto" class="line">Hablemos ↗</a></footer>
-<dialog id="perfume" aria-label="Perfumería, Ámbar">
-  <div class="fullBottle"></div>
-  <button class="tool" aria-label="Cerrar imagen" data-close><svg><use href="#x"/></svg></button>
-</dialog>
 </body>
 </html>

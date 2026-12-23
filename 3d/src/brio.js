@@ -230,7 +230,7 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
       .16-.51*a+.48*b+.03*cos(t*.86));
     const fit=min(1,aspect/.94);
     can.position.set(-.025-.14*a+(.53+.13*fit)*b,
-      .025-.03*a+.045*sin(.97*t)-.126*impact+.37*(1-plunge)-.145*dip,-.55+.88*a-.68*b);
+      .025-.03*a-.126*impact+.37*(1-plunge)-.145*dip,-.55+.88*a-.68*b);
     const entry=ease(p,.17,.5);
     const arc=4*entry*(1-entry);
     // Keep the tip out of view until the start of the upward arc, even on
@@ -257,6 +257,8 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
       fruit.position.x-=hold*(.02+.08*motionX);
       fruit.position.y+=hold*(.02-.05*sin(t+.6));
     }
+    // Keep the original float independent of the settled camera framing.
+    can.position.y+=.045*sin(.97*t);
     light.update(camera,p,t,entry,a,b,motionX,motionY);
     cascade?.update(p,t,motionX,motionY,aspect,can.matrix);
     cascade?.illuminate(renderer,camera);
