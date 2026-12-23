@@ -6,13 +6,22 @@ const smooth=(t,a,b)=>{
   const x=clamp((t-a)/(b-a));
   return x*x*(3-2*x);
 };
-const first=25,last=167;
+const cues=[25,52,85,118,148,167],last=167;
+const duration=12000;
+
+// Give each caption the same reading time. Ease through the cuts without
+// stopping the camera or making the viewer supply more scroll distance.
+function frameAt(p){
+  const phase=p*(cues.length-1);
+  const i=Math.min(Math.floor(phase),cues.length-2),t=phase-i;
+  return cues[i]+(cues[i+1]-cues[i])*(.32*t+.68*smooth(t,0,1));
+}
 
 // Trigger each change from the shot, but let the type finish its movement
 // even if the user stops scrolling exactly at the cut.
 function buildStory(story){
   const chapters=[...story.children];
-  const starts=[25,52,85,118,148];
+  const starts=cues.slice(0,-1);
   let active=-1;
   return (index,p,approach)=>{
     const next=approach>.37?-1:starts.filter(at=>index>=at).length-1;
@@ -36,9 +45,11 @@ export function setupBuild(section,reduced){
   const shot=film.querySelector('.buildShot');
   const story=buildStory(pin.querySelector('.buildStory'));
   let width=1,portrait=false;
-  let offset=0,range=1,view=1,lead=1,disc=1,near=false;
-  let frame=0,time=0,playhead=null,shown=-1,table;
-  let furthest=0,built=false;
+  let offset=0,view=1,lead=1,disc=1,near=false;
+  let frame=0,shown=-1,table,built=false;
+  let playing=null,timeout=0,intentUntil=0;
+  const root=document.documentElement;
+  const distance=()=>track.getBoundingClientRect().top-offset;
   const sequence=buildFrames(film.querySelector('canvas'),i=>{
     // Only the last six source frames share the same footing.
     if(i>=120&&!table){
@@ -50,16 +61,26 @@ export function setupBuild(section,reduced){
     shown=i;
   },reduced);
 
-  // Retire the sticky travel once, keeping the visible pixels at the same Y.
+  function start(){
+    if(playing||built||!near||reduced.matches||document.hidden||document.querySelector('dialog[open]'))return;
+    const gap=distance();
+    if(gap<-.4*view)return;
+    playing={from:scrollY,begin:performance.now(),align:Math.min(900,180+Math.abs(gap)*1.2),start:0};
+    root.setAttribute('data-build-playing','');
+    // Always release the page, even if a frame or the network stalls.
+    timeout=setTimeout(complete,duration+5000);
+    wake();
+  }
+
   function complete(){
-    if(built||reduced.matches)return;
+    if(built)return;
+    clearTimeout(timeout);
+    playing=null;
+    root.removeAttribute('data-build-playing');
     built=true;
-    const y=pin.getBoundingClientRect().top;
     section.classList.add('built');
-    const delta=pin.getBoundingClientRect().top-y;
-    if(Math.abs(delta)>.5)scrollTo({top:scrollY+delta,behavior:'instant'});
-    sequence.pause();
-    playhead=1;
+    listen(false);
+    wake();
   }
 
   // The heading travels with the document. Only the small differences in
@@ -82,9 +103,7 @@ export function setupBuild(section,reduced){
     });
   }
   function present(p,distance){
-    // Slow down through the condensation frames and settle on the ledge.
-    const tail=Math.max(0,p-.7);
-    const index=first+clamp((p-tail*tail/.6)/.85)*(last-first);
+    const index=frameAt(p);
     const settle=smooth(index,150,164);
     const approach=reduced.matches?0:clamp(distance/lead)*(1-smooth(index,26,45));
     const aside=1-smooth(approach,0,.94);
@@ -99,23 +118,33 @@ export function setupBuild(section,reduced){
     film.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
     film.style.opacity=shown<0?0:1;
     story(index,p,approach);
-    if(table)table.style.setProperty('--ground',smooth(p,.94,1));
-    if(built&&shown===last)return;
+    if(table)table.style.setProperty('--ground',smooth(index,162,167));
+    if(built&&shown===last){sequence.pause();return}
     sequence.seek(Math.round(index));
-    if(p>=.997&&shown===last)complete();
   }
   function tick(now){
     frame=0;
-    const distance=track.getBoundingClientRect().top-offset;
-    moveTitle(distance);
-    if(!reduced.matches)furthest=Math.max(furthest,clamp(-distance/range));
-    const target=built||reduced.matches?1:furthest;
-    const dt=time?Math.min(.08,(now-time)/1000):1/60;
-    if(playhead==null||reduced.matches||Math.abs(target-playhead)<.00035)playhead=target;
-    else playhead+=(target-playhead)*(1-Math.exp(-dt*8.5));
-    present(playhead,distance);
-    time=playhead===target?0:now;
-    if(time)wake();
+    let gap=distance();
+    // Opening a link below the shot should never drag the reader back.
+    if(!playing&&!built&&(reduced.matches||gap<-.4*view))complete();
+    let p=built?1:0;
+    if(playing){
+      const t=clamp((now-playing.begin)/playing.align);
+      const target=scrollY+gap;
+      const y=playing.from+(target-playing.from)*smooth(t,0,1);
+      if(Math.abs(y-scrollY)>.6){
+        scrollTo({top:y,behavior:'instant'});
+        gap=target-scrollY;
+      }
+      if(t===1&&shown>=0){
+        if(!playing.start)playing.start=now;
+        p=clamp((now-playing.start)/duration);
+        if(p===1)complete();
+      }
+      wake();
+    }
+    moveTitle(gap);
+    present(p,gap);
   }
   function wake(){
     if(near&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);
@@ -124,7 +153,6 @@ export function setupBuild(section,reduced){
     offset=parseFloat(getComputedStyle(pin).top);
     view=pin.clientHeight;
     lead=Math.max(1,intro.offsetHeight);
-    range=Math.max(1,track.clientHeight-view);
     previousDistance=undefined;
     width=pin.clientWidth;
     portrait=matchMedia('(max-aspect-ratio:1/1)').matches;
@@ -135,8 +163,60 @@ export function setupBuild(section,reduced){
     wake();
   }
 
-  addEventListener('scroll',wake,{passive:true});
-  reduced.addEventListener('change',()=>{playhead=null;measure()});
+  // Outside the shot the document keeps its native wheel and touch behavior.
+  // Start from the title, before a large wheel tick or inertial swipe skips it.
+  function gesture(event,delta,travel=0){
+    if(event.ctrlKey||event.defaultPrevented||built||reduced.matches)return;
+    if(!playing){
+      intentUntil=delta>0?performance.now()+850:0;
+      if(delta>0&&distance()-lead<=view*.07+travel)start();
+    }
+    if(playing&&event.cancelable)event.preventDefault();
+  }
+  function wheel(event){
+    if(Math.abs(event.deltaY)>Math.abs(event.deltaX)){
+      const travel=event.deltaMode===0?Math.min(event.deltaY,view*.65):0;
+      gesture(event,event.deltaY,travel);
+    }
+  }
+  let touchY=0,touchX=0;
+  function touchStart(e){
+    touchY=e.touches[0].clientY;
+    touchX=e.touches[0].clientX;
+  }
+  function touchMove(e){
+    if(e.touches.length!==1)return;
+    const delta=touchY-e.touches[0].clientY;
+    if(playing||Math.abs(delta)>Math.max(3,Math.abs(touchX-e.touches[0].clientX))){
+      gesture(e,delta);
+    }
+  }
+  function key(e){
+    if(['Escape','Tab','Home','End'].includes(e.key)){leave();return}
+    if(e.target.closest('button,input,textarea,select,[contenteditable]'))return;
+    if(['ArrowDown','PageDown',' '].includes(e.key))gesture(e,e.shiftKey?-1:1);
+    if(['ArrowUp','PageUp'].includes(e.key))gesture(e,-1);
+  }
+  function leave(){
+    intentUntil=0;
+    if(playing)complete();
+  }
+  function navigate(e){if(e.target.closest('a,button'))leave()}
+  function listen(enabled){
+    const method=enabled?'addEventListener':'removeEventListener';
+    window[method]('wheel',wheel,{passive:false});
+    window[method]('touchstart',touchStart,{passive:true});
+    window[method]('touchmove',touchMove,{passive:false});
+    window[method]('keydown',key);
+    window[method]('click',navigate,true);
+    window[method]('hashchange',leave);
+    window[method]('pagehide',leave);
+  }
+  addEventListener('scroll',()=>{
+    if(!playing&&intentUntil>performance.now()&&distance()-lead<=view*.07)start();
+    wake();
+  },{passive:true});
+  reduced.addEventListener('change',()=>{leave();measure()});
   const resize=new ResizeObserver(measure);
   resize.observe(section);
   resize.observe(intro);
@@ -145,8 +225,7 @@ export function setupBuild(section,reduced){
   function sync(){
     if(!near||document.hidden){
       cancelAnimationFrame(frame);
-      time=frame=0;
-      playhead=null;
+      frame=0;
       sequence.pause();
     }else measure();
   }
@@ -156,7 +235,8 @@ export function setupBuild(section,reduced){
   }).observe(pin);
   new IntersectionObserver(([entry])=>{
     near=entry.isIntersecting;
-    if(!near&&entry.boundingClientRect.bottom<=0)complete();
+    if(!near&&(playing||entry.boundingClientRect.bottom<=0))complete();
+    listen(near&&!built);
     sync();
   },{rootMargin:'0px 0px 65% 0px'}).observe(section);
 }
