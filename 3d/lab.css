@@ -197,13 +197,13 @@ body.lab{--accent:#ff5526;--pad:4%;margin:0;background:#030303;color:#f5f4ee}
   background:#000;
 }
 html[data-build-playing]{
-  overflow:hidden;scrollbar-gutter:stable;overscroll-behavior-y:none;
+  height:100%;overflow:hidden;scrollbar-gutter:stable;overscroll-behavior-y:none;
   scroll-behavior:auto;touch-action:pinch-zoom;
 }
 /* A swipe can already be coasting when it reaches the shot. Take the page
    out of the scroll container instead of fighting momentum on every frame. */
 html[data-build-playing] body.lab{
-  position:fixed;inset:var(--build-top) 0 auto;overscroll-behavior:none;
+  position:fixed;inset:var(--build-top) 0 auto;overscroll-behavior:none;touch-action:pinch-zoom;
 }
 html[data-build-playing] main>header.top{background:#080808}
 html[data-build-playing="held"] #nace{z-index:5}

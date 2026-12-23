@@ -54,7 +54,8 @@ export function setupBuild(section,reduced){
   let width=1,portrait=false;
   let offset=0,view=1,lead=1,disc=1,near=false;
   let frame=0,shown=-1,table,drops,built=false;
-  let playing=null,timeout=0,intentUntil=0;
+  let playing=null,previousY=scrollY;
+  const menu=document.getElementById('menu');
   const root=document.documentElement;
   const distance=()=>track.getBoundingClientRect().top-offset;
   const sequence=buildFrames(film.querySelector('canvas'),i=>{
@@ -69,30 +70,30 @@ export function setupBuild(section,reduced){
   },reduced);
 
   function start(){
-    if(playing||built||!near||reduced.matches||document.hidden||document.querySelector('dialog[open]'))return;
+    if(playing||built||reduced.matches||document.hidden||menu?.open)return;
     const gap=distance(),to=scrollY+gap;
     // Start a fast fling at the introduction even if it overshot the pin.
     const from=gap<0?to-lead:scrollY;
-    playing={from,to,begin:performance.now(),align:Math.min(900,180+Math.abs(to-from)*1.2),elapsed:0,previous:0};
+    playing={from,to,begin:performance.now(),align:Math.min(900,180+Math.abs(to-from)*1.2),elapsed:0,previous:0,stalled:0};
+    listen(true);
     root.style.setProperty('--build-top',-from+'px');
     root.setAttribute('data-build-playing','aligning');
     sequence.prefetch();
-    // Always release the page, even if a frame or the network stalls.
-    timeout=setTimeout(complete,duration+5000);
     wake();
   }
 
   function complete(){
     if(built)return;
-    clearTimeout(timeout);
     if(playing){
       playing=null;
       root.removeAttribute('data-build-playing');
       root.style.removeProperty('--build-top');
-      scrollTo({top:scrollY+distance(),behavior:'instant'});
+      const remaining=distance(); // Measure in normal flow before reading scrollY.
+      scrollTo({top:scrollY+remaining,behavior:'instant'});
     }
     built=true;
     section.classList.add('built');
+    window.removeEventListener('scroll',checkCrossing);
     window.removeEventListener('touchstart',touchStart);
     listen(false);
     wake();
@@ -147,8 +148,7 @@ export function setupBuild(section,reduced){
   function tick(now){
     frame=0;
     let gap=playing?0:distance();
-    // Opening a link below the shot should never drag the reader back.
-    if(!playing&&!built&&(reduced.matches||gap<-.4*view))complete();
+    if(!built&&reduced.matches)complete();
     let p=built?1:0;
     if(playing){
       const t=clamp((now-playing.begin)/playing.align);
@@ -158,14 +158,22 @@ export function setupBuild(section,reduced){
         gap=playing.to-y;
         if(t===1)root.setAttribute('data-build-playing','held');
       }
-      if(t===1&&shown>=0){
+      if(t===1){
         // A busy browser frame must not skip a step of the product motion.
         const dt=playing.previous?Math.min(1000/24,now-playing.previous):0;
         playing.previous=now;
         const elapsed=playing.elapsed+dt;
-        if(sequence.ready(Math.round(frameAt(clamp(elapsed/duration)))))playing.elapsed=elapsed;
+        if(shown>=0&&sequence.ready(Math.round(frameAt(clamp(elapsed/duration))))){
+          playing.elapsed=elapsed;
+          playing.stalled=0;
+        }else if(!playing.stalled)playing.stalled=now;
         p=clamp(playing.elapsed/duration);
-        if(p===1)complete();
+        // Do not charge slow devices or a suspended tab for wall-clock time.
+        // Release a broken download only after eight seconds with no progress.
+        if(p===1||(playing.stalled&&now-playing.stalled>8000)){
+          complete();
+          p=1;
+        }
       }
       wake();
     }
@@ -173,7 +181,7 @@ export function setupBuild(section,reduced){
     present(p,gap);
   }
   function wake(){
-    if((playing||near)&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);
+    if((playing||near)&&!frame&&!document.hidden&&!menu?.open)frame=requestAnimationFrame(tick);
   }
   function measure(){
     offset=parseFloat(getComputedStyle(pin).top);
@@ -189,14 +197,20 @@ export function setupBuild(section,reduced){
     wake();
   }
 
-  // Outside the shot the document keeps its native wheel and touch behavior.
-  // Start from the title, before a large wheel tick or inertial swipe skips it.
+  // Scroll is authoritative. A flick can end before the observer attaches
+  // touchmove, and Safari may keep scrolling long after the last touch.
+  const linkedBelow=()=>location.hash==='#impacto'||location.hash==='#brio';
+  function checkCrossing(){
+    const y=scrollY,down=y>previousY;
+    previousY=y;
+    if(!down||playing||built||reduced.matches)return;
+    if(linkedBelow()){complete();return}
+    if(distance()<lead-2)start();
+  }
+  // Near the title we can align even before the browser starts moving.
   function gesture(event,delta,travel=0){
-    if(event.ctrlKey||event.defaultPrevented||built||reduced.matches)return;
-    if(!playing){
-      intentUntil=delta>0?performance.now()+850:0;
-      if(delta>0&&distance()-lead<=view*.07+travel)start();
-    }
+    if(event.ctrlKey||event.defaultPrevented||built||reduced.matches||menu?.open)return;
+    if(!playing&&delta>0&&distance()-lead<=view*.07+travel)start();
     if(playing&&event.cancelable)event.preventDefault();
   }
   function wheel(event){
@@ -221,29 +235,28 @@ export function setupBuild(section,reduced){
     }
   }
   function key(e){
-    if(['Escape','Tab','Home','End'].includes(e.key)){leave();return}
+    if(menu?.open)return;
+    if(e.key==='End'){complete();return}
+    if(['Escape','Tab','Home'].includes(e.key)){leave();return}
     if(e.target.closest('button,input,textarea,select,[contenteditable]'))return;
     if(['ArrowDown','PageDown',' '].includes(e.key))gesture(e,e.shiftKey?-1:1);
     if(['ArrowUp','PageUp'].includes(e.key))gesture(e,-1);
   }
   function leave(){
-    intentUntil=0;
     if(playing)complete();
   }
-  function navigate(e){if(e.target.closest('a,button'))leave()}
+  function navigate(e){if(e.target.closest('a[href]'))leave()}
   function listen(enabled){
     const method=enabled?'addEventListener':'removeEventListener';
     window[method]('wheel',wheel,{passive:false});
-    window[method]('touchmove',touchMove,{passive:false});
+    window[method]('touchmove',touchMove,{passive:false,capture:true});
     window[method]('keydown',key);
     window[method]('click',navigate,true);
     window[method]('hashchange',leave);
     window[method]('pagehide',leave);
   }
-  addEventListener('scroll',()=>{
-    if(!playing&&intentUntil>performance.now()&&distance()-lead<=view*.07)start();
-    wake();
-  },{passive:true});
+  addEventListener('scroll',checkCrossing,{passive:true});
+  addEventListener('scroll',wake,{passive:true});
   reduced.addEventListener('change',()=>{
     leave();
     if(reduced.matches)for(const word of words){
@@ -263,7 +276,8 @@ export function setupBuild(section,reduced){
   }
   function sync(){
     syncDrops();
-    if((!near&&!playing)||document.hidden){
+    if(playing)playing.stalled=0;
+    if((!near&&!playing)||document.hidden||menu?.open){
       cancelAnimationFrame(frame);
       frame=0;
       sequence.pause();
@@ -273,13 +287,18 @@ export function setupBuild(section,reduced){
     }
   }
   document.addEventListener('visibilitychange',sync);
+  menu?.addEventListener('close',sync);
+  measure();
+  // Explicit deep links and an already-restored position are not gestures.
+  const restored=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+  if(linkedBelow()||(restored&&distance()<0))complete();
+  else if(distance()<lead-2)start();
   new IntersectionObserver(([entry])=>{
     pin.classList.toggle('inView',entry.isIntersecting);
     syncDrops();
   }).observe(pin);
   new IntersectionObserver(([entry])=>{
     near=entry.isIntersecting;
-    if(!near&&!playing&&entry.boundingClientRect.bottom<=0)complete();
     listen((near||playing)&&!built);
     sync();
   },{rootMargin:'0px 0px 65% 0px'}).observe(section);

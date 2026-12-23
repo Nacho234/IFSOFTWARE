@@ -255,7 +255,9 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
     const impact=ease(p,.07,.29)*(1-ease(p,.29,.57));
     const portrait=ease(aspect,.54,.695)*(1-ease(aspect,.76,.98));
     const approach=1-ease(reveal);
-    const zoom=min((1-.062*a-.055*b-.043*(1-plunge))*(1-.036*impact-.105*portrait),aspect*.89)*(1-.105*approach);
+    // Move in on the can on phones, retaining headroom below the signature.
+    const phone=1-ease(aspect,.63,.99);
+    const zoom=min((1-.062*a-.055*b-.043*(1-plunge))*(1-.036*impact-.105*portrait),aspect*(.89+.21*phone))*(1-.105*approach);
     camera.position.y=(.08+.26*ease(aspect,.53,.71))*(1-ease(aspect,.71,.97));
     if(camera.aspect!==aspect||camera.zoom!==zoom){
       camera.aspect=aspect;
@@ -305,7 +307,7 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
     light.uniforms.lightPan.value-=.42*approach;
     expose(ease(reveal,0,.82));
     const splashPhase=p-.26*(1-ease(reveal,.08,.96));
-    cascade?.update(splashPhase,t,motionX,motionY,aspect,can.matrix);
+    cascade?.update(splashPhase,t,motionX,motionY,aspect,phone,can.matrix);
     cascade?.illuminate(renderer,camera);
     renderer.render(scene,camera);
   }
@@ -350,7 +352,7 @@ function splash(rand,water,{toCan,toWedge,wedgeLight,keyDir,splashLight},initial
   optics.link();
   group.add(fineSpray(spawn,rand,uniforms,water));
   const illuminate=caustics(water,group,uniforms,splashLight,initialRenderer);
-  return {group,illuminate,update(p,t,x,y,aspect,canMatrix){
+  return {group,illuminate,update(p,t,x,y,aspect,phone,canMatrix){
     const rise=ease(p,.06,.46),drift=ease(p,.5,1);
     group.visible=p>contact;
     if(!group.visible)return;
@@ -360,7 +362,8 @@ function splash(rand,water,{toCan,toWedge,wedgeLight,keyDir,splashLight},initial
     // stretch vertically. Keep a wider wake in landscape.
     group.position.set(.05*x,-2.28*(1-rise)-.205*drift+.048*sin(.93*t)+.055*y,.065*cos(t*.8));
     const radial=.6+.4*rise+.052*drift;
-    group.scale.set(radial*(1-.24*compact),.19+.81*rise+.052*drift,radial);
+    // Pull in just the lateral jets so the larger product still fits.
+    group.scale.set(radial*(1-.24*compact-.09*phone),.19+.81*rise+.052*drift,radial);
     group.rotation.set(.032*sin(t*.73)-.05*y,.12*x+.43*(p-.5),-.25*(1-rise)-.17*drift+.03*sin(t*.62));
     uniforms.launch.value=min(1,(p-contact)/(open-contact));
     if(p<open){
