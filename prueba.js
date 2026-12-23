@@ -46,46 +46,87 @@
  }
  swipe('.n3-art','.n3-ways button');
  if(preview)return;
- const seen=new WeakSet();
- const ease='cubic-bezier(.17,.83,.22,1)';
- const appear=(element,properties,delay=0,duration=910)=>{
-   if(!element||motion.matches)return;
-   const end={opacity:1};
-   for(const name of Object.keys(properties))if(name!=='opacity')end[name]=name==='clipPath'?'inset(-15% -14%)':getComputedStyle(element)[name];
-   element.animate([{opacity:0,...properties},end],{duration,easing:ease,delay,fill:'backwards'});
- };
- function enter(s){
-   const find=q=>s.querySelector(q);
-   appear(find('.n-kicker'),{translate:'-13px 0'},10,710);
-   appear(find('h2'),{translate:'0 .42em',clipPath:'inset(-12% -10% 100%)'},75,985);
-   appear(find('h2 em'),{translate:'0 .2em'},212,710);
-   if(s===box){
-     appear(find('.n1-copy p'),{translate:'0 1em'},145);
-     appear(find('.n1-choice'),{translate:'0 1em'},180);
-     appear(find('.n1-notebook'),{translate:'3% 12%',rotate:'-4deg'},120,1180);
-     appear(find('.n1-phone'),{translate:'18% 21%',rotate:'7deg'},238,1240);
-     appear(find('.n1-scale'),{clipPath:'inset(0 45%)'},285,1060);
+ // El estado de visibilidad controla las capas de los dispositivos incluso
+ // cuando el visitante prefiere ver las secciones sin animaciones.
+ const visible=new IntersectionObserver(entries=>{
+   for(const item of entries)item.target.classList.toggle('in-frame',item.isIntersecting);
+ });
+ document.querySelectorAll('.noir').forEach(section=>visible.observe(section));
+ if(motion.matches||!Element.prototype.animate)return;
+
+ const pending=new Map(),running=new Set();
+ const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+     if(!isIntersecting)continue;
+     observer.unobserve(target);
+     pending.get(target)?.(target);
+     pending.delete(target);
    }
-   if(s.id==='pagos'){
-     appear(find('.n3-note'),{translate:'0 1em'},105);
-     [...s.querySelectorAll('.n3-slab')].forEach((el,k)=>{
-       appear(el,{translate:(k-1)*-8+'% '+(37-k*8)+'%',rotate:(2-k)*16+'deg'},85+k*65,1180);
-       const shine=el.querySelector('.n3-shine');
-       if(!motion.matches)shine.animate([{backgroundPosition:'135% 0'},{backgroundPosition:getComputedStyle(shine).backgroundPosition}],{duration:1320,delay:132+k*90,easing:ease});
-     });
-     [...s.querySelectorAll('.n3-ways button')].forEach((b,i)=>appear(b,{translate:'0 14px'},160+i*58,840));
-   }
-   if(s.id==='preguntas'){
-     appear(find('.n5-art'),{scale:'.89',rotate:'-8deg'},0,1190);
-     [...s.querySelectorAll('.n5-item')].forEach((b,i)=>appear(b,{translate:'0 17px'},145+i*68,840));
-   }
+ });
+ // Observar cada pieza en su posición real. Por ejemplo, en móvil las
+ // partículas aparecen antes de las filas de servicios, en escritorio al lado.
+ function once(selector,start){
+   document.querySelectorAll(selector).forEach((el,i)=>{
+     pending.set(el,target=>start(target,i));
+     observer.observe(el);
+   });
  }
- const observer=new IntersectionObserver(entries=>entries.forEach(x=>{
-   const s=x.target;
-   s.classList.toggle('in-frame',x.isIntersecting);
-   if(x.isIntersecting&&x.intersectionRatio>=.09&&!seen.has(s)){
-     seen.add(s);enter(s);
-   }
- }),{threshold:[0,.09]});
- document.querySelectorAll('.noir').forEach(section=>observer.observe(section));
+ function appear(el,from,delay=0,duration=950){
+   if(!el)return;
+   // El destino queda a cargo del CSS, incluido el estado actual del control.
+   const a=el.animate([from,{}],{
+     easing:'cubic-bezier(.18,.7,.22,1)',duration,delay,fill:'backwards'
+   });
+   running.add(a);
+   a.onfinish=a.oncancel=()=>running.delete(a);
+ }
+ const lift=(el,delay=0,amount='16px')=>appear(el,{opacity:.15,translate:'0 '+amount},delay);
+ const row=(root,selector)=>root.querySelectorAll(selector).forEach((el,i)=>lift(el,45+i*65,'11px'));
+ function arrivals(){
+   once('.labHead .micro, .projectHead .micro, .n-kicker, #contacto > .micro',el=>
+     appear(el,{opacity:.2,translate:'-12px 0'},0,800));
+   once('.labHead p',el=>lift(el,65,'1em'));
+   once('.kinetic',el=>appear(el,{opacity:.2,scale:'.91',translate:'0 3%'},20,1360));
+   once('.svcRow',(el,i)=>lift(el,i*60,'18px'));
+
+   // #proj y las letras de Hablemos ya tienen sus propias entradas en noir.js.
+   once('.watchDesc',el=>{
+     lift(el.querySelector('.edition'));
+     lift(el.querySelector('#watchCopy'),85,'20px');
+   });
+   once('.showcase',el=>appear(el,{opacity:.3,translate:'0 4%',scale:'.94'},0,1440));
+   once('.deck',el=>row(el,'button'));
+   once('.unofficial',el=>appear(el,{opacity:0},145));
+
+   once('.noir h2',title=>{
+     appear(title,{opacity:.15,translate:'0 .34em',clipPath:'inset(0 -10% 86%)'},45,1050);
+     lift(title.querySelector('em'),145,'.15em');
+   });
+   once('.n1-copy p, .n3-note',el=>lift(el,95));
+   once('.n1-choice, .n3-ways',el=>row(el,'button'));
+   once('.n1-stage',stage=>{
+     appear(stage.querySelector('.n1-notebook'),{opacity:.28,translate:'3% 10%',rotate:'-3deg'},40,1260);
+     appear(stage.querySelector('.n1-phone'),{opacity:.2,translate:'15% 17%',rotate:'6deg'},175,1340);
+   });
+   once('.n1-scale',el=>appear(el,{clipPath:'inset(0 46%)'},40,1060));
+   once('.n3-art',art=>{
+     art.querySelectorAll('.n3-slab').forEach((el,i)=>{
+       appear(el,{opacity:.2,translate:(1-i)*7+'% '+(26-i*6)+'%',rotate:(2-i)*12+'deg'},45+i*75,1200);
+       appear(el.querySelector('.n3-shine'),{backgroundPosition:'135% 0'},120+i*95,1320);
+     });
+   });
+   once('.n5-art',el=>appear(el,{opacity:.3,scale:'.88',rotate:'-8deg'},0,1340));
+   once('.n5-item',(el,i)=>lift(el,Math.min(i,4)*48,'17px'));
+   once('#start',el=>appear(el,{opacity:.2,translate:'0 17px',scale:'.96'},85));
+   once('body > footer',el=>row(el,'a'));
+ }
+ motion.addEventListener('change',()=>{
+   observer.disconnect();
+   pending.clear();
+   for(const a of running)a.cancel();
+   running.clear();
+ },{once:true});
+ if(document.documentElement.classList.contains('if-loading')){
+   window.addEventListener('if:reveal',()=>{if(!motion.matches)arrivals()},{once:true});
+ }else arrivals();
 })();

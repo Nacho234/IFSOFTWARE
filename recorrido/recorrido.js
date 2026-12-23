@@ -67,6 +67,23 @@ function fill(key){
  (shop?stores:entries).forEach((entry,i)=>sections[key].append(card(entry,i,shop)));
  if(!shop)select(active);
 }
+// La galería ocupa una pantalla. Abrir un enlace directo también tiene una entrada.
+function arrive(){
+ if(still.matches||!Element.prototype.animate)return;
+ const timing={easing:'cubic-bezier(.18,.82,.22,1)',fill:'backwards'};
+ [...sections[scene].children].forEach((panel,i)=>{
+   const art=panel.querySelector('.art');
+   const image=art||panel.querySelector('.full img');
+   image.animate([
+     {opacity:art?0:.32,transform:art?'translateY(5%) scale(.94)':'scale(1.075)'},
+     {opacity:1,transform:'none'}
+   ],{...timing,delay:i*65,duration:1100});
+   const caption=panel.querySelector('.caption');
+   if(caption&&(scene==='tiendas'||panel.classList.contains('active'))){
+     caption.animate([{opacity:0,translate:'0 20px'},{}],{...timing,delay:130+i*45,duration:800});
+   }
+ });
+}
 function reveal(key,animate){
  const current=++turn;
  clearTimeout(timer);clearTimeout(hoverTimer);
@@ -105,7 +122,7 @@ function reveal(key,animate){
  doors.forEach((el,i)=>el.animate([{opacity:1},{opacity:i===idx?.96:.1}],{duration:ms,easing:'ease-in-out',direction:back?'reverse':'normal'}));
  door.querySelector('.art').animate([{scale:1},{scale:1.2}],{duration:ms,easing:ease,direction:back?'reverse':'normal'});
  if(!back){
-   [...to.querySelectorAll('.caption')].forEach(el=>el.animate([{transform:'translateY(30px)',opacity:0},{transform:'translateY(0)',opacity:1}],{delay:470,duration:680,easing:'cubic-bezier(.14,.82,.19,1)',fill:'backwards'}));
+   to.querySelectorAll('.active .caption,.shops .caption').forEach(el=>el.animate([{translate:'0 24px',opacity:0},{}],{delay:470,duration:760,easing:'cubic-bezier(.14,.82,.19,1)',fill:'backwards'}));
  }
  timer=setTimeout(end,ms-1);
 }
@@ -114,6 +131,7 @@ function draw(animate=true){
  reveal(Object.hasOwn(sections,hash)?hash:'proyectos',animate);
 }
 draw(false);
+arrive();
 addEventListener('hashchange',()=>draw());
 $('#back').onclick=()=>{location.hash='proyectos'};
 const menu=$('#menu');

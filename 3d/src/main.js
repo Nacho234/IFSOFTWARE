@@ -6,6 +6,7 @@ import { createHeadphones } from './headphones.js';
 import { createBrio } from './brio.js';
 import { setupProcess } from './process.js';
 import { setupBuild } from './nace.js';
+import { setupArrivals } from './arrivals.js';
 
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const limit=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
@@ -20,7 +21,7 @@ const mouse={x:0,y:0,tx:0,ty:0};
 const word=$('.word');
 let color=0,grab=null,angle=0,yaw=0,incline=0,tilt=0,returning=null;
 let material=0;
-let scroll=0;
+let scroll=0,drinkReveal=0;
 let renderer,env,active=null,frame=0,last=0,elapsed=0,quality=1,slow=0;
 
 // El visor vuelve a dibujar al cerrar el menú global.
@@ -124,6 +125,7 @@ finishes.forEach((b,i)=>b.onclick=()=>{
 
 const processSection=$('#coleccion');
 setupProcess(processSection,reduced);
+setupArrivals(reduced);
 setupBuild($('#nace'),reduced);
 const artwork=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries)if(isIntersecting){
@@ -132,14 +134,6 @@ const artwork=new IntersectionObserver(entries=>{
   }
 },{rootMargin:'35% 0px'});
 all('img[data-poster]').forEach(image=>artwork.observe(image));
-const entrance=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries)if(isIntersecting){
-    target.classList.add('arrive');
-    entrance.unobserve(target);
-  }
-},{threshold:.12});
-entrance.observe(processSection);
-entrance.observe($('.audioInfo'));
 
 function updateStory(){
   scroll=limit(-$('#nike').getBoundingClientRect().top/innerHeight);
@@ -211,8 +205,13 @@ function renderProduct(el,dt,t){
     scenes.shoe.render(renderer,w/h,dt,t,x,y,yaw,tilt,reduced.matches?0:scroll,reduced.matches,stageWidth/w);
   }
   if(key==='audio')scenes.audio.render(renderer,w/h,material,ratios.get(audio)>=.5,dt,reduced.matches);
-  // Hold the impact phase, but keep the lighting, water and idle motion live.
-  if(key==='brio')scenes.brio.render(renderer,w/h,.5,t,x,y);
+  // Start only when enough of the shot is in frame. It runs independently
+  // of scroll and stays at the live impact pose on subsequent visits.
+  if(key==='brio'){
+    if(reduced.matches)drinkReveal=1;
+    else if(drinkReveal>0||ratios.get(drink)>=.4)drinkReveal=Math.min(1,drinkReveal+dt/2.05);
+    scenes.brio.render(renderer,w/h,.5,t,x,y,drinkReveal);
+  }
 }
 function switchTo(next,t){
   if(active===next)return;
@@ -273,7 +272,7 @@ function draw(now){
     switchTo(next,t);renderProduct(active,dt,t);active.classList.add('live');
     if(firstShoeFrame)warmAudio();
   }catch(error){fallback(next,error);active=null}
-  if(!fixed)wake();
+  if(!fixed&&(next!==drink||drinkReveal>0))wake();
 }
 function init(){
   try{

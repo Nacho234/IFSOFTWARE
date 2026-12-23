@@ -1,8 +1,40 @@
 (() => {
   'use strict';
 
+  // Las demos conservan sus propias coreografías. Solo se completan los bloques
+  // que quedaban sin entrada y se observan por separado en la columna móvil.
+  function revealDetails() {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches || !window.IntersectionObserver || !Element.prototype.animate) return;
+    const observer = new IntersectionObserver(entries => {
+      let index = 0;
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (reduced.matches || target.matches(':focus-within')) continue;
+        const photo = target.matches('.ritual-image img,.tasteWide img');
+        const compact = target.matches('#stages,.card');
+        const start = photo ? {scale:1.065,opacity:.42}
+          : {translate:compact ? '0 8px' : '0 16px',opacity:.1};
+        target.animate([start, {}], {
+          duration:photo ? 1150 : compact ? 510 : 820,
+          delay:Math.min(index++, 3) * 55,
+          easing:'cubic-bezier(.19,.8,.24,1)', fill:'backwards'
+        });
+      }
+    });
+    const targets = [
+      '.tasteWide img', '.flavors h2', '.flavor-list', '.stores details',
+      '.section-label', '.page-top', '.zones', '#estudio details',
+      '.collection .filters', '.page-strip', '.ritual-image img', '.ritual-story', '.faq details',
+      '#stages', '#overview > .card', '#orders', '#stock', 'footer > *'
+    ];
+    document.querySelectorAll(targets.join(',')).forEach(el => observer.observe(el));
+  }
+
   function install() {
     if (document.getElementById('if-volver')) return;
+    revealDetails();
     const back = document.querySelector('a[href="../index.html#sistemas"], footer a[href^="../index.html#"], .external a[href="../index.html"]');
     if (!back) return;
     const panel = !!back.closest('.external');

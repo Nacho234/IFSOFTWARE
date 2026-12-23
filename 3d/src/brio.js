@@ -11,6 +11,42 @@ const add=(parent,geo,mat,x=0,y=0,z=0)=>{
   const item=new T.Mesh(geo,mat);
   parent.add(item);item.position.set(x,y,z);return item;
 };
+
+// Move a broad studio light through the final exposure. Multiplication keeps
+// pixels outside the products black, including the spaces between droplets.
+function lightSweep(scene){
+  const progress={value:0};
+  const material=new T.ShaderMaterial({
+    transparent:true,depthTest:false,depthWrite:false,toneMapped:false,
+    blending:T.CustomBlending,blendSrc:T.DstColorFactor,blendDst:T.ZeroFactor,
+    blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+    uniforms:{progress},
+    vertexShader:`
+      varying vec2 screen;
+      void main(){
+        screen=position.xy;
+        gl_Position=vec4(screen,0.,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 screen;
+      uniform float progress;
+      void main(){
+        float beam=progress*3.54-1.51-dot(screen,vec2(.48,-.52));
+        float lit=smoothstep(-.48,.31,beam);
+        float glint=1.-smoothstep(.0,.31,abs(beam-.04));
+        vec3 exposure=mix(vec3(.028,.012,.016),vec3(1.),lit);
+        exposure+=vec3(.24,.18,.11)*glint;
+        gl_FragColor=vec4(exposure,1.);
+      }`
+  });
+  const layer=add(scene,new T.PlaneGeometry(2,2),material);
+  layer.frustumCulled=false;
+  layer.renderOrder=11;
+  return value=>{
+    progress.value=value;
+    layer.visible=value<1;
+  };
+}
 // Each bead retains its original anchor, two radii and the slope of the can.
 // Project the curved surface in the shader instead of drawing 1M tiny faces.
 function condensation(buffer,labelMap,{keyDir,toWedge,wedgeLight}){
@@ -178,6 +214,7 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
   scene.environment=envTexture;
   camera.position.z=11;
   const product={scene,camera,render};
+  const expose=lightSweep(scene);
   let can,light,cascade;
   // Draw the opening frame as soon as the label, lid and dew are ready.
   // All three downloads still run in parallel. Never advance a partial shot.
@@ -207,7 +244,7 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
     initialRenderer.compile(cascade.group,camera,scene);
     initialRenderer.compile(fruit,camera,scene);
   }
-  function render(renderer,aspect,progress,t=0,motionX=0,motionY=0){
+  function render(renderer,aspect,progress,t=0,motionX=0,motionY=0,reveal=1){
     const p=max(0,min(1,progress)),turn=min(1,p*2),b=ease(p,.5,1);
     const a=turn*(.5+turn*(2.-1.5*turn));
     // Pass through contact without switching acceleration. Let the lift
@@ -217,8 +254,9 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
     const dip=plunge*(1-ease(p,.19,open));
     const impact=ease(p,.07,.29)*(1-ease(p,.29,.57));
     const portrait=ease(aspect,.54,.695)*(1-ease(aspect,.76,.98));
-    const zoom=min(1-.062*a-.055*b-.043*(1-plunge),aspect*(1.43-.125*a-.23*b))*(1-.036*impact-.105*portrait);
-    camera.position.y=.34*(1-ease(aspect,.71,.97));
+    const approach=1-ease(reveal);
+    const zoom=min((1-.062*a-.055*b-.043*(1-plunge))*(1-.036*impact-.105*portrait),aspect*.89)*(1-.105*approach);
+    camera.position.y=(.08+.26*ease(aspect,.53,.71))*(1-ease(aspect,.71,.97));
     if(camera.aspect!==aspect||camera.zoom!==zoom){
       camera.aspect=aspect;
       camera.zoom=zoom;
@@ -259,8 +297,15 @@ export async function createBrio(envTexture,initialRenderer,onCanReady){
     }
     // Keep the original float independent of the settled camera framing.
     can.position.y+=.045*sin(.97*t);
+    can.rotation.y-=.38*approach;
+    can.rotation.z+=.14*approach;
+    fruit.position.y-=.22*approach;
+    fruit.rotation.z+=.29*approach;
     light.update(camera,p,t,entry,a,b,motionX,motionY);
-    cascade?.update(p,t,motionX,motionY,aspect,can.matrix);
+    light.uniforms.lightPan.value-=.42*approach;
+    expose(ease(reveal,0,.82));
+    const splashPhase=p-.26*(1-ease(reveal,.08,.96));
+    cascade?.update(splashPhase,t,motionX,motionY,aspect,can.matrix);
     cascade?.illuminate(renderer,camera);
     renderer.render(scene,camera);
   }
@@ -310,12 +355,12 @@ function splash(rand,water,{toCan,toWedge,wedgeLight,keyDir,splashLight},initial
     group.visible=p>contact;
     if(!group.visible)return;
     uniforms.rise.value=ease(p,contact,contact+.063);
-    const compact=1.-ease(aspect,.58,1.27);
+    const compact=1.-ease(aspect,.93,1.32);
     // First the leading edge displaces the water; only then do the jets
     // stretch vertically. Keep a wider wake in landscape.
     group.position.set(.05*x,-2.28*(1-rise)-.205*drift+.048*sin(.93*t)+.055*y,.065*cos(t*.8));
     const radial=.6+.4*rise+.052*drift;
-    group.scale.set(radial*(1-.134*compact),.19+.81*rise+.052*drift,radial);
+    group.scale.set(radial*(1-.24*compact),.19+.81*rise+.052*drift,radial);
     group.rotation.set(.032*sin(t*.73)-.05*y,.12*x+.43*(p-.5),-.25*(1-rise)-.17*drift+.03*sin(t*.62));
     uniforms.launch.value=min(1,(p-contact)/(open-contact));
     if(p<open){

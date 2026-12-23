@@ -1,30 +1,37 @@
 import {buildFrames} from './nace-frames.js';
 import {createTable} from './table.js';
+import {condensation} from './condensation.js';
 
 const clamp=t=>Math.max(0,Math.min(1,t));
 const smooth=(t,a,b)=>{
   const x=clamp((t-a)/(b-a));
   return x*x*(3-2*x);
 };
-const cues=[25,52,85,118,148,167],last=167;
+const cues=[25,46,84,122,143,167],last=167;
 const duration=12000;
 
-// Give each caption the same reading time. Ease through the cuts without
-// stopping the camera or making the viewer supply more scroll distance.
+// Read at the quiet poses. Play the actual press, spin, pour and closing
+// at 24 fps rather than slowing down in the middle of these movements.
 function frameAt(p){
   const phase=p*(cues.length-1);
-  const i=Math.min(Math.floor(phase),cues.length-2),t=phase-i;
-  return cues[i]+(cues[i+1]-cues[i])*(.32*t+.68*smooth(t,0,1));
+  const i=Math.min(Math.floor(phase),cues.length-2);
+  const count=cues[i+1]-cues[i];
+  const beat=duration/(cues.length-1);
+  const ramp=140,run=count*1000/24+ramp;
+  const start=Math.min(430,(beat-run)*.5);
+  const t=Math.max(0,Math.min(run,(phase-i)*beat-start));
+  const travel=t<ramp?t*t/(2*ramp):t>run-ramp
+    ?run-ramp-(run-t)**2/(2*ramp):t-ramp/2;
+  return cues[i]+travel*.024;
 }
 
 // Trigger each change from the shot, but let the type finish its movement
 // even if the user stops scrolling exactly at the cut.
 function buildStory(story){
   const chapters=[...story.children];
-  const starts=cues.slice(0,-1);
   let active=-1;
-  return (index,p,approach)=>{
-    const next=approach>.37?-1:starts.filter(at=>index>=at).length-1;
+  return (p,approach)=>{
+    const next=approach>.37?-1:Math.min(chapters.length-1,Math.floor(p*chapters.length));
     if(active!==next){
       if(active>=0)chapters[active].className='chapter passed';
       if(next>=0)chapters[next].className='chapter current';
@@ -46,7 +53,7 @@ export function setupBuild(section,reduced){
   const story=buildStory(pin.querySelector('.buildStory'));
   let width=1,portrait=false;
   let offset=0,view=1,lead=1,disc=1,near=false;
-  let frame=0,shown=-1,table,built=false;
+  let frame=0,shown=-1,table,drops,built=false;
   let playing=null,timeout=0,intentUntil=0;
   const root=document.documentElement;
   const distance=()=>track.getBoundingClientRect().top-offset;
@@ -63,10 +70,13 @@ export function setupBuild(section,reduced){
 
   function start(){
     if(playing||built||!near||reduced.matches||document.hidden||document.querySelector('dialog[open]'))return;
-    const gap=distance();
-    if(gap<-.4*view)return;
-    playing={from:scrollY,begin:performance.now(),align:Math.min(900,180+Math.abs(gap)*1.2),start:0};
-    root.setAttribute('data-build-playing','');
+    const gap=distance(),to=scrollY+gap;
+    // Start a fast fling at the introduction even if it overshot the pin.
+    const from=gap<0?to-lead:scrollY;
+    playing={from,to,begin:performance.now(),align:Math.min(900,180+Math.abs(to-from)*1.2),elapsed:0,previous:0};
+    root.style.setProperty('--build-top',-from+'px');
+    root.setAttribute('data-build-playing','aligning');
+    sequence.prefetch();
     // Always release the page, even if a frame or the network stalls.
     timeout=setTimeout(complete,duration+5000);
     wake();
@@ -75,10 +85,15 @@ export function setupBuild(section,reduced){
   function complete(){
     if(built)return;
     clearTimeout(timeout);
-    playing=null;
-    root.removeAttribute('data-build-playing');
+    if(playing){
+      playing=null;
+      root.removeAttribute('data-build-playing');
+      root.style.removeProperty('--build-top');
+      scrollTo({top:scrollY+distance(),behavior:'instant'});
+    }
     built=true;
     section.classList.add('built');
+    window.removeEventListener('touchstart',touchStart);
     listen(false);
     wake();
   }
@@ -111,34 +126,45 @@ export function setupBuild(section,reduced){
     const size=portrait?Math.min(.59,width/view*(.89+.51*pull))
       :Math.min(1,width/view*(.52+.38*pull))*(1-.085*settle);
     const centered=disc*(1+.06*approach);
-    const scale=centered+(size-centered)*aside;
+    // The lens keeps moving between actions, then settles before contact.
+    const camera=.018*Math.sin(p*Math.PI*5)*smooth(p,0,.1)*(1-smooth(p,.8,.93));
+    const scale=(centered+(size-centered)*aside)*(1+camera);
     const dx=width*aside*(portrait ? .105 : .232);
     const lift=(portrait ? .07 : .12)*smooth(approach,0,.95);
     const dy=view*((portrait ? .14+.05*pull-.03*settle : 0)*aside-lift);
     film.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
     film.style.opacity=shown<0?0:1;
-    story(index,p,approach);
+    story(p,approach);
     if(table)table.style.setProperty('--ground',smooth(index,162,167));
-    if(built&&shown===last){sequence.pause();return}
+    if(built&&shown===last){
+      sequence.pause();
+      if(!drops&&!reduced.matches)drops=condensation(shot);
+      syncDrops();
+      return;
+    }
     sequence.seek(Math.round(index));
   }
   function tick(now){
     frame=0;
-    let gap=distance();
+    let gap=playing?0:distance();
     // Opening a link below the shot should never drag the reader back.
     if(!playing&&!built&&(reduced.matches||gap<-.4*view))complete();
     let p=built?1:0;
     if(playing){
       const t=clamp((now-playing.begin)/playing.align);
-      const target=scrollY+gap;
-      const y=playing.from+(target-playing.from)*smooth(t,0,1);
-      if(Math.abs(y-scrollY)>.6){
-        scrollTo({top:y,behavior:'instant'});
-        gap=target-scrollY;
+      if(!playing.previous){
+        const y=playing.from+(playing.to-playing.from)*smooth(t,0,1);
+        root.style.setProperty('--build-top',-y+'px');
+        gap=playing.to-y;
+        if(t===1)root.setAttribute('data-build-playing','held');
       }
       if(t===1&&shown>=0){
-        if(!playing.start)playing.start=now;
-        p=clamp((now-playing.start)/duration);
+        // A busy browser frame must not skip a step of the product motion.
+        const dt=playing.previous?Math.min(1000/24,now-playing.previous):0;
+        playing.previous=now;
+        const elapsed=playing.elapsed+dt;
+        if(sequence.ready(Math.round(frameAt(clamp(elapsed/duration)))))playing.elapsed=elapsed;
+        p=clamp(playing.elapsed/duration);
         if(p===1)complete();
       }
       wake();
@@ -147,7 +173,7 @@ export function setupBuild(section,reduced){
     present(p,gap);
   }
   function wake(){
-    if(near&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);
+    if((playing||near)&&!frame&&!document.hidden)frame=requestAnimationFrame(tick);
   }
   function measure(){
     offset=parseFloat(getComputedStyle(pin).top);
@@ -184,6 +210,9 @@ export function setupBuild(section,reduced){
     touchY=e.touches[0].clientY;
     touchX=e.touches[0].clientX;
   }
+  // A long swipe can start above the observer margin. Remember its origin
+  // without installing a blocking touchmove listener on the whole page.
+  window.addEventListener('touchstart',touchStart,{passive:true});
   function touchMove(e){
     if(e.touches.length!==1)return;
     const delta=touchY-e.touches[0].clientY;
@@ -205,7 +234,6 @@ export function setupBuild(section,reduced){
   function listen(enabled){
     const method=enabled?'addEventListener':'removeEventListener';
     window[method]('wheel',wheel,{passive:false});
-    window[method]('touchstart',touchStart,{passive:true});
     window[method]('touchmove',touchMove,{passive:false});
     window[method]('keydown',key);
     window[method]('click',navigate,true);
@@ -216,27 +244,43 @@ export function setupBuild(section,reduced){
     if(!playing&&intentUntil>performance.now()&&distance()-lead<=view*.07)start();
     wake();
   },{passive:true});
-  reduced.addEventListener('change',()=>{leave();measure()});
+  reduced.addEventListener('change',()=>{
+    leave();
+    if(reduced.matches)for(const word of words){
+      word.style.removeProperty('opacity');
+      word.style.removeProperty('transform');
+    }
+    syncDrops();
+    measure();
+  });
   const resize=new ResizeObserver(measure);
   resize.observe(section);
   resize.observe(intro);
   resize.observe(pin);
   resize.observe(film);
+  function syncDrops(){
+    drops?.(!reduced.matches&&!document.hidden&&pin.classList.contains('inView'));
+  }
   function sync(){
-    if(!near||document.hidden){
+    syncDrops();
+    if((!near&&!playing)||document.hidden){
       cancelAnimationFrame(frame);
       frame=0;
       sequence.pause();
-    }else measure();
+    }else{
+      if(playing)sequence.prefetch();
+      measure();
+    }
   }
   document.addEventListener('visibilitychange',sync);
   new IntersectionObserver(([entry])=>{
     pin.classList.toggle('inView',entry.isIntersecting);
+    syncDrops();
   }).observe(pin);
   new IntersectionObserver(([entry])=>{
     near=entry.isIntersecting;
-    if(!near&&(playing||entry.boundingClientRect.bottom<=0))complete();
-    listen(near&&!built);
+    if(!near&&!playing&&entry.boundingClientRect.bottom<=0)complete();
+    listen((near||playing)&&!built);
     sync();
   },{rootMargin:'0px 0px 65% 0px'}).observe(section);
 }
