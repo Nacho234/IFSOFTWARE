@@ -3,24 +3,52 @@
 La portada abre la subpágina desde «Explorar en 3D». Para probarla desde el proyecto, serví la raíz de motion por HTTP y entrá en /3d/. Los navegadores suelen bloquear la lectura del modelo desde file://. Para abrirla con doble clic usá la versión independiente IFSOFTWARE-Estudio-3D.html.
 
 - Nike Dunk usa el GLB provisto por el estudio. El arrastre horizontal gira el calzado y el gesto vertical permite seguir bajando en el teléfono. Al soltar la zapatilla o el control de giro, recupera su pose por el camino más corto. Con movimiento reducido vuelve de inmediato. Los colores Negro, Rojo y Verde se leen de KHR_materials_variants.
-- JBL Tune 720BT. El auricular aparece completo y levita suavemente. Elegí Negro o Azul. Recorre tres ángulos una sola vez, con siete segundos en cada posición y tres por giro. Vuelve al ángulo inicial y sigue levitando. Las ondas pasan de ámbar a azul según el color elegido.
-- Del boceto al 3D muestra cuatro etapas en `#coleccion`. Las miniaturas, la flecha, el teclado y el gesto horizontal cambian entre boceto, modelado, materiales e iluminación. La vista inicial es Materiales.
-- La transformación de la lata en #nace empieza con el disco de aluminio sobre negro. Se conservan los 143 cuadros originales del 025 al 167, en Full HD. El título se desplaza con el documento. Un gesto hacia abajo al llegar al título alinea la escena e inicia el armado. La secuencia se reproduce una sola vez en unos 12 segundos. Las acciones apuntan a 24 cuadros por segundo y el tiempo restante se reserva para leer cada etapa. El cruce del título activa el armado aun cuando el gesto terminó en otra sección. Durante el armado se fija el documento para frenar la inercia táctil. Una espera de ocho segundos sin progreso libera la página si falla la descarga. Abrir el menú pausa la secuencia. El scroll queda libre al terminar. Escape permite saltar al resultado. Los textos de .buildStory siguen el modelado, el volumen, la identidad, el llenado y la condensación. Los puntos de entrada se definen por cuadro en src/nace.js. Cada etapa dispone de 2,4 segundos de lectura. En horizontal la lata ocupa el lado derecho y en vertical queda debajo de los textos, desplazada a la derecha. Al finalizar, la lata permanece armada sobre una mesa negra a la derecha, junto al último texto «Se siente el frío». La cámara queda quieta. Las gotas de src/condensation.js siguen los recorridos entre gotas del cuadro 167. Se dibujan en un lienzo de 440 × 500 solo mientras la toma está a la vista. La mesa de src/table.js se dibuja una sola vez. Su contorno sigue el borde inferior de los cuadros 162 al 167. El título de #impacto separa el armado y la salpicadura sin animaciones. Con movimiento reducido se ve el cuadro final. Para empaquetar los WebP de nuevo, ejecutá node src/pack-nace.mjs "ruta/para la web/cuadros".
-- La escena de Coca-Cola en #brio muestra la lata, la naranja y el agua en su posición final, sin bloquear el desplazamiento. Al entrar en pantalla, un barrido de luz y un acercamiento de dos segundos revelan el producto. Continúan la levitación y el movimiento del agua en 3D. En móvil se acerca la cámara al producto y se ajusta por separado la anchura del agua para dejar margen en los laterales.
+- Después de la Nike, `#recorrido` es una sola escena fija que avanza con el scroll. Va de los auriculares a la lata y de la lata al agua. La imagen depende solo de la posición, así que subir muestra lo mismo al revés. El guion completo está en `src/recorrido/historia.js`.
+- JBL Tune 720BT en `#audio`. El auricular aparece completo, muestra la costura, se abre pieza por pieza con los nombres de cada parte y deja ver la membrana. Los anillos naranjas salen de ella. Se elige Negro o Azul.
+- Del boceto al 3D cierra el recorrido en `#coleccion`. La misma lata se ve en cuatro franjas que se corren con el scroll: boceto, modelado, materiales e iluminación.
+- La lata en `#nace` empieza cuando la tapa del auricular se suelta, gira como una moneda y se vuelve el disco de aluminio. Desde ahí siguen los cuadros originales, recortados sobre negro, con cuadros intermedios para que el avance sea parejo. El giro en que la lata se pinta va a 24 cuadros por segundo como máximo: por más rápido que se baje, la escena espera. Cuando se cierra la tapa, la lata pasa a ser el modelo 3D.
+- La escena de Coca-Cola en `#impacto` y `#brio` usa la lata, la naranja y el agua de siempre. La entrada al agua la mueve el scroll.
 
-El navegador comparte un solo contexto WebGL entre escenas. Sin WebGL hay vistas estáticas de los productos. Con movimiento reducido se desactivan los movimientos automáticos y Coca-Cola muestra la pose del impacto. Los estilos y fuentes compartidos se leen de la raíz del sitio.
+El navegador comparte un solo contexto WebGL entre escenas. Sin WebGL, los auriculares y el agua se ven con fotos y la lata con sus propios cuadros. Con movimiento reducido, cada escena muestra un cuadro quieto. Sin JavaScript quedan los textos. Los estilos y fuentes compartidos se leen de la raíz del sitio.
+
+## El recorrido
+
+| Archivo | Para qué |
+|---|---|
+| `recorrido.css` | Los estilos. Todo cuelga de `#recorrido`. |
+| `recorrido.js` | El paquete compilado, con la Nike incluida. |
+| `src/recorrido/historia.js` | El guion: qué pasa en cada momento del scroll. |
+| `src/recorrido/guion.js` | Las funciones de tiempo y el pulso. |
+| `src/recorrido/jbl.js`, `jbl-acabados.js` | El auricular, su luz y los reflejos del mundo naranja. |
+| `src/recorrido/parlante.js`, `interior.js` | La membrana, la bobina y el imán, y los materiales de las piezas de adentro. |
+| `src/recorrido/anillos.js` | Los anillos, el polvo de aire y la sombra del auricular. |
+| `src/recorrido/moneda.js` | La tapa que gira y se vuelve el disco de aluminio. |
+| `src/recorrido/secuencia.js`, `cuadros.js` | Los cuadros de la lata de metal: cómo se bajan y a qué cuadro original corresponde cada uno. |
+| `src/recorrido/agua.js`, `pasadas.js` | La lata terminada, el agua y el cierre en boceto, malla, material y luz. |
+| `src/recorrido/main.js` | El arranque. La parte de la Nike es la de `src/main.js`. |
+| `media/recorrido/` | Los cuadros del metal (`lata/` y `lata-m/` para celular), las texturas de las piezas y las fotos de respaldo. |
+
+En `historia.js`, `s` es el momento del guion. Cada escena es una lista de momentos y valores, por ejemplo `alto:pista([[1.55,.244],[2.05,.247]])`.
+
+- Velocidad: la tabla `RITMO` dice qué momento del guion corresponde a cada pantalla de scroll. `DURA` es lo que tarda como mínimo el giro en que la lata se pinta, en segundos.
+- Largo total: `LARGO` y `PASO` en `historia.js`, y `--largo` y `--paso` en `recorrido.css`. Tienen que coincidir. Si cambian, revisá también los `--en` de los enlaces en `index.html`.
+- Textos: están en `index.html`. `data-de` y `data-a` dicen cuándo entra y cuándo sale cada uno.
+- Datos técnicos: `ponerDato` cuenta los triángulos y las gotas del modelo. Los 158 segmentos, los 4096 píxeles de la etiqueta y el índice de refracción están escritos ahí. El número de gotas también figura en el texto de la etapa 05.
+- Despiece del auricular: la tabla `DESPIECE`, en milímetros.
+
+Quedaron en el proyecto, sin uso, los archivos de la versión anterior: `lab.js`, `src/main.js`, `src/nace.js`, `src/nace-frames.js`, `src/table.js`, `src/condensation.js`, `src/headphones.js`, `src/brio.js`, `src/process.js`, `src/drink-scroll.js`, `src/sound-waves.js`, `media/disco/`, `media/jbl-exterior.bin`, `media/jbl-start.webp`, `media/cola-inicio.webp` y los `media/proceso-*.webp`.
 
 ## Desarrollo
 
-La versión compilada lab.js está incluida. Para reconstruirla desde esta carpeta hacé npm install y npm run build. Las dependencias son las mismas versiones de Three.js y esbuild del proyecto principal. Las licencias de Three.js y de las fuentes están en ../assets/Licencias.txt.
+La versión compilada `recorrido.js` está incluida. Para reconstruirla desde esta carpeta hacé npm install y npm run build. Las dependencias son las mismas versiones de Three.js y esbuild del proyecto principal. Las licencias de Three.js y de las fuentes están en ../assets/Licencias.txt.
 
 La copia distribuida en media/nike_dunk.bin usa un filtro reversible seguido de gzip. Para regenerarla con Node 22.12 o posterior desde esta carpeta ejecutá `node src/pack.mjs "ruta/al/nike_dunk.glb" media/nike_dunk.bin`. El empaquetador comprueba byte por byte que se recupera el original antes de guardar la salida. El filtro requiere el formato de vistas independientes del GLB entregado. Serví el .bin como application/octet-stream, sin asignarle Content-Encoding gzip manualmente.
 
 Las sombras de contacto de la Dunk están en media/contact.bin. Para recalcularlas con el mismo modelo usá `node src/bake-contacts.mjs "ruta/al/nike_dunk.glb" media/contact.bin`. El script y la escena separan los cruces de los cordones con la misma función. El sombreado se calcula una vez en el equipo de desarrollo. El navegador también guarda un mapa de sombras de la luz principal que acompaña el giro. Las estelas se anclan al borde de cada letra de NIKE y se animan con independencia del modelo.
 
-Para los JBL se conserva el GLB original en `media/jbl/jbl_tune720bt.bin` como respaldo. Para generar la versión web, ejecutá `node src/pack-jbl.mjs media/jbl/jbl_tune720bt.bin media/jbl-exterior.bin`. El script copia los bloques Meshopt de las piezas visibles y el atlas de oclusión sin alterar sus datos. Usa el mismo filtro de piezas que el cálculo de sombras. Serví el archivo como `application/octet-stream` sin asignarle Content-Encoding gzip manualmente. Las texturas y el decodificador están acreditados en media/jbl/LICENSE.txt.
+El recorrido usa el GLB completo de los JBL, `media/jbl/jbl_tune720bt.bin`, porque muestra las piezas de adentro. Las texturas y el decodificador están acreditados en media/jbl/LICENSE.txt.
 
-El visor prepara el modelo, las texturas y las sombras en paralelo tras el primer cuadro de la Nike. Si el navegador informa ahorro de datos o una red 2G, espera a que se vea la sección. El acceso directo a `#audio` prioriza el auricular. Mientras carga se ve `media/jbl-start.webp`, un render cuadrado de la pose inicial negra sin las ondas. Si cambia el encuadre de `productFrame`, actualizá también el tamaño de `.ears .poster` en `lab.css`.
+Primero carga la Nike. Los auriculares se preparan cuando el navegador queda libre, y la lata y el agua mientras se miran los auriculares. Si el navegador informa ahorro de datos o una red 2G, cada parte espera a que haga falta.
 
 El ajuste de los terminales de la vincha está en `src/jbl-fit.js`. La luz principal sigue el giro del auricular. Su sombra se calcula de antemano sobre el modelo ajustado y se guarda en `media/jbl-light.bin`. Si cambia la geometría, el encastre o la dirección de esa luz, ejecutá `node src/bake-jbl.mjs media/jbl/jbl_tune720bt.bin media/jbl-light.bin` desde la carpeta `3d` con las dependencias instaladas. El servidor debe entregar este archivo como datos binarios. Si no se puede leer, el auricular sigue usando la oclusión incluida en el GLB.
 
@@ -34,9 +62,9 @@ En `src/drink-studio.js`, `filmGrain` aplica grano monocromático al cuadro comp
 
 Para recalcular la oclusión de la tapa, instalá las dependencias de desarrollo y ejecutá `node src/bake-lid.mjs` después de empaquetar la lata. El archivo `media/lata-lid.webp` contiene la oclusión de la tapa y el aro en el canal rojo, la anilla en el verde y el remache en el azul. Es un mapa de datos lineales. El shader proyecta sobre la tapa una sombra móvil a partir de las medidas de la anilla y el reborde. Si falta el mapa, el metal conserva la iluminación del estudio.
 
-Para reconstruir la salpicadura ejecutá `node src/bake-splash.mjs media/splash.bin`. El script extrae una malla cerrada de un campo de densidad. Para cada vértice mide el espesor hasta la primera salida desde la superficie hacia el interior y lo guarda en la cuarta componente en milésimas de unidad. Meshopt comprime los datos e índices. El navegador deforma la malla según el avance de la sección y calcula las trayectorias de las gotas aparte. En `src/water.js` la refracción usa una copia en la GPU del cuadro ya dibujado con los productos, antes de agregar la salpicadura. Las gotas de la etiqueta y la firma usan las coordenadas de impresión de esta lata. Al reemplazar el modelo, revisá el cálculo de `film` en `src/brio.js`, `signature` en `src/drink-studio.js` y el mapa de la tapa.
+Para reconstruir la salpicadura ejecutá `node src/bake-splash.mjs media/splash.bin`. El script extrae una malla cerrada de un campo de densidad. Para cada vértice mide el espesor hasta la primera salida desde la superficie hacia el interior y lo guarda en la cuarta componente en milésimas de unidad. Meshopt comprime los datos e índices. El navegador deforma la malla según el avance de la sección y calcula las trayectorias de las gotas aparte. En `src/water.js` la refracción usa una copia en la GPU del cuadro ya dibujado con los productos, antes de agregar la salpicadura. Las gotas de la etiqueta y la firma usan las coordenadas de impresión de esta lata. Al reemplazar el modelo, revisá el cálculo de `film` en `src/recorrido/agua.js`, `signature` en `src/drink-studio.js` y el mapa de la tapa.
 
-La sección #brio usa la fase 0.5 con el reloj y el puntero activos mientras está visible. La preferencia de movimiento reducido detiene la animación automática. El contenido de #nace se administra en src/nace.js y src/nace-frames.js.
+El agua deja de moverse sola con movimiento reducido.
 
 En `src/water.js`, `fromRim` abre la onda desde la base de la lata y desfasa los chorros laterales. El agua transparente refracta la imagen de la lata y el gajo. Las gotas y los pliegues reflejan la luz fría de la izquierda y el contraluz cálido de la derecha.
 

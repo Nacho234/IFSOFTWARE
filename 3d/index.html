@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#030303">
   <title>Estudio 3D — IFSOFTWARE</title>
-  <meta name="description" content="Girá la Nike Dunk, explorá los JBL Tune 720BT desde tres ángulos y dirigí una escena de producto en el estudio 3D de IFSOFTWARE.">
+  <meta name="description" content="Girá la Nike Dunk, mirá los JBL Tune 720BT por dentro y seguí paso a paso cómo hacemos una lata en 3D en el estudio de IFSOFTWARE.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 42'%3E%3Cpath fill='white' d='M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z'/%3E%3C/svg%3E">
   <link rel="preload" href="../assets/BBC.woff2" as="font" type="font/woff2" crossorigin>
   <script>
@@ -26,28 +26,24 @@
     preload.rel='preload';
     preload.as='fetch';
     preload.crossOrigin='anonymous';
-    preload.href=location.hash==='#nace'?'media/disco/guia.bin':['#impacto','#brio'].includes(location.hash)?'media/lata-web.bin':location.hash==='#audio'
-      ? (typeof DecompressionStream==='undefined'?'media/jbl/jbl_tune720bt.bin':'media/jbl-exterior.bin')
-      : 'media/nike_dunk.bin';
-    if(location.hash==='#coleccion'){
-      preload.as='image';
-      preload.removeAttribute('crossorigin');
-      preload.href='media/proceso-materiales.webp';
-    }
+    preload.href=location.hash&&location.hash!=='#nike'?'media/jbl/jbl_tune720bt.bin':'media/nike_dunk.bin';
     document.head.append(preload);
   </script>
   <link rel="stylesheet" href="../noir.css">
   <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="recorrido.css">
   <link rel="stylesheet" href="../assets/menu.css">
+  <noscript><style>#recorrido{height:auto}.escenario{position:static;height:auto;overflow:visible;padding:8vh 6vw}.mundo,.dato,.rotulos,.filo,.hoja.tinta{display:none!important}.escena,.cierre,.hoja,.etapas,.etapa{position:static!important;visibility:visible!important;translate:none!important;width:auto!important;margin-bottom:9vh}.escena *,.cierre *{opacity:1!important;transform:none!important}</style></noscript>
 <script defer src="../assets/menu.js"></script>
-<script defer src="lab.js"></script>
+<script defer src="recorrido.js"></script>
 </head>
 <body class="lab">
 <svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="if" viewBox="0 0 56 42"><path fill="currentColor" d="M12 3h10L12 39H2ZM27 3h29l-2.6 9H34.4l-1.6 5.8h15l-2.4 8.6h-15L27 39H17Z"/></symbol>
   <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
 </svg>
-<a class="skip" href="#coleccion">Ir al proceso 3D</a>
+<a class="skip" href="#nace">Saltar a cómo hacemos la lata en 3D</a>
+<a class="skip" href="#coleccion">Saltar al cierre</a>
 <main>
   <header class="wrap top">
       <a class="brand" href="../index.html" aria-label="IFSOFTWARE, inicio"><svg aria-hidden="true"><use href="#if"/></svg><span>Estudio independiente</span></a>
@@ -77,106 +73,102 @@
     </div>
     <span class="sr" id="colorLive" aria-live="polite"></span>
   </section>
-  <section id="audio" aria-labelledby="audioTitle">
-   <div class="audioScene">
-    <div class="ears">
-      <div class="stage" data-stage="audio" role="img" aria-label="JBL Tune 720BT en 3D">
-        <img class="poster" loading="lazy" src="media/jbl-start.webp" alt="">
-      </div>
-    </div>
-    <div class="audioInfo">
-      <p class="micro tag">Lab 3D &nbsp;/&nbsp; Audio</p>
-      <h2 id="audioTitle" aria-label="JBL Tune 720BT"><span>JBL</span> Tune<br><em>720BT</em></h2>
-      <div class="finishes">
-        <p class="micro">Color</p>
-        <div role="group" aria-label="Color de los auriculares">
-          <button aria-pressed="true" aria-label="Negro"></button>
-          <button aria-pressed="false" aria-label="Azul"></button>
+  <section id="recorrido" aria-label="Recorrido: de los auriculares a la lata">
+    <span class="ancla" id="audio" style="--en:0"></span>
+    <span class="ancla" id="nace" style="--en:7.75"></span>
+    <span class="ancla" id="impacto" style="--en:15.28"></span>
+    <span class="ancla" id="brio" style="--en:16.98"></span>
+    <span class="ancla" id="coleccion" style="--en:18.98"></span>
+    <div class="escenario">
+      <div class="mundo">
+        <div class="fotos" aria-hidden="true">
+          <img class="foto centro" data-de="-2" data-a=".95" data-src="media/recorrido/foto-1.webp" alt="">
+          <img class="foto" data-de="1.05" data-a="2.25" data-src="media/recorrido/foto-2.webp" alt="">
+          <img class="foto ancha" data-de="2.45" data-a="3.65" data-src="media/recorrido/foto-3.webp" alt="">
+          <img class="foto llena" data-de="3.85" data-a="4.62" data-src="media/recorrido/foto-4.webp" alt="">
+          <img class="foto llena" data-de="4.62" data-a="6.24" data-src="media/recorrido/foto-5.webp" alt="">
+          <img class="foto centro impacto" data-de="13.6" data-a="15.5" data-src="media/cola-impacto.webp" alt="">
+          <img class="tecnica" data-src="media/recorrido/cierre-boceto.webp" alt=""><img class="tecnica" data-src="media/recorrido/cierre-malla.webp" alt=""><img class="tecnica" data-src="media/recorrido/cierre-material.webp" alt=""><img class="tecnica" data-src="media/recorrido/cierre-luz.webp" alt="">
         </div>
-        <p id="finishName" aria-live="polite">Negro</p>
+        <div class="stage lienzo" data-stage="historia" role="img" aria-label="Auriculares JBL Tune 720BT en 3D. Al bajar se abren y se ve el parlante."></div>
+        <canvas class="lata" role="img" aria-label="Un disco de aluminio crece hasta ser una lata de Coca-Cola."></canvas>
       </div>
-    </div>
-   </div>
-  </section>
-  <section id="coleccion" class="process" aria-labelledby="processTitle">
-    <div class="processArt" role="img" aria-label="Lata de Coca-Cola con gotas de condensación">
-      <div class="processView" data-alt="Boceto a lápiz de la tapa y la anilla"><img width="1173" height="1341" data-poster="media/proceso-boceto.webp" alt="" draggable="false" decoding="async" fetchpriority="low"></div>
-      <div class="processView" data-alt="Malla tridimensional de la tapa de aluminio"><img width="1173" height="1341" data-poster="media/proceso-malla.webp" alt="" draggable="false" decoding="async" fetchpriority="low"></div>
-      <div class="processView current" data-alt="Lata de Coca-Cola con gotas de condensación"><img width="1173" height="1341" data-poster="media/proceso-materiales.webp" alt="" draggable="false" decoding="async"></div>
-      <div class="processView" data-alt="Reflejo de estudio sobre el esmalte rojo y el borde de la lata"><img width="1173" height="1341" data-poster="media/proceso-luz.webp" alt="" draggable="false" decoding="async"></div>
-    </div>
-    <div class="processIntro">
-      <p class="micro">Del boceto al 3D</p>
-      <h2 id="processTitle">Lo imaginás.<br><em>Lo creamos.</em></h2>
-    </div>
-    <div class="processControls">
-      <div class="processSteps" role="group" aria-label="Etapas del proceso">
-        <button type="button" aria-label="Boceto" aria-pressed="false" data-copy="Trazamos el perfil de la lata y las curvas de la tapa."><span><img width="308" height="352" data-poster="media/proceso-boceto-mini.webp" alt="" draggable="false" decoding="async"></span></button>
-        <button type="button" aria-label="Modelado" aria-pressed="false" data-copy="Le damos volumen al cuerpo, el borde y la anilla."><span><img width="308" height="352" data-poster="media/proceso-malla-mini.webp" alt="" draggable="false" decoding="async"></span></button>
-        <button type="button" aria-label="Materiales" aria-pressed="true" data-copy="Recreamos el brillo del aluminio y cada gota de agua."><span><img width="1173" height="1341" data-poster="media/proceso-materiales.webp" alt="" draggable="false" decoding="async"></span></button>
-        <button type="button" aria-label="Iluminación" aria-pressed="false" data-copy="Guiamos los reflejos para destacar la curva del metal."><span><img width="1173" height="1341" data-poster="media/proceso-luz.webp" alt="" draggable="false" decoding="async"></span></button>
-      </div>
-      <div class="processDetail">
-        <div aria-live="polite" aria-atomic="true">
-          <p class="processIndex">03 / 04</p>
-          <h3>Materiales</h3>
-          <p class="processCopy">Recreamos el brillo del aluminio y cada gota de agua.</p>
-        </div>
-        <button class="processNext" type="button" aria-label="Siguiente etapa, Iluminación"><svg aria-hidden="true"><use href="#next"/></svg></button>
-      </div>
-    </div>
-  </section>
-  <section id="nace" aria-labelledby="buildTitle">
-    <div class="buildIntro">
-      <p class="micro"><span>Así se hace</span></p>
-      <h2 id="buildTitle"><span><b>Todo</b> <b>empieza</b></span> <em><b>con un</b> <b>círculo<i>.</i></b></em></h2>
-    </div>
-    <div class="buildTrack">
-      <div class="buildPin">
-        <div class="buildFilm">
-          <div class="buildShot">
-            <canvas width="1920" height="1080" role="img" aria-label="Un disco de aluminio se convierte en una lata de Coca-Cola sobre una mesa negra"></canvas>
-          </div>
-        </div>
-        <ol class="buildStory" aria-label="Cómo creamos la lata">
-          <li class="chapter">
-            <div class="micro"><span>01</span> Modelado</div>
-            <h3><span><b>El</b> <b>primer</b></span> <em><b>pliegue.</b></em></h3>
-            <p>Hundimos el centro del disco de aluminio para formar la base.</p>
-          </li>
-          <li class="chapter">
-            <div class="micro"><span>02</span> Volumen</div>
-            <h3><span><b>El</b> <b>metal</b></span> <em><b>se estira.</b></em></h3>
-            <p>Levantamos las paredes y recortamos el borde de la lata.</p>
-          </li>
-          <li class="chapter">
-            <div class="micro"><span>03</span> Identidad</div>
-            <h3><span><b>Ese</b> <b>rojo</b></span> <em><b>inconfundible.</b></em></h3>
-            <p>Ajustamos la firma blanca para que siga la curva del aluminio.</p>
-          </li>
-          <li class="chapter">
-            <div class="micro"><span>04</span> Simulación</div>
-            <h3><span><b>Sube</b> <b>la</b></span> <em><b>espuma.</b></em></h3>
-            <p>Simulamos cómo cae la Coca‑Cola y se forman las burbujas.</p>
-          </li>
-          <li class="chapter">
-            <div class="micro"><span>05</span> Detalle</div>
-            <h3><span><b>Se</b> <b>siente</b></span> <em><b>el frío.</b></em></h3>
-            <p>Cada gota sobre la lata atrapa un reflejo distinto.</p>
-          </li>
+      <div class="rotulos" aria-hidden="true"></div>
+      <p class="dato" aria-hidden="true"></p>
+
+      <article class="escena portada" data-de="-.9" data-a=".86">
+        <div><p class="micro tag">02 / Audio</p><h2><span class="jbl">JBL</span> Tune <em>720BT</em></h2></div>
+        <p class="invita">Bajá para verlos por dentro.<svg aria-hidden="true"><use href="#next"/></svg></p>
+      </article>
+      <article class="escena lado" data-de="1.2" data-a="2.12">
+        <p class="micro tag">02 / Audio</p>
+        <h3>Hasta <em>la costura.</em></h3>
+        <p>Modelamos los pliegues del cuero y cada puntada de la almohadilla.</p>
+        <div class="colores"><div role="group" aria-label="Color de los auriculares"><button type="button" aria-pressed="true" aria-label="Negro"></button><button type="button" aria-pressed="false" aria-label="Azul"></button></div><p aria-live="polite">Negro</p></div>
+      </article>
+      <article class="escena esquina" data-de="2.6" data-a="3.6">
+        <div><p class="micro tag">02 / Audio</p><h3>También <em>por dentro.</em></h3></div>
+        <p>Modelamos lo que no se ve: la bobina, el imán y la placa con sus cables.</p>
+      </article>
+      <article class="escena lado" data-de="3.94" data-a="4.56">
+        <p class="micro tag">02 / Audio</p>
+        <h3>El aire <em>se mueve.</em></h3>
+        <p>Simulamos cómo la membrana lo empuja con cada golpe.</p>
+      </article>
+      <article class="escena lado" data-de="5.2" data-a="6.0">
+        <p class="micro tag">02 / Audio</p>
+        <h3>A todo <em>volumen.</em></h3>
+        <p>La onda, la luz y la sombra se calculan en vivo mientras bajás.</p>
+      </article>
+
+      <article class="escena circulo" data-de="6.5" data-a="7.14">
+        <p class="micro tag">03 / Así se hace</p>
+        <h2>Todo empieza <em>con un círculo<i>.</i></em></h2>
+      </article>
+      <article class="escena lado paso-a-paso" data-de="7.34" data-a="8.02">
+        <p class="micro"><b>01</b> <span>Modelado</span></p>
+        <h3>El plano <em>toma cuerpo.</em></h3>
+        <p>Extruimos el círculo y redondeamos los bordes para que agarren la luz.</p>
+      </article>
+      <article class="escena lado paso-a-paso" data-de="8.1" data-a="9.1">
+        <p class="micro"><b>02</b> <span>Malla</span></p>
+        <h3>El metal <em>es geometría.</em></h3>
+        <p>Son triángulos: ponemos más donde hay curvas y menos donde no hacen falta.</p>
+      </article>
+      <article class="escena lado paso-a-paso" data-de="9.14" data-a="10.14">
+        <p class="micro"><b>03</b> <span>Textura</span></p>
+        <h3>La etiqueta <em>es una imagen.</em></h3>
+        <p>La diseñamos en plano y la envolvemos sobre la lata sin que se deforme.</p>
+      </article>
+      <article class="escena lado paso-a-paso" data-de="10.22" data-a="11.34">
+        <p class="micro"><b>04</b> <span>Material</span></p>
+        <h3>El líquido <em>es matemática.</em></h3>
+        <p>Calculamos cuánta luz lo atraviesa y cuánta rebota en cada burbuja.</p>
+      </article>
+      <article class="escena lado paso-a-paso" data-de="11.46" data-a="12.88">
+        <p class="micro"><b>05</b> <span>Detalle</span></p>
+        <h3>Cada gota <em>es código.</em></h3>
+        <p>Son 20.905, cada una con su tamaño y su reflejo. La placa de video las dibuja todas a la vez.</p>
+      </article>
+      <article class="escena lado forma" data-de="13.02" data-a="13.6">
+        <h2>Ya tiene forma. <em>Ahora, el resultado<i>.</i></em></h2>
+      </article>
+
+      <div class="cierre">
+        <div class="hoja tinta" aria-hidden="true"><p class="micro tag">Del boceto al 3D</p><p class="titulo"><span>Lo imaginás.</span> <em>Lo creamos.</em></p></div>
+        <div class="hoja luz"><p class="micro tag">Del boceto al 3D</p><h2 class="titulo"><span>Lo imaginás.</span> <em>Lo creamos.</em></h2>
+          <a class="pill" href="../index.html#contacto">Hablemos ↗</a></div>
+        <ol class="etapas" aria-label="Etapas del proceso">
+          <li class="etapa"><b>Boceto</b><span>Trazamos el perfil de la lata y las curvas de la tapa.</span></li>
+          <li class="etapa"><b>Modelado</b><span>Le damos volumen al cuerpo, el borde y la anilla.</span></li>
+          <li class="etapa"><b>Materiales</b><span>Recreamos el brillo del aluminio y cada gota de agua.</span></li>
+          <li class="etapa"><b>Iluminación</b><span>Guiamos los reflejos para destacar la curva del metal.</span></li>
         </ol>
-      </div>
-    </div>
-  </section>
-  <h2 id="impacto">Ya tiene forma. <em>Ahora, el resultado<span>.</span></em></h2>
-  <section id="brio" aria-labelledby="impacto">
-    <div class="pin">
-      <div class="stage" data-stage="brio" role="img" aria-label="Lata de Coca-Cola con un gajo de naranja sanguina y una salpicadura de agua">
-        <img data-poster="media/cola-impacto.webp" alt="" class="poster" loading="lazy">
+        <i class="filo"></i><i class="filo"></i><i class="filo"></i>
       </div>
     </div>
   </section>
 </main>
-<footer class="wrap micro"><a href="#nike" class="line">Volver arriba ↑</a><a href="../index.html#contacto" class="line">Hablemos ↗</a></footer>
+<footer class="wrap micro"><a href="#nike" class="line">Volver arriba ↑</a><small>Recreaciones 3D ilustrativas. Sin afiliación con Nike, JBL ni The Coca-Cola Company.</small><a href="../index.html#contacto" class="line">Hablemos ↗</a></footer>
 </body>
 </html>
